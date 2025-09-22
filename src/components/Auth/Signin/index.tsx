@@ -1,17 +1,27 @@
-import Breadcrumb from "@/components/Common/Breadcrumb";
+import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 
 const Signin = () => {
   return (
-    <>
-      <Breadcrumb title={"Signin"} pages={["Signin"]} />
+    <div className="relative">
+      <div className="absolute top-10 left-10">
+        <Link href="/">
+          <Image
+            src="/images/logo/logo.svg"
+            alt="Logo"
+            width={250}
+            height={36}
+          />
+        </Link>
+      </div>
+
       <section className="overflow-hidden py-20 bg-gray-2">
         <div className="max-w-[1400px] w-full mx-auto px-4 sm:px-8 xl:px-0">
           <div className="max-w-[570px] w-full mx-auto rounded-xl bg-white shadow-1 p-4 sm:p-7.5 xl:p-11">
             <div className="text-center mb-11">
               <h2 className="font-semibold text-xl sm:text-2xl xl:text-heading-5 text-dark mb-1.5">
-                Sign In to Your Account
+                Sign In to Sumix
               </h2>
               <p>Enter your detail below</p>
             </div>
@@ -145,7 +155,7 @@ const Signin = () => {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 };
 
