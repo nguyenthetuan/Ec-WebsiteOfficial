@@ -10,6 +10,7 @@ import {
 } from "@/redux/features/cart-slice";
 
 import Image from "next/image";
+import QuantitySelector from "../UI/QuanitySelector";
 
 const SingleItem = ({ item, onRequestRemove }) => {
   const [quantity, setQuantity] = useState(item.quantity);
@@ -60,29 +61,13 @@ const SingleItem = ({ item, onRequestRemove }) => {
             <span className="text-sm">$</span>
             <span>{item.price}</span>
           </p>
-          <div className="flex items-center max-w-[100px] rounded-full border border-gray-400 overflow-hidden text-sm">
-            <button
-              onClick={() => handleDecreaseQuantity()}
-              aria-label="Decrease quantity"
-              className="flex items-center justify-center px-2 py-1 text-gray-700 hover:bg-gray-200 disabled:opacity-50 disabled:pointer-events-none"
-              disabled={quantity === 1}
-            >
-              <Minus className="w-3 h-3" />
-            </button>
-
-            <span className="flex-1 text-center w-[50px] font-bold">
-              {quantity}
-            </span>
-
-            <button
-              onClick={() => handleIncreaseQuantity()}
-              aria-label="Increase quantity"
-              className="flex items-center justify-center px-2 py-1 text-gray-700 hover:bg-gray-200"
-            >
-              <Plus className="w-3 h-3" />
-            </button>
-          </div>
+          <QuantitySelector
+            quantity={quantity}
+            onIncrease={handleIncreaseQuantity}
+            onDecrease={handleDecreaseQuantity}
+          />
         </div>
+
         <div>
           <p className="text-xs text-gray-5">Shipping fee: $5.99</p>
         </div>
