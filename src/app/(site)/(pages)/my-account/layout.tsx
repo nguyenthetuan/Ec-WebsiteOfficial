@@ -112,7 +112,7 @@ const Layout = ({ children }) => {
               </div>
             </div>
 
-            <div className="w-full bg-white rounded-xl shadow-1 py-9.5 px-4 sm:px-7.5 xl:px-10">
+            <div className="w-full bg-white rounded-xl shadow-1">
               {children}
             </div>
           </div>

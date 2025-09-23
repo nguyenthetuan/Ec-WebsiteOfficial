@@ -1,17 +1,12 @@
 import React from "react";
-import { AppDispatch } from "@/redux/store";
-import { useDispatch } from "react-redux";
-
-import { removeItemFromWishlist } from "@/redux/features/wishlist-slice";
-import { addItemToCart } from "@/redux/features/cart-slice";
 
 import Image from "next/image";
-import Button from "../UI/Button";
 import { ShoppingCart } from "lucide-react";
+import Button from "@/components/UI/Button";
 
 const SingleItem = ({ item }) => {
   return (
-    <div className="flex border-t border-gray-3 py-5 px-7.5 gap-x-5">
+    <div className="flex border-b border-gray-3 py-5 px-7.5 gap-x-5">
       <div className="flex items-center justify-center rounded-[5px] bg-gray-2 max-w-[120px] min-h-[120px] w-full h-17.5">
         <Image
           width={200}
