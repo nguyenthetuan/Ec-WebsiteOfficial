@@ -1,3 +1,5 @@
+import { Heart } from "lucide-react";
+
 const tabsData = [
   {
     title: "dashboard",
@@ -64,6 +66,10 @@ const tabsData = [
       fill=""
     />
         </svg>`,
+  },
+  {
+    title: "wishlists",
+    icon: <Heart />,
   },
   {
     title: "downloads",

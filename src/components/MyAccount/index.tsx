@@ -4,6 +4,8 @@ import Breadcrumb from "../Common/Breadcrumb";
 import Image from "next/image";
 import AddressModal from "./AddressModal";
 import Orders from "../Orders";
+import { Wishlist } from "../Wishlist";
+import { Heart } from "lucide-react";
 
 const MyAccount = () => {
   const [activeTab, setActiveTab] = useState("dashboard");
@@ -22,7 +24,7 @@ const MyAccount = () => {
       <Breadcrumb title={"My Account"} pages={["my account"]} />
 
       <section className="overflow-hidden py-20 bg-gray-2">
-        <div className="max-w-[1400px] w-full mx-auto px-4 sm:px-8 xl:px-0">
+        <div className="container">
           <div className="flex flex-col xl:flex-row gap-7.5">
             {/* <!--== user dashboard menu start ==--> */}
             <div className="xl:max-w-[370px] w-full bg-white rounded-xl shadow-1">
@@ -126,6 +128,18 @@ const MyAccount = () => {
                         />
                       </svg>
                       Orders
+                    </button>
+
+                    <button
+                      onClick={() => setActiveTab("wishlists")}
+                      className={`flex items-center rounded-md gap-2.5 py-3 px-4.5 ease-out duration-200 hover:bg-blue hover:text-white ${
+                        activeTab === "wishlists"
+                          ? "text-white bg-blue"
+                          : "text-dark-2 bg-gray-1"
+                      }`}
+                    >
+                      <Heart />
+                      Wishlists
                     </button>
 
                     <button
@@ -254,7 +268,6 @@ const MyAccount = () => {
             
           <!--== user dashboard content start ==--> */}
             {/* <!-- dashboard tab content start --> */}
-
             <div
               className={`xl:max-w-[770px] w-full bg-white rounded-xl shadow-1 py-9.5 px-4 sm:px-7.5 xl:px-10 ${
                 activeTab === "dashboard" ? "block" : "hidden"
@@ -287,9 +300,16 @@ const MyAccount = () => {
             >
               <Orders />
             </div>
-            {/* <!-- orders tab content end -->
-
-          <!-- downloads tab content start --> */}
+            {/* <!-- orders tab content end --> */}
+            {/* wishlists tab content start */}
+            <div
+              className={`xl:max-w-[770px] w-full bg-white rounded-xl shadow-1 ${
+                activeTab === "wishlists" ? "block" : "hidden"
+              }`}
+            >
+              <Wishlist />
+            </div>
+            {/* <!-- downloads tab content start --> */}
             <div
               className={`xl:max-w-[770px] w-full bg-white rounded-xl shadow-1 py-9.5 px-4 sm:px-7.5 xl:px-10 ${
                 activeTab === "downloads" ? "block" : "hidden"
