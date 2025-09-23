@@ -176,7 +176,7 @@ const ShopWithSidebar = () => {
             {/* // <!-- Sidebar End --> */}
 
             {/* // <!-- Content Start --> */}
-            <div className="xl:max-w-[870px] w-full">
+            <div className="w-full">
               <div className="rounded-lg bg-white shadow-1 pl-3 pr-2.5 py-2.5 mb-6">
                 <div className="flex items-center justify-between">
                   {/* <!-- top bar left --> */}
@@ -274,8 +274,8 @@ const ShopWithSidebar = () => {
               <div
                 className={`${
                   productStyle === "grid"
-                    ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7.5 gap-y-9"
-                    : "flex flex-col gap-7.5"
+                    ? "grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-5 gap-x-5 gap-y-9"
+                    : "flex flex-col gap-5"
                 }`}
               >
                 {shopData.map((item, key) =>

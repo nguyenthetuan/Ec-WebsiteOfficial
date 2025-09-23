@@ -1,32 +1,36 @@
-import { useModalContext } from "@/app/context/ModalContext";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import React, { ReactNode } from "react";
 
 interface ModalProps {
-  isOpen: false;
+  isOpen: boolean;
   onClose?: () => void;
-  children: React.ReactElement;
+  children: ReactNode;
+  width?: number | string;
+  height?: number | string;
+  background?: string;
 }
 
-const Modal = ({ isOpen, onClose, children }) => {
-  const [open, setOpen] = useState<boolean>(false);
-
+const Modal: React.FC<ModalProps> = ({
+  isOpen,
+  onClose,
+  children,
+  width = "auto",
+  height = "auto",
+}) => {
   useEffect(() => {
-    // closing modal while clicking outside
-    function handleClickOutside(event) {
-      if (!event.target.closest(".modal-content")) {
+    function handleClickOutside(event: MouseEvent) {
+      if (!(event.target as HTMLElement).closest(".modal-content")) {
         if (onClose) onClose();
-        else setOpen(false);
       }
     }
 
     if (isOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     }
-
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   return (
     <div
@@ -34,7 +38,13 @@ const Modal = ({ isOpen, onClose, children }) => {
         isOpen ? "z-99999" : "hidden"
       } fixed inset-0 flex items-center justify-center bg-dark/30 sm:px-8 px-4`}
     >
-      <div className="max-w-[1100px] rounded-xl shadow-3 bg-white p-7.5 relative modal-content">
+      <div
+        className="max-w-[1100px] rounded-xl shadow-3 bg-white p-7.5 relative modal-content"
+        style={{
+          width: typeof width === "number" ? `${width}px` : width,
+          height: typeof height === "number" ? `${height}px` : height,
+        }}
+      >
         {children}
       </div>
     </div>
