@@ -73,7 +73,7 @@ const Header = () => {
 
             <div className="w-full">
               <form>
-                <div className="flex items-center">
+                <div className="flex items-center border border-gray-7 rounded-[5px]">
                   <CustomSelect options={options} />
 
                   <div className="relatived w-full">
