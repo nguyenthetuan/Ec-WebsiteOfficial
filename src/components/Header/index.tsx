@@ -57,7 +57,7 @@ const Header = () => {
         showNavbar ? "translate-y-0 shadow-1" : "-translate-y-full"
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-7.5 xl:px-0">
+      <div className="container">
         {/* <!-- header top start --> */}
         <div className="flex flex-col lg:flex-row gap-5 items-end lg:items-center xl:justify-between ease-out duration-200 py-4">
           {/* <!-- header top left --> */}
@@ -73,7 +73,7 @@ const Header = () => {
 
             <div className="w-full">
               <form>
-                <div className="flex items-center">
+                <div className="flex items-center border border-gray-7 rounded-[5px]">
                   <CustomSelect options={options} />
 
                   <div className="relatived w-full">
@@ -289,7 +289,7 @@ const Header = () => {
       </div>
 
       <div className="border-t border-gray-3">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-7.5 xl:px-0">
+        <div className="container">
           <div className="flex items-center justify-between">
             {/* <!--=== Main Nav Start ===--> */}
             <div
