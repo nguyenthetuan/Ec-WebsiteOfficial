@@ -52,6 +52,10 @@ input[type="search"]::-webkit-search-results-button,
 input[type="search"]::-webkit-search-results-decoration {
   display: none;
 }
+
+.container {
+  @apply max-w-[1400px] w-full mx-auto px-4 sm:px-8 xl:px-10;
+}
 .custom-search {
   -webkit-border-radius: 0;
   -webkit-border-top-right-radius: 5px;
