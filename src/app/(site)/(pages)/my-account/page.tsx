@@ -1,6 +1,3 @@
-import MyAccount from "@/components/MyAccount";
-import React from "react";
-
 import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "My Account | NextCommerce Nextjs E-commerce template",
@@ -10,7 +7,7 @@ export const metadata: Metadata = {
 
 const MyAccountPage = () => {
   return (
-    <main>
+    <main className="p-8">
       <p className="text-dark">
         Hello Annie (not Annie?
         <a href="#" className="text-red ease-out duration-200 hover:underline">

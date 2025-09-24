@@ -9,6 +9,7 @@ import { useSelector } from "react-redux";
 import { selectTotalPrice } from "@/redux/features/cart-slice";
 import { useModalContext } from "@/app/context/ModalContext";
 import Image from "next/image";
+import { Logo } from "./Logo";
 
 interface Props {
   fixed?: boolean;
@@ -68,13 +69,8 @@ const Header = ({ fixed = true }: Props) => {
         <div className="flex flex-col lg:flex-row gap-5 items-end lg:items-center xl:justify-between ease-out duration-200 py-4">
           {/* <!-- header top left --> */}
           <div className="flex-col sm:flex-row w-full flex sm:justify-between sm:items-center gap-5 sm:gap-10">
-            <Link className="flex-shrink-0 w-[150px] md:w-[250px]" href="/">
-              <Image
-                src="/images/logo/logo.svg"
-                alt="Logo"
-                width={219}
-                height={36}
-              />
+            <Link className="flex-shrink-0 w-[150px]" href="/">
+              <Logo />
             </Link>
 
             <div className="w-full">
@@ -82,7 +78,7 @@ const Header = ({ fixed = true }: Props) => {
                 <div className="flex items-center border border-gray-7 rounded-[5px]">
                   <CustomSelect options={options} />
 
-                  <div className="relatived w-full">
+                  <div className="relative w-full">
                     {/* <!-- divider --> */}
                     <span className="absolute left-0 top-1/2 -translate-y-1/2 inline-block w-px h-5.5 bg-gray-4"></span>
                     <input

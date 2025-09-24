@@ -81,11 +81,6 @@ const Cart = () => {
         </div>
       </Modal>
 
-      {/* <!-- ===== Breadcrumb Section Start ===== --> */}
-      <section>
-        <Breadcrumb title={"Cart"} pages={["Cart"]} />
-      </section>
-      {/* <!-- ===== Breadcrumb Section End ===== --> */}
       {cartItems.length > 0 ? (
         <section className="py-20 bg-gray-2">
           <div className="max-w-[1400px] w-full mx-auto px-4 sm:px-8 xl:px-0">
