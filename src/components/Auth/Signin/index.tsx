@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Logo } from "@/components/Header/Logo";
 import Link from "next/link";
 import React from "react";
 
@@ -7,12 +7,7 @@ const Signin = () => {
     <div className="relative">
       <div className="absolute top-10 left-10">
         <Link href="/">
-          <Image
-            src="/images/logo/logo.svg"
-            alt="Logo"
-            width={250}
-            height={36}
-          />
+          <Logo />
         </Link>
       </div>
 

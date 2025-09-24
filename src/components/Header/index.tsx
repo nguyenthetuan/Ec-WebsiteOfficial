@@ -9,8 +9,13 @@ import { useSelector } from "react-redux";
 import { selectTotalPrice } from "@/redux/features/cart-slice";
 import { useModalContext } from "@/app/context/ModalContext";
 import Image from "next/image";
+import { Logo } from "./Logo";
 
-const Header = () => {
+interface Props {
+  fixed?: boolean;
+}
+
+const Header = ({ fixed = true }: Props) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [navigationOpen, setNavigationOpen] = useState(false);
 
@@ -21,6 +26,8 @@ const Header = () => {
   const totalPrice = useSelector(selectTotalPrice);
 
   useEffect(() => {
+    if (!fixed) return;
+
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
 
@@ -53,22 +60,17 @@ const Header = () => {
 
   return (
     <header
-      className={`fixed left-0 top-0 w-full z-50 bg-white transition-transform duration-300 ${
-        showNavbar ? "translate-y-0 shadow-1" : "-translate-y-full"
-      }`}
+      className={`bg-white transition-transform duration-300   
+      ${fixed ? "fixed top-0 left-0 right-0 z-50" : ""} 
+      ${showNavbar ? "translate-y-0 shadow-1" : "-translate-y-full"}`}
     >
       <div className="container">
         {/* <!-- header top start --> */}
         <div className="flex flex-col lg:flex-row gap-5 items-end lg:items-center xl:justify-between ease-out duration-200 py-4">
           {/* <!-- header top left --> */}
           <div className="flex-col sm:flex-row w-full flex sm:justify-between sm:items-center gap-5 sm:gap-10">
-            <Link className="flex-shrink-0 w-[150px] md:w-[250px]" href="/">
-              <Image
-                src="/images/logo/logo.svg"
-                alt="Logo"
-                width={219}
-                height={36}
-              />
+            <Link className="flex-shrink-0 w-[150px]" href="/">
+              <Logo />
             </Link>
 
             <div className="w-full">
@@ -76,7 +78,7 @@ const Header = () => {
                 <div className="flex items-center border border-gray-7 rounded-[5px]">
                   <CustomSelect options={options} />
 
-                  <div className="relatived w-full">
+                  <div className="relative w-full">
                     {/* <!-- divider --> */}
                     <span className="absolute left-0 top-1/2 -translate-y-1/2 inline-block w-px h-5.5 bg-gray-4"></span>
                     <input

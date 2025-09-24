@@ -90,16 +90,16 @@ const Layout = ({ children }) => {
                   </div>
                 </div>
 
-                <div className="p-4 sm:p-7.5 xl:p-9">
-                  <div className="flex flex-wrap xl:flex-nowrap xl:flex-col gap-4">
+                <div className="py-4 sm:py-7.5 xl:py-9">
+                  <div className="flex flex-wrap xl:flex-nowrap xl:flex-col">
                     {tabs.map((tab) => (
                       <button
                         key={tab.name}
                         onClick={() => handleClick(tab.path)}
-                        className={`flex items-center rounded-md gap-2.5 py-3 px-4.5 ease-out duration-200 hover:bg-blue hover:text-white ${
+                        className={`flex items-center text-dark-2 gap-2.5 py-3 px-4.5 border-l-4 hover:bg-gray-100 ${
                           isActive(tab.path)
-                            ? "text-white bg-blue"
-                            : "text-dark-2 bg-gray-1"
+                            ? "border-blue bg-gray-100"
+                            : "border-transparent"
                         }`}
                       >
                         {/* Replace with your actual SVG icons — keeping <Heart /> for Wishlists */}

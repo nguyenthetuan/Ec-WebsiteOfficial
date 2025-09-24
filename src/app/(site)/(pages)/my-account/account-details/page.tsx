@@ -1,6 +1,8 @@
+import Button from "@/components/UI/Button";
+
 const Page = () => {
   return (
-    <div className="w-full ">
+    <div className="w-full p-8">
       <form>
         <div className="flex flex-col lg:flex-row gap-5 sm:gap-8 mb-5">
           <div className="w-full">
@@ -66,12 +68,7 @@ const Page = () => {
           </div>
         </div>
 
-        <button
-          type="submit"
-          className="inline-flex font-medium text-white bg-blue py-3 px-7 rounded-md ease-out duration-200 hover:bg-blue-dark"
-        >
-          Save Changes
-        </button>
+        <Button type="submit">Save changes</Button>
 
         <p className="text-custom-sm mt-5 mb-9">
           This will be how your name will be displayed in the account section
