@@ -10,7 +10,11 @@ import { selectTotalPrice } from "@/redux/features/cart-slice";
 import { useModalContext } from "@/app/context/ModalContext";
 import Image from "next/image";
 
-const Header = () => {
+interface Props {
+  fixed?: boolean;
+}
+
+const Header = ({ fixed = true }: Props) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [navigationOpen, setNavigationOpen] = useState(false);
 
@@ -21,6 +25,8 @@ const Header = () => {
   const totalPrice = useSelector(selectTotalPrice);
 
   useEffect(() => {
+    if (!fixed) return;
+
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
 
@@ -53,9 +59,9 @@ const Header = () => {
 
   return (
     <header
-      className={`fixed left-0 top-0 w-full z-50 bg-white transition-transform duration-300 ${
-        showNavbar ? "translate-y-0 shadow-1" : "-translate-y-full"
-      }`}
+      className={`bg-white transition-transform duration-300   
+      ${fixed ? "fixed top-0 left-0 right-0 z-50" : ""} 
+      ${showNavbar ? "translate-y-0 shadow-1" : "-translate-y-full"}`}
     >
       <div className="container">
         {/* <!-- header top start --> */}
