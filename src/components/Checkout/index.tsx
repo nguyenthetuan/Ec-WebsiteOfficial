@@ -16,12 +16,14 @@ const Checkout = () => {
   };
   return (
     <>
-      <Breadcrumb title={"Checkout"} pages={["checkout"]} />
       <section className="overflow-hidden py-20 bg-gray-2">
-        <div className="max-w-[1400px] w-full mx-auto px-4 sm:px-8 xl:px-0">
+        <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-8 xl:px-0">
           <form>
             <div className="flex flex-col lg:flex-row gap-7.5 xl:gap-11">
-              <div className="lg:max-w-[670px] w-full">
+              {/* <!-- checkout left --> */}
+              <div className="w-full">
+                {/* <!-- login box --> */}
+
                 <Login />
                 {/* <Shipping /> */}
                 {/* <div className="bg-white shadow-1 rounded-[10px] p-4 sm:p-8.5 mt-7.5">
@@ -47,7 +49,7 @@ const Checkout = () => {
               </div>
 
               {/* // <!-- checkout right --> */}
-              <div className="max-w-[455px] w-full">
+              <div className="max-w-[380px] w-full">
                 {/* <!-- order list box --> */}
                 <div className="bg-white shadow-1 rounded-[10px]">
                   <div className="border-b border-gray-3 py-3 px-4 sm:px-8.5">

@@ -25,30 +25,33 @@ const OrderSummary = () => {
 
         <div className="pt-2.5 pb-8.5 px-4 sm:px-8.5">
           {/* <!-- product item --> */}
+          {cartItems.length > 0 && (
+            <>
+              <div className="flex items-center justify-between text-sm">
+                <div>
+                  <p className="text-dark">Items total:</p>
+                </div>
+                <div>
+                  <p className="text-dark text-right">
+                    <span className="text-xs">$</span>
+                    {totalPriceBeforeDiscounted}
+                  </p>
+                </div>
+              </div>
 
-          <div className="flex items-center justify-between text-sm">
-            <div>
-              <p className="text-dark">Items total:</p>
-            </div>
-            <div>
-              <p className="text-dark text-right">
-                <span className="text-xs">$</span>
-                {totalPriceBeforeDiscounted}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between text-sm">
-            <div>
-              <p className="text-dark">Items discount:</p>
-            </div>
-            <div>
-              <p className="text-dark text-right">
-                <span className="text-xs">$</span>
-                {totalDiscount}
-              </p>
-            </div>
-          </div>
+              <div className="flex items-center justify-between text-sm">
+                <div>
+                  <p className="text-dark">Items discount:</p>
+                </div>
+                <div>
+                  <p className="text-dark text-right">
+                    <span className="text-xs">$</span>
+                    {totalDiscount}
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
 
           {/* <!-- total --> */}
           <div className="flex items-center justify-between pt-5">
