@@ -7,8 +7,8 @@ const Coupon = () => {
         <h3 className="font-medium text-xl text-dark">Have any Coupon Code?</h3>
       </div>
 
-      <div className="py-8 px-4 sm:px-8.5">
-        <div className="flex gap-4">
+      <div className="py-4 px-4 sm:px-8.5">
+        <div className="flex gap-3">
           <input
             type="text"
             name="coupon"
