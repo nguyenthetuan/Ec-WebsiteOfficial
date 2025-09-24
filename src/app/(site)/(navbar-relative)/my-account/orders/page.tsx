@@ -1,4 +1,4 @@
-import ordersData from "@/app/(site)/(pages)/my-account/orders/ordersData";
+import ordersData from "./ordersData";
 import SingleOrder from "./SingleOrder";
 
 const Page = () => {

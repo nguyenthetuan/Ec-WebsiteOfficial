@@ -17,48 +17,48 @@
     },
     {
       "title": {
-        "text": "Elevate Your Workspace",
+        "text": "Black Friday Sale",
         "color": "#fff"
       },
       "description": {
-        "text": "Minimalist design, maximum productivity. Set up your dream workstation today.",
+        "text": "Upgrade your shots this Black Friday—cameras at unbeatable prices!",
         "color": "#fff"
       },
       "button": {
-        "text": "Explore Desks",
+        "text": "Explore now",
         "color": "#007ACC"
       },
-      "banner-img": "https://images.unsplash.com/photo-1593642533144-3d62bdc2d7c5?q=80&w=1920&auto=format&fit=crop"
+      "banner-img": "https://t4.ftcdn.net/jpg/05/12/93/39/360_F_512933916_Wzr2Jw0EQYuWDDOJI9mT5buG7LEGpAeM.jpg"
     },
     {
       "title": {
-        "text": "Adventure Awaits",
+        "text": "Featured: Panasonic LUMIX",
         "color": "#FFFFFF"
       },
       "description": {
-        "text": "Pack light, travel far — gear up for your next journey into the wild.",
+        "text": "Professional camera with 60x zoom - Best price guaranteed.",
         "color": "#fff"
       },
       "button": {
-        "text": "Get Gear",
+        "text": "Explore now",
         "color": "#FF5722"
       },
-      "banner-img": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1920&auto=format&fit=crop"
+      "banner-img": "https://www.cined.com/content/uploads/2019/01/Panasonic-LUMIX-S-_-featured.jpg"
     },
     {
       "title": {
-        "text": "Fresh Flavors Daily",
+        "text": "Gaming Year End Sale",
         "color": "#fff"
       },
       "description": {
-        "text": "Savor chef-crafted recipes with farm-fresh ingredients delivered to your door.",
+        "text": "Epic discounts to close out the year—don’t miss your chance to upgrade your gaming experience!",
         "color": "#fff"
       },
       "button": {
         "text": "Order Now",
-        "color": "#27AE60"
+        "color": "#6A0DAD"
       },
-      "banner-img": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1920&auto=format&fit=crop"
+      "banner-img": "https://www.comwave.net/residential/wp-content/uploads/2023/03/The-Best-Gaming-Accessories.jpg"
     }
   ]
 }

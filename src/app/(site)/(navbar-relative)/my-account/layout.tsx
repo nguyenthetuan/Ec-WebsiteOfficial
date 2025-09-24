@@ -3,14 +3,6 @@
 import React from "react";
 import Image from "next/image";
 import Breadcrumb from "@/components/Common/Breadcrumb";
-import {
-  Download,
-  Heart,
-  House,
-  LayoutDashboard,
-  ShoppingBasket,
-  User,
-} from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 
 const Layout = ({ children }) => {
@@ -21,37 +13,31 @@ const Layout = ({ children }) => {
     {
       name: "dashboard",
       label: "Dashboard",
-      icon: <LayoutDashboard />,
       path: "/my-account",
     },
     {
       name: "orders",
       label: "Orders",
-      icon: <ShoppingBasket />,
       path: "/my-account/orders",
     },
     {
       name: "wishlists",
       label: "Wishlists",
-      icon: <Heart />,
       path: "/my-account/wishlists",
     },
     {
       name: "downloads",
       label: "Downloads",
-      icon: <Download />,
       path: "/my-account/downloads",
     },
     {
       name: "addresses",
       label: "Addresses",
-      icon: <House />,
       path: "/my-account/addresses",
     },
     {
       name: "account-details",
       label: "Account Details",
-      icon: <User />,
       path: "/my-account/account-details",
     },
   ];
@@ -64,8 +50,6 @@ const Layout = ({ children }) => {
 
   return (
     <>
-      <Breadcrumb title={"My Account"} pages={["my account"]} />
-
       <section className="overflow-hidden py-20 bg-gray-2">
         <div className="container">
           <div className="flex flex-col xl:flex-row gap-7.5">
@@ -102,8 +86,6 @@ const Layout = ({ children }) => {
                             : "border-transparent"
                         }`}
                       >
-                        {/* Replace with your actual SVG icons — keeping <Heart /> for Wishlists */}
-                        {tab.icon}
                         {tab.label}
                       </button>
                     ))}
