@@ -8,4 +8,19 @@ export type Product = {
     thumbnails: string[];
     previews: string[];
   };
+  //
+  CategoryID?: number;
+  CreatedBy?: number;
+  CreatedDate?: string;
+  Description?: string;
+  ID?: number;
+  ImageUrl?: string;
+  Link?: string;
+  Market?: string;
+  ModifiedBy?: number;
+  ModifiedDate?: string;
+  Name?: string;
+  Name_EN?: string;
+  Price?: number;
+  Stock?: boolean;
 };

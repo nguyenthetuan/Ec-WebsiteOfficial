@@ -1,4 +1,17 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {};
+const nextConfig = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "https://thumbnail.image.rakuten.co.jp",
+      },
+      {
+        protocol: "https",
+        hostname: "https://item-shopping.c.yimg.jp",
+      },
+    ],
+  },
+};
 
 module.exports = nextConfig;

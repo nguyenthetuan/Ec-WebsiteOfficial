@@ -34,14 +34,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const [loading, setLoading] = useState<boolean>(true);
-
   const pathname = usePathname();
   const locale = pathname?.split("/")[1] || "en"; // lấy locale từ url, ví dụ /vi/home
-
   useEffect(() => {
     setTimeout(() => setLoading(false), 1000);
   }, []);
-
   return (
     <html lang={locale} suppressHydrationWarning={true}>
       <body>

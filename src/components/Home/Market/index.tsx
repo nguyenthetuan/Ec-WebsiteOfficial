@@ -1,14 +1,40 @@
-import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ProductItem from "@/components/Common/ProductItem";
-import shopData from "@/components/Shop/shopData";
 
-const NewArrival = () => {
+// Cho phép Next.js revalidate lại mỗi 5 phút (ISR)
+export const revalidate = 300;
+
+async function getProducts(
+  pageIndex: number,
+  pageSize: number,
+  nameSearch: string,
+  market: string
+) {
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_BASE_URL}api/Product/getProductPaging?nameSearch=${nameSearch}&market=${market}&pageIndex=${pageIndex}&pageSize=${pageSize}`,
+    {
+      next: { revalidate: 300 }, // ISR
+    }
+  );
+  if (!res.ok) throw new Error("Failed to fetch products");
+  return res.json();
+}
+
+export default async function Market({
+  searchParams,
+}: {
+  searchParams?: { pageIndex?: string; pageSize?: string; name?: string };
+}) {
+  const pageIndex = Number(searchParams?.pageIndex || 1);
+  const pageSize = Number(searchParams?.pageSize || 8);
+  const data = await getProducts(pageIndex, pageSize, "", searchParams.name);
+  console.log("data", data);
+
+  const products = data?.Data.Data ?? [];
   return (
     <section className="overflow-hidden pt-15">
       <div className="max-w-[1400px] w-full mx-auto px-4 sm:px-8 xl:px-0">
-        {/* <!-- section title --> */}
         <div className="mb-7 flex items-center justify-between">
           <div>
             <span className="flex items-center gap-2.5 font-medium text-dark mb-1.5">
@@ -34,10 +60,9 @@ const NewArrival = () => {
               This Week’s
             </span>
             <h2 className="font-semibold text-xl xl:text-heading-5 text-dark">
-              New Arrivals
+              {searchParams.name}
             </h2>
           </div>
-
           <Link
             href="/shop-with-sidebar"
             className="inline-flex font-medium text-custom-sm py-2.5 px-7 rounded-md border-gray-3 border bg-gray-1 text-dark ease-out duration-200 hover:bg-dark hover:text-white hover:border-transparent"
@@ -45,16 +70,28 @@ const NewArrival = () => {
             View All
           </Link>
         </div>
-
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-7.5 gap-y-9">
-          {/* <!-- New Arrivals item --> */}
-          {shopData.map((item, key) => (
-            <ProductItem item={item} key={key} />
+          {products?.map((item: any, idx: number) => (
+            <ProductItem key={idx} item={item} />
           ))}
+        </div>
+        <div className="mt-6 flex gap-2">
+          {pageIndex > 1 && (
+            <Link
+              href={`?pageIndex=${pageIndex - 1}&pageSize=${pageSize}`}
+              className="px-4 py-2 border rounded bg-gray-200"
+            >
+              Prev
+            </Link>
+          )}
+          <Link
+            href={`?pageIndex=${pageIndex + 1}&pageSize=${pageSize}`}
+            className="px-4 py-2 border rounded bg-gray-200"
+          >
+            Next
+          </Link>
         </div>
       </div>
     </section>
   );
-};
-
-export default NewArrival;
+}

@@ -1,8 +1,10 @@
 import axios from "axios";
 import { toast } from "react-toastify";
 
-export const BASE_URL = "https://server-up.sintecha.site";
+// export const BASE_URL = "https://server-up.sintecha.site";
 // export const BASE_URL = "http://localhost:8000";
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+console.log("BASE_URL", BASE_URL); // ✅ sẽ ra đúng URL
 
 const instance = axios.create({
   baseURL: BASE_URL,
