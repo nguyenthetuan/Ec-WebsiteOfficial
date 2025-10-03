@@ -8,9 +8,8 @@ export default function Layout({ children }) {
   return (
     <>
       <Header />
-      {children}
+      <div className="mt-[150px] lg:mt-[92px]">{children}</div>
       <ScrollToTop />
-      <Footer />
     </>
   );
 }

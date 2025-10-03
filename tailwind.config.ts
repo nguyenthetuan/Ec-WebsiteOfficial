@@ -241,6 +241,14 @@ const config: Config = {
         input: "inset 0 0 0 2px #3C50E0",
       },
     },
+    keyframes: {
+      shimmer: {
+        "100%": { transform: "translateX(100%)" },
+      },
+    },
+    animation: {
+      shimmer: "shimmer 2s infinite",
+    },
   },
   plugins: [],
 };

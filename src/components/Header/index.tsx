@@ -1,5 +1,6 @@
 "use client";
-import React, { useState, useEffect } from "react";
+
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import CustomSelect from "./CustomSelect";
 
@@ -7,12 +8,15 @@ import { useAppSelector } from "@/redux/store";
 import { useSelector } from "react-redux";
 import { selectTotalPrice } from "@/redux/features/cart-slice";
 import { Logo } from "./Logo";
+import { useRouter } from "next/navigation";
 
 interface Props {
   fixed?: boolean;
 }
 
 const Header = ({ fixed = true }: Props) => {
+  const router = useRouter();
+
   const [searchQuery, setSearchQuery] = useState("");
   const [navigationOpen, setNavigationOpen] = useState(false);
 
@@ -21,6 +25,13 @@ const Header = ({ fixed = true }: Props) => {
 
   const product = useAppSelector((state) => state.cartReducer.items);
   const totalPrice = useSelector(selectTotalPrice);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+
+    router.push(`/shop?nameSearch=${encodeURIComponent(searchQuery)}`);
+  };
 
   useEffect(() => {
     if (!fixed) return;
@@ -71,7 +82,7 @@ const Header = ({ fixed = true }: Props) => {
             </Link>
 
             <div className="w-full">
-              <form>
+              <form onSubmit={handleSubmit}>
                 <div className="flex items-center border border-gray-7 rounded-[5px]">
                   <CustomSelect options={options} />
 
@@ -91,6 +102,7 @@ const Header = ({ fixed = true }: Props) => {
 
                     <button
                       id="search-btn"
+                      type="submit"
                       aria-label="Search"
                       className="flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 ease-in duration-200 hover:text-blue"
                     >

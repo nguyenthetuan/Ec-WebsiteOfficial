@@ -137,7 +137,6 @@ const QuickViewModal = () => {
                         />
                       </svg>
                     </button>
-
                     <Image
                       src={product?.imgs?.previews?.[activePreview]}
                       alt="products-details"
