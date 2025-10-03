@@ -44,7 +44,6 @@ export default function RootLayout({
                 <CartModalProvider>
                   <QuickViewModalProvider>
                     <PreviewSliderProvider>
-                      <Header />
                       {children}
                       <QuickViewModal />
                       <CartSidebarModal />

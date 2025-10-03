@@ -28,7 +28,7 @@ const HeroCarousal = () => {
           clickable: true,
         }}
         modules={[Autoplay, Pagination]}
-        className="hero-carousel h-[200px] md:h-[300px]"
+        className="hero-carousel aspect-[21/9]"
         onSwiper={setSwiperInstance}
       >
         {banners.map((banner, i) => (
@@ -44,10 +44,10 @@ const HeroCarousal = () => {
               />
 
               {/* Content */}
-              <div className="relative z-20 grid grid-cols-12 h-full items-center">
+              <div className="relative z-20 grid grid-cols-12 h-full items-end p-[40px]">
                 <div className="col-span-12 md:col-span-8">
                   <h1
-                    className="text-white text-xl md:text-3xl xl:text-4xl font-bold leading-snug sm:leading-tight"
+                    className="text-2xl md:text-4xl font-bold font-orbitron"
                     style={
                       banner?.title?.color
                         ? { color: banner.title.color }
@@ -58,7 +58,7 @@ const HeroCarousal = () => {
                   </h1>
 
                   <p
-                    className="text-white/90 mt-2 sm:mt-3 text-xs sm:text-sm md:text-base max-w-md md:max-w-4xl"
+                    className="text-white/90 text-base md:text-xl leading-relaxed mt-[16px]"
                     style={
                       banner?.description?.color
                         ? { color: banner.description.color }
@@ -69,12 +69,7 @@ const HeroCarousal = () => {
                   </p>
 
                   <div className="mt-4 sm:mt-8">
-                    <button
-                      className="rounded-md sm:rounded-lg py-2 px-4 sm:py-3 sm:px-6 text-xs sm:text-sm md:text-base text-white font-semibold shadow-md"
-                      style={{
-                        backgroundColor: banner?.button?.color ?? "#2563eb",
-                      }}
-                    >
+                    <button className="btn-primary">
                       {banner.button.text}
                     </button>
                   </div>
