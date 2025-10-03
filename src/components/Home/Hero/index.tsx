@@ -5,11 +5,11 @@ import Image from "next/image";
 
 const Hero = () => {
   return (
-    <section className="overflow-hidden pb-10 lg:pb-12.5 xl:pb-15 pt-28 sm:pt-10 bg-[#E5EAF4]">
-      <div className="max-w-[1400px] w-full mx-auto px-4 sm:px-8 xl:px-0">
+    <section className="overflow-hidden">
+      <div className="max-w-[1400px] w-full mx-auto ">
         <div className="flex flex-wrap gap-5">
           <div className="w-full">
-            <div className="relative z-1 rounded-[10px] bg-white overflow-hidden">
+            <div className="relative z-1 rounded-2xl bg-white overflow-hidden">
               {/* <!-- bg shapes --> */}
               <Image
                 src="/images/hero/hero-bg.png"

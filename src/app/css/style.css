@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -204,4 +206,18 @@ input[type="search"]::-webkit-search-results-decoration {
 
 .range-slider__range {
   @apply !bg-blue;
+}
+
+.press {
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s,
+    background-color 0.15s, color 0.15s;
+}
+
+.hover-lift {
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s,
+    background-color 0.15s, color 0.15s;
+}
+
+.btn-primary {
+  @apply inline-flex items-center space-x-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-6 py-3 rounded-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-all hover-lift press ring-0;
 }
