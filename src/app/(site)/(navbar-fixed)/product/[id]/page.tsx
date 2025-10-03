@@ -1,4 +1,3 @@
-import React from "react";
 import ShopDetails from "@/components/ShopDetails";
 import { Metadata } from "next";
 
@@ -8,10 +7,11 @@ export const metadata: Metadata = {
   // other metadata
 };
 
-const ShopDetailsPage = () => {
+const ShopDetailsPage = async ({ params }: { params: { id: string } }) => {
+  const { id } = await params;
   return (
     <main>
-      <ShopDetails />
+      <ShopDetails id={id} />
     </main>
   );
 };

@@ -1,19 +1,34 @@
 import request from "@/service/request";
 
-export const getProductPaging = async (params: {
+export interface ProductParams {
   nameSearch?: string;
+  categoryId?: string;
   market?: string;
   pageSize: number;
   pageIndex: number;
-}) => {
-  const response = await request.get(
-    `/api/Product/getProductPaging?nameSearch=${params.nameSearch}&market=${params.market}&pageIndex=${params.pageIndex}&pageSize=${params.pageSize}`
-  );
+}
+
+export const getProductPaging = async (params: ProductParams) => {
+  const response = await request.get(`/api/Product/getProductPaging`, params);
+
   const result = response.Data;
   if (!response.Success) {
     throw new Error(
-      result?.Message || "Failed to fetch managers. Please try again"
+      result?.Message || "Failed to fetch products. Please try again"
     );
   }
+
+  return result;
+};
+
+export const getProductDetail = async (id: number) => {
+  const response = await request.get(`/api/Product/getProductDetail`, { id });
+  const result = response.Data;
+  if (!response.Success) {
+    throw new Error(
+      result?.Message || "Failed to fetch product. Please try again"
+    );
+  }
+
   return result;
 };

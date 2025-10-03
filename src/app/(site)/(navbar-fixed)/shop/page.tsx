@@ -1,5 +1,5 @@
 import React from "react";
-import ShopWithoutSidebar from "@/components/ShopWithoutSidebar";
+import ProductSearch from "@/components/ProductSearch";
 
 import { Metadata } from "next";
 export const metadata: Metadata = {
@@ -8,12 +8,12 @@ export const metadata: Metadata = {
   // other metadata
 };
 
-const ShopWithoutSidebarPage = () => {
+const ProductSearchPage = () => {
   return (
     <main>
-      <ShopWithoutSidebar />
+      <ProductSearch />
     </main>
   );
 };
 
-export default ShopWithoutSidebarPage;
+export default ProductSearchPage;
