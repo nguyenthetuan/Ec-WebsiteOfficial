@@ -4,6 +4,15 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --neo-cyan: 103, 232, 249;
+  --neo-blue: 96, 165, 250;
+  --neo-surface: 0, 0, 0;
+  --neo-glow-o1: 0.15;
+  --neo-glow-o2: 0.1;
+  --neo-glow-o3: 0.35;
+}
+
 @layer base {
   html {
     @apply scroll-smooth;
@@ -218,6 +227,47 @@ input[type="search"]::-webkit-search-results-decoration {
     background-color 0.15s, color 0.15s;
 }
 
+:focus-visible {
+  outline: none;
+}
+
+.focus-glow:focus-visible {
+  box-shadow: 0 0 0 2px rgba(var(--neo-cyan), var(--neo-glow-o1)),
+    0 0 0 4px rgba(var(--neo-cyan), var(--neo-glow-o2)),
+    0 0 12px rgba(var(--neo-cyan), var(--neo-glow-o3));
+  border-color: rgba(var(--neo-cyan), 0.5);
+}
+
+.pixel-font {
+  font-family: Orbitron, monospace;
+  font-weight: 900;
+  text-shadow: 3px 3px 0px rgba(0, 0, 0, 0.1), 1px 1px 0px rgba(0, 0, 0, 0.05);
+  letter-spacing: -0.02em;
+}
+
+.neo-gradient {
+  background: linear-gradient(135deg, #67e8f9, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 .btn-primary {
-  @apply inline-flex items-center space-x-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-6 py-3 rounded-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-all hover-lift press ring-0;
+  @apply inline-flex items-center space-x-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-6 py-3 rounded-lg font-bold focus-glow hover:from-cyan-400 hover:to-blue-400 transition-all hover-lift press ring-0;
+}
+
+.animate-bounce {
+  animation: 1s ease 0s infinite normal none running bounce;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(-25%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
 }

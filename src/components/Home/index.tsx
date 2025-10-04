@@ -2,15 +2,27 @@ import React from "react";
 import Hero from "./Hero";
 
 import MainSearchInput from "./MainSearchInput";
+import ScrollToProducts from "./ScrollToProducts.tsx";
+import Market from "./Market";
 
 const Home = () => {
   const markets = ["Rakuten", "Yahoo"];
   return (
     <main>
-      <div className="bg-gradient-to-br from-gray-900 via-blue-900 to-black min-h-screen ">
-        <div className="w-full max-w-[1150px] px-6 pt-12 mx-auto">
-          <Hero />
-          <MainSearchInput />
+      <div className="min-h-screen">
+        <div className="bg-gradient-to-br from-gray-900 via-blue-900 to-black w-full">
+          <div className="max-w-[1150px] px-6 py-12 mx-auto">
+            <Hero />
+            <MainSearchInput />
+            <ScrollToProducts />
+          </div>
+        </div>
+        <div className="bg-gradient-to-br from-gray-900 via-blue-900 to-black w-full">
+          <div className="max-w-[1150px] px-6 py-12 mx-auto">
+            {markets?.map((name, index) => {
+              return <Market searchParams={{ name }} key={`${index}-market`} />;
+            })}
+          </div>
         </div>
       </div>
     </main>
