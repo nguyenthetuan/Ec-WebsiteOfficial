@@ -1,96 +1,77 @@
-import Image from "next/image";
-import Link from "next/link";
-import ProductItem from "@/components/Common/ProductItem";
+"use client";
 
-// Cho phép Next.js revalidate lại mỗi 5 phút (ISR)
-export const revalidate = 300;
+import { useEffect } from "react";
+import MarketCard from "./MarketCard";
+import { useProduct } from "@/hooks/product/useProduct";
 
-async function getProducts(
-  pageIndex: number,
-  pageSize: number,
-  nameSearch: string,
-  market: string
-) {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL}api/Product/getProductPaging?nameSearch=${nameSearch}&market=${market}&pageIndex=${pageIndex}&pageSize=${pageSize}`,
-    {
-      next: { revalidate: 300 }, // ISR
-    }
-  );
-  if (!res.ok) throw new Error("Failed to fetch products");
-  return res.json();
-}
-
-export default async function Market({
+export default function Market({
   searchParams,
 }: {
   searchParams?: { pageIndex?: string; pageSize?: string; name?: string };
 }) {
   const pageIndex = Number(searchParams?.pageIndex || 1);
   const pageSize = Number(searchParams?.pageSize || 8);
-  const data = await getProducts(pageIndex, pageSize, "", searchParams.name);
-  console.log("data", data);
+  // const data = await getProducts(pageIndex, pageSize, "", searchParams.name);
+  const { data, isSuccess } = useProduct({
+    pageIndex,
+    pageSize,
+    market: searchParams.name,
+  });
 
-  const products = data?.Data.Data ?? [];
   return (
-    <section className="overflow-hidden pt-15">
-      <div className="max-w-[1400px] w-full mx-auto px-4 sm:px-8 xl:px-0">
-        <div className="mb-7 flex items-center justify-between">
-          <div>
-            <span className="flex items-center gap-2.5 font-medium text-dark mb-1.5">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M3.11826 15.4622C4.11794 16.6668 5.97853 16.6668 9.69971 16.6668H10.3007C14.0219 16.6668 15.8825 16.6668 16.8821 15.4622M3.11826 15.4622C2.11857 14.2577 2.46146 12.429 3.14723 8.77153C3.63491 6.17055 3.87875 4.87006 4.8045 4.10175M3.11826 15.4622C3.11826 15.4622 3.11826 15.4622 3.11826 15.4622ZM16.8821 15.4622C17.8818 14.2577 17.5389 12.429 16.8532 8.77153C16.3655 6.17055 16.1216 4.87006 15.1959 4.10175M16.8821 15.4622C16.8821 15.4622 16.8821 15.4622 16.8821 15.4622ZM15.1959 4.10175C14.2701 3.33345 12.947 3.33345 10.3007 3.33345H9.69971C7.0534 3.33345 5.73025 3.33345 4.8045 4.10175M15.1959 4.10175C15.1959 4.10175 15.1959 4.10175 15.1959 4.10175ZM4.8045 4.10175C4.8045 4.10175 4.8045 4.10175 4.8045 4.10175Z"
-                  stroke="#3C50E0"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M7.64258 6.66678C7.98578 7.63778 8.91181 8.33345 10.0003 8.33345C11.0888 8.33345 12.0149 7.63778 12.3581 6.66678"
-                  stroke="#3C50E0"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-              This Week’s
-            </span>
-            <h2 className="font-semibold text-xl xl:text-heading-5 text-dark">
-              {searchParams.name}
-            </h2>
+    <section
+      className="py-8"
+      data-evt="shop_section_impression"
+      data-props='{"shop":"rakuten","productCount":6}'
+    >
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center space-x-3">
+          <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center text-xl shadow-lg">
+            🛒
           </div>
-          <Link
-            href={`/shop?market=${searchParams.name}`}
-            className="inline-flex font-medium text-custom-sm py-2.5 px-7 rounded-md border-gray-3 border bg-gray-1 text-dark ease-out duration-200 hover:bg-dark hover:text-white hover:border-transparent"
-          >
-            View All
-          </Link>
+          <div>
+            <h2 className="text-2xl font-bold text-cyan-400 pixel-font">
+              Featured from {searchParams.name}
+            </h2>
+            <p className="text-white/70 text-sm">
+              Handpicked deals and trending items
+            </p>
+          </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-7.5 gap-y-9">
-          {products?.map((item: any, idx: number) => (
-            <ProductItem key={idx} item={item} />
+
+        <button
+          className="hover-lift press focus-glow ring-0 flex items-center space-x-2 px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white/80 hover:text-cyan-400 hover:border-cyan-400/40 transition-all"
+          data-evt="view_all_click"
+          data-props='{"shop":"rakuten"}'
+          aria-label="View all products from Rakuten"
+        >
+          <span className="font-medium">View All</span>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="lucide lucide-external-link w-4 h-4"
+          >
+            <path d="M15 3h6v6"></path>
+            <path d="M10 14 21 3"></path>
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          </svg>
+        </button>
+      </div>
+
+      {/* Products Grid/Carousel */}
+      <div className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide md:grid md:grid-cols-3 lg:grid-cols-4 md:gap-6 gap-4 pb-4 md:pb-0">
+        {/* Example Product Card */}
+        {isSuccess &&
+          data?.Data?.map((product) => (
+            <MarketCard key={product.ID} item={product} />
           ))}
-        </div>
-        <div className="mt-6 flex gap-2">
-          {pageIndex > 1 && (
-            <Link
-              href={`?pageIndex=${pageIndex - 1}&pageSize=${pageSize}`}
-              className="px-4 py-2 border rounded bg-gray-200"
-            >
-              Prev
-            </Link>
-          )}
-          <Link
-            href={`?pageIndex=${pageIndex + 1}&pageSize=${pageSize}`}
-            className="px-4 py-2 border rounded bg-gray-200"
-          >
-            Next
-          </Link>
-        </div>
       </div>
     </section>
   );
