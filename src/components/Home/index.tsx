@@ -4,6 +4,7 @@ import Hero from "./Hero";
 import MainSearchInput from "./MainSearchInput";
 import ScrollToProducts from "./ScrollToProducts.tsx";
 import Market from "./Market";
+import Promotion from "./Promotion";
 
 const Home = () => {
   const markets = ["Rakuten", "Yahoo"];
@@ -23,6 +24,9 @@ const Home = () => {
               return <Market searchParams={{ name }} key={`${index}-market`} />;
             })}
           </div>
+        </div>
+        <div>
+          <Promotion />
         </div>
       </div>
     </main>
