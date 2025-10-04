@@ -1,4 +1,18 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
 const MainSearchInput = () => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+
+  const router = useRouter();
+
+  const handleSubmit = () => {
+    if (searchTerm !== "") router.push(`/search?nameSearch=${searchTerm}`);
+  };
+
   return (
     <div className="text-center mt-10">
       <h1 className="text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.1] text-white mb-4 pixel-font">
@@ -130,9 +144,14 @@ const MainSearchInput = () => {
       </div>
 
       {/* Search bar */}
-      <form className="mt-6 flex gap-2 max-w-3xl mx-auto">
+      <form
+        className="mt-6 flex gap-2 max-w-3xl mx-auto"
+        onSubmit={handleSubmit}
+      >
         <input
           type="text"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
           placeholder='Enter keywords (e.g. "Pokemon cards", "Sony camera")'
           className="flex-1 h-14 rounded-2xl bg-black/30 border border-white/10 px-5 text-white placeholder-white/50 focus:ring-2 focus:ring-cyan-400 focus:border-transparent outline-none disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label="Search input"

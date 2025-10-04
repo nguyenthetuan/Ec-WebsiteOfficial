@@ -23,7 +23,7 @@ const Header = () => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
 
-    router.push(`/shop?nameSearch=${encodeURIComponent(searchQuery)}`);
+    router.push(`/search?nameSearch=${encodeURIComponent(searchQuery)}`);
   };
 
   const options = [
@@ -96,11 +96,15 @@ const Header = () => {
 
                 <div className="flex-1">
                   <div className="flex">
-                    <input
-                      type="text"
-                      placeholder='Enter keywords like "Pokemon cards", "Sony camera"...'
-                      className="h-10 flex-1 px-4 bg-white/10 border-y border-r border-l-0 border-white/20 text-white text-sm placeholder-white/40 focus-glow ring-0 rounded-r-none"
-                    />
+                    <form onSubmit={handleSubmit}>
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder='Enter keywords like "Pokemon cards", "Sony camera"...'
+                        className="h-10 flex-1 px-4 bg-white/10 border-y border-r border-l-0 border-white/20 text-white text-sm placeholder-white/40 focus-glow ring-0 rounded-r-none"
+                      />
+                    </form>
                     <button className="h-10 px-4 inline-flex items-center justify-center bg-gradient-to-r from-cyan-500 to-blue-500 text-black rounded-r-lg hover:from-cyan-400 hover:to-blue-400 transition-all">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
