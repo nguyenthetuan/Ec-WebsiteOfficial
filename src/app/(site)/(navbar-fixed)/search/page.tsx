@@ -9,11 +9,7 @@ export const metadata: Metadata = {
 };
 
 const ProductSearchPage = () => {
-  return (
-    <main>
-      <ProductSearch />
-    </main>
-  );
+  return <ProductSearch />;
 };
 
 export default ProductSearchPage;
