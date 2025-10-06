@@ -4,12 +4,20 @@ interface SkeletonProps {
   width: string | number;
   height: string | number;
   className?: string;
+  rounded?: boolean;
 }
 
-const Skeleton: React.FC<SkeletonProps> = ({ width, height, className }) => {
+const Skeleton: React.FC<SkeletonProps> = ({
+  width,
+  height,
+  className,
+  rounded = false,
+}) => {
   return (
     <div
-      className={`relative overflow-hidden bg-gray-200 dark:bg-gray-700 ${className}`}
+      className={`relative overflow-hidden bg-gray-700 ${className} ${
+        rounded && "rounded-md"
+      }`}
       style={{
         width: typeof width === "number" ? `${width}px` : width,
         height: typeof height === "number" ? `${height}px` : height,

@@ -54,7 +54,6 @@ export default function RootLayout({
               </ModalProvider>
             </ReduxProvider>
             <ScrollToTop />
-            <Footer />
           </QueryClientProvider>
         </NextIntlClientProvider>
       </body>

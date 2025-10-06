@@ -4,7 +4,7 @@ import type { Product } from "@/types/product";
 import Image from "next/image";
 import { useState } from "react";
 import Skeleton from "../UI/Skeleton";
-import { Link } from "lucide-react";
+import Link from "next/link";
 
 export const ProductCard = ({ item }: { item: Product }) => {
   const [loaded, setLoaded] = useState(false);
@@ -38,47 +38,56 @@ export const ProductCard = ({ item }: { item: Product }) => {
 
   return (
     <div className="rounded-2xl transition-all bg-black/30 border border-white/10 backdrop-blur-sm hover-lift focus-glow ring-0  overflow-hidden cursor-pointer hover:border-cyan-400/40 hover:shadow-lg hover:shadow-cyan-400/20 group">
-      <div className="relative aspect-[4/3] overflow-hidden">
-        {!loaded && (
-          <Skeleton
-            width={250}
-            height={250}
-            className="absolute inset-0 w-full h-full rounded-sm"
+      <Link href={`/product/${item.ID}`}>
+        <div className="relative aspect-[4/3] overflow-hidden group">
+          {/* Placeholder shimmer */}
+          {!loaded && (
+            <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-gray-800 via-gray-700 to-gray-800 rounded-sm">
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-[shimmer_1.5s_infinite]"></div>
+            </div>
+          )}
+
+          {/* Real Image */}
+          <Image
+            src={item.ImageUrl}
+            alt={item.Name}
+            fill
+            sizes="250px"
+            className={`object-contain transition-all duration-500 ease-in-out ${
+              loaded ? "opacity-100 scale-100" : "opacity-0 scale-95"
+            } group-hover:scale-105`}
+            onLoadingComplete={() => setLoaded(true)}
           />
-        )}
-        <Image
-          src={item.ImageUrl}
-          alt={item.Name}
-          fill
-          sizes="250px"
-          className={`object-contain transition-opacity duration-300 ${
-            loaded ? "opacity-100" : "opacity-0"
-          }`}
-          onLoadingComplete={() => setLoaded(true)}
-        />
-        <button className="hover-lift press focus-glow ring-0 absolute top-3 right-3 p-2 bg-white/80 rounded-full hover:bg-white transition-colors">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="lucide lucide-heart w-4 h-4 text-gray-800"
-          >
-            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
-          </svg>
-        </button>
-        <div className="absolute top-3 left-3">
-          <span className="bg-cyan-500 text-black px-2 py-1 rounded text-xs font-bold pixel-badge">
-            🏆 BEST PRICE
-          </span>
+
+          {/* Favorite button */}
+          <button className="hover-lift press focus-glow ring-0 absolute top-3 right-3 p-2 bg-white/80 rounded-full hover:bg-white transition-colors">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="lucide lucide-heart w-4 h-4 text-gray-800"
+            >
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+            </svg>
+          </button>
+
+          {/* Tag */}
+          <div className="absolute top-3 left-3">
+            <span className="bg-cyan-500 text-black px-2 py-1 rounded text-xs font-bold pixel-badge">
+              🏆 BEST PRICE
+            </span>
+          </div>
+
+          {/* Hover gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-      </div>
+      </Link>
 
       <div className="p-4">
         <h3 className="font-medium text-white mb-2 text-sm leading-tight pixel-font line-clamp-2">

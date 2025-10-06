@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import MarketCard from "./MarketCard";
 import { useProduct } from "@/hooks/product/useProduct";
 

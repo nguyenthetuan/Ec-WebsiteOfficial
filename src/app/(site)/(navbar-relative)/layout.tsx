@@ -4,7 +4,7 @@ import Header from "@/components/Header";
 export default function Layout({ children }) {
   return (
     <>
-      <Header fixed={false} />
+      <Header />
       {children}
     </>
   );
