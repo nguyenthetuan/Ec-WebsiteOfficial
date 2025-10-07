@@ -1,77 +1,229 @@
-import {
-  selectTotalDiscount,
-  selectTotalPrice,
-  selectTotalPriceBeforeDiscounted,
-} from "@/redux/features/cart-slice";
-import { useAppSelector } from "@/redux/store";
-import React from "react";
-import { useSelector } from "react-redux";
-
 const OrderSummary = () => {
-  const cartItems = useAppSelector((state) => state.cartReducer.items);
-  const totalPrice = useSelector(selectTotalPrice);
-  const totalPriceBeforeDiscounted = useSelector(
-    selectTotalPriceBeforeDiscounted
-  );
-  const totalDiscount = useSelector(selectTotalDiscount);
-
   return (
-    <div className="lg:max-w-[455px] w-full">
-      {/* <!-- order list box --> */}
-      <div className="bg-white shadow-1 rounded-[10px] sticky top-[1rem]">
-        <div className="border-b border-gray-3 py-5 px-4 sm:px-8.5">
-          <h3 className="font-medium text-xl text-dark">Order Summary</h3>
+    <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-2xl shadow-lg p-8 sticky top-8">
+      <h2 className="text-2xl font-bold text-white mb-6 pixel-font">
+        Order Summary
+      </h2>
+
+      <div className="space-y-4 mb-6">
+        <div className="flex justify-between items-center">
+          <span className="text-white/70">0 ITEM</span>
+          <span className="font-bold text-white">$0.00</span>
         </div>
 
-        <div className="pt-2.5 pb-8.5 px-4 sm:px-8.5">
-          {/* <!-- product item --> */}
-          {cartItems.length > 0 && (
-            <>
-              <div className="flex items-center justify-between text-sm">
-                <div>
-                  <p className="text-dark">Items total:</p>
-                </div>
-                <div>
-                  <p className="text-dark text-right">
-                    <span className="text-xs">$</span>
-                    {totalPriceBeforeDiscounted}
-                  </p>
-                </div>
-              </div>
+        <div className="flex justify-between items-center">
+          <div className="flex items-center space-x-2">
+            <span className="text-white/70">
+              <span className="text-white/50">No shipping selected</span>
+            </span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="lucide lucide-chevron-down w-4 h-4 text-white/40"
+            >
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+          <span className="font-bold text-white">$0.00</span>
+        </div>
 
-              <div className="flex items-center justify-between text-sm">
-                <div>
-                  <p className="text-dark">Items discount:</p>
-                </div>
-                <div>
-                  <p className="text-dark text-right">
-                    <span className="text-xs">$</span>
-                    {totalDiscount}
-                  </p>
-                </div>
-              </div>
-            </>
-          )}
+        <div className="flex justify-between items-center mt-2">
+          <div className="text-white/70">
+            <span className="text-white/50">No shipping selected</span>
+          </div>
+          <button className="text-sm px-3 py-1 rounded bg-white/10 border border-white/20 text-white hover:bg-white/20 transition-colors">
+            Estimate shipping
+          </button>
+        </div>
 
-          {/* <!-- total --> */}
-          <div className="flex items-center justify-between pt-5">
-            <div>
-              <p className="font-medium text-lg text-dark">Total</p>
-            </div>
-            <div>
-              <p className="font-medium text-lg text-dark text-right">
-                <span className="text-xs">$</span>
-                <span>{totalPrice}</span>
-              </p>
-            </div>
+        <div className="mt-4 p-3 bg-white/5 border border-white/10 rounded-lg">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-white/80 font-medium">Coverage</span>
+            <span className="text-white font-bold">$0.00</span>
           </div>
 
-          {/* <!-- checkout button --> */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              className="text-xs sm:text-sm px-3 py-2 rounded border transition-colors bg-cyan-500 text-black border-cyan-400"
+              aria-pressed="true"
+            >
+              No Protection
+            </button>
+            <button
+              className="text-xs sm:text-sm px-3 py-2 rounded border transition-colors bg-white/10 text-white/80 border-white/20 hover:bg-white/20"
+              aria-pressed="false"
+            >
+              Inspection Only
+            </button>
+            <button
+              className="text-xs sm:text-sm px-3 py-2 rounded border transition-colors bg-white/10 text-white/80 border-white/20 hover:bg-white/20"
+              aria-pressed="false"
+            >
+              Delivery Insurance
+            </button>
+            <button
+              className="text-xs sm:text-sm px-3 py-2 rounded border transition-colors bg-white/10 text-white/80 border-white/20 hover:bg-white/20"
+              aria-pressed="false"
+            >
+              Full Coverage
+            </button>
+          </div>
+        </div>
+
+        <div className="border-t border-white/20 pt-4">
+          <div className="flex justify-between items-center text-xl font-bold">
+            <span className="text-white">Total</span>
+            <span className="neo-gradient pixel-font">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-white/80">
+        <div className="flex items-center justify-between">
+          <span>Payment status</span>
+          <span className="rounded-full px-3 py-1 text-xs font-semibold bg-white/10 text-white/60">
+            Waiting
+          </span>
+        </div>
+        <p className="mt-2 text-white/60">
+          Select a payment method and proceed to Checkout.
+        </p>
+      </div>
+
+      <div className="space-y-4 mb-6">
+        <h3 className="text-xl font-bold text-white pixel-font">
+          Payment Method
+        </h3>
+        <div className="grid gap-3 md:grid-cols-3">
           <button
-            type="submit"
-            className="w-full flex justify-center font-medium text-white bg-blue py-3 px-6 rounded-md ease-out duration-200 hover:bg-blue-dark mt-7.5"
+            type="button"
+            className="rounded-xl border px-4 py-3 text-left transition-all hover:border-cyan-400/60 hover:bg-white/10 border-cyan-400 bg-cyan-500/10 text-white"
           >
-            Process to Checkout
+            <div className="flex items-center justify-between">
+              <span className="text-lg">💳</span>
+              <span className="text-xs font-semibold text-cyan-200">
+                Selected
+              </span>
+            </div>
+            <div className="mt-2 text-sm font-semibold text-white">
+              Credit Card
+            </div>
+            <div className="text-xs text-white/60">
+              Visa / MasterCard / Amex
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="rounded-xl border px-4 py-3 text-left transition-all hover:border-cyan-400/60 hover:bg-white/10 border-white/15 bg-white/5 text-white/80"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-lg">🅿️</span>
+            </div>
+            <div className="mt-2 text-sm font-semibold text-white">PayPal</div>
+            <div className="text-xs text-white/60">Secure redirect payment</div>
+          </button>
+
+          <button
+            type="button"
+            className="rounded-xl border px-4 py-3 text-left transition-all hover:border-cyan-400/60 hover:bg-white/10 border-white/15 bg-white/5 text-white/80"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-lg">⚡</span>
+            </div>
+            <div className="mt-2 text-sm font-semibold text-white">
+              Stripe Link
+            </div>
+            <div className="text-xs text-white/60">One-click checkout</div>
+          </button>
+        </div>
+
+        <div className="space-y-3">
+          <div className="rounded-lg border border-cyan-400/40 bg-cyan-500/10 p-3 text-sm text-white/80">
+            Online payments support 3D Secure. Enter the one-time code on the
+            next screen to confirm your payment.
+          </div>
+
+          <input
+            type="text"
+            placeholder="Cardholder Name"
+            className="input-neo focus-glow ring-0 w-full"
+          />
+          <input
+            type="text"
+            placeholder="Card Number"
+            className="input-neo focus-glow ring-0 w-full"
+          />
+          <div className="flex space-x-4">
+            <input
+              type="text"
+              placeholder="MM/YY"
+              className="input-neo focus-glow ring-0 w-1/2"
+            />
+            <input
+              type="text"
+              placeholder="CVC"
+              className="input-neo focus-glow ring-0 w-1/2"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-4 mb-6">
+        <h3 className="text-xl font-bold text-white pixel-font">
+          Billing Address
+        </h3>
+        <input
+          type="text"
+          placeholder="Address Line 1"
+          className="input-neo focus-glow ring-0 w-full"
+        />
+        <input
+          type="text"
+          placeholder="City"
+          className="input-neo focus-glow ring-0 w-full"
+        />
+        <div className="flex space-x-4">
+          <input
+            type="text"
+            placeholder="ZIP / Postal Code"
+            className="input-neo focus-glow ring-0 w-1/2"
+          />
+          <input
+            type="text"
+            placeholder="Country"
+            className="input-neo focus-glow ring-0 w-1/2"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <div className="flex space-x-2">
+          <input
+            type="text"
+            placeholder="Promo code"
+            className="hover-lift focus-glow ring-0 flex-1 px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50"
+          />
+          <button className="hover-lift press focus-glow ring-0 px-6 py-3 bg-white/20 border border-white/30 rounded-lg text-white font-medium hover:bg-white/30 transition-colors">
+            Apply
+          </button>
+        </div>
+
+        <button className="hover-lift press focus-glow ring-0 w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed">
+          <span>Checkout</span>
+        </button>
+
+        <div className="text-center text-sm text-white/60">
+          or{" "}
+          <button className="text-cyan-400 hover:text-cyan-300 underline">
+            Continue Shopping
           </button>
         </div>
       </div>

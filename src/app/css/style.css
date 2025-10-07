@@ -252,6 +252,15 @@ input[type="search"]::-webkit-search-results-decoration {
   background-clip: text;
 }
 
+.input-neo {
+  width: 100%;
+  background: rgba(var(--neo-surface), 0.4);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 0.75rem 0.875rem;
+}
+
 .btn-primary {
   @apply inline-flex items-center space-x-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-6 py-3 rounded-lg font-bold focus-glow hover:from-cyan-400 hover:to-blue-400 transition-all hover-lift press ring-0;
 }
