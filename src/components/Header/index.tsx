@@ -7,7 +7,6 @@ import CustomSelect from "./CustomSelect";
 import { useAppSelector } from "@/redux/store";
 import { useSelector } from "react-redux";
 import { selectTotalPrice } from "@/redux/features/cart-slice";
-import { Logo } from "./Logo";
 import { useRouter } from "next/navigation";
 
 const Header = () => {
@@ -153,7 +152,10 @@ const Header = () => {
             </button>
 
             {/* Cart button */}
-            <button className="font-orbitron inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm hidden md:flex items-center space-x-2 pixel-button relative overflow-hidden group">
+            <button
+              onClick={() => router.push("/cart")}
+              className="font-orbitron inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm md:flex space-x-2 pixel-button relative overflow-hidden group"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
