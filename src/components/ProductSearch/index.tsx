@@ -1,26 +1,17 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useProduct } from "@/hooks/product/useProduct";
-import { Product } from "@/types/product";
-import Pagination from "../Common/Pagination";
-import SkeletonGridCard from "./SkeletonGridCard";
-import { ProductCard } from "../Shop/ProductCard";
 import { useSearchParams } from "next/navigation";
-import { useInfiniteProduct } from "@/hooks/product/useInfiniteProduct";
 import { useInView } from "react-intersection-observer";
-import Skeleton from "../UI/Skeleton";
+
+import { useInfiniteProduct } from "@/hooks/product/useInfiniteProduct";
+import { ProductCard } from "../Shop/ProductCard";
 import Loading from "../UI/Loading";
 
 const ProductSearch = () => {
-  const [productStyle, setProductStyle] = useState("grid");
-  const [productSidebar, setProductSidebar] = useState(false);
-
-  // const [pageIndex, setPageIndex] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize] = useState(20);
 
   const searchParams = useSearchParams();
-
   const market = searchParams.get("market");
   const categoryId = searchParams.get("categoryId");
   const nameSearch = searchParams.get("nameSearch");
@@ -31,8 +22,9 @@ const ProductSearch = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    isSuccess,
     isLoading,
+    isError,
+    error,
   } = useInfiniteProduct({
     market,
     categoryId,
@@ -44,49 +36,62 @@ const ProductSearch = () => {
   const { ref, inView } = useInView({ rootMargin: "300px", threshold: 0.1 });
 
   useEffect(() => {
-    if (inView && hasNextPage) {
+    if (inView && hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  }, [inView, hasNextPage, fetchNextPage]);
+  }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  useEffect(() => {
-    console.log(data);
-  }, [isSuccess]);
+  // Error state UI
+  if (isError) {
+    return (
+      <div className="max-w-4xl mx-auto py-20 text-center">
+        <p className="text-2xl font-bold text-red-500">
+          ⚠ Failed to load products.
+        </p>
+        <p className="text-white/70 mt-2">
+          {error?.message || "Something went wrong. Please try again later."}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl px-6 py-12 mx-auto">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Search title */}
         <div className="mb-6">
           {nameSearch && (
             <h2 className="text-2xl font-bold text-white mb-2 pixel-font">
               Search Results for {nameSearch}
             </h2>
           )}
-          {(!isFetchingNextPage || !isLoading) && (
+          {!isLoading && data?.pages[0]?.totalRow && (
             <p className="text-white/70 pixel-text">
-              Found {data?.pages[0]?.totalRow?.toLocaleString()} products across
+              Found {data.pages[0].totalRow.toLocaleString()} products across
               Japanese marketplaces (JP/EN keyword search supported)
             </p>
           )}
         </div>
 
+        {/* Products grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {data?.pages.flatMap((page) =>
             page.Data?.map((item) => <ProductCard key={item.ID} item={item} />)
           )}
-          {data?.pages.flatMap(
-            (page) =>
-              page.Data?.length === 0 && (
-                <div className="col-span-12 py-20">
-                  <p className="text-center text-white text-3xl font-orbitron font-bold tracking-wider">
-                    No Products Found
-                  </p>
-                </div>
-              )
+
+          {/* No products found case */}
+          {data?.pages.every((page) => page.Data?.length === 0) && (
+            <div className="col-span-12 py-20">
+              <p className="text-center text-white text-3xl font-orbitron font-bold tracking-wider">
+                No Products Found
+              </p>
+            </div>
           )}
         </div>
+
+        {/* Infinite scroll loading indicator */}
         <div ref={ref} className="my-10 flex justify-center">
-          {(isFetchingNextPage || isLoading) && <Loading />}
+          {!isError && (isFetchingNextPage || isLoading) && <Loading />}
         </div>
       </div>
     </div>

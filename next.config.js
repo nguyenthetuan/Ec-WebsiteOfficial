@@ -11,7 +11,11 @@ const nextConfig = {
         hostname: "https://item-shopping.c.yimg.jp",
       },
     ],
-    domains: ["thumbnail.image.rakuten.co.jp", "item-shopping.c.yimg.jp"],
+    domains: [
+      "thumbnail.image.rakuten.co.jp",
+      "item-shopping.c.yimg.jp",
+      "images.pexels.com",
+    ],
   },
 };
 
