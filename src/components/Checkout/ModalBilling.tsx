@@ -1,8 +1,18 @@
-import React, { useState, useImperativeHandle, forwardRef } from "react";
+"use client";
+import React, {
+  useState,
+  useImperativeHandle,
+  forwardRef,
+  useEffect,
+} from "react";
 import Modal from "../Common/Modal";
 
 const ModalBilling = forwardRef((props, ref) => {
   const [showModal, setShowModal] = useState(false);
+  const [dimensions, setDimensions] = useState({
+    width: typeof window !== "undefined" ? window.innerWidth : 0,
+    height: typeof window !== "undefined" ? window.innerHeight : 0,
+  });
 
   const handleCloseModal = () => setShowModal(false);
   const handleOpenModal = () => setShowModal(true);
@@ -12,8 +22,20 @@ const ModalBilling = forwardRef((props, ref) => {
     close: handleCloseModal,
   }));
 
-  const height = window.innerHeight;
-  const width = window.innerWidth;
+  // 🧭 Lắng nghe thay đổi kích thước cửa sổ để responsive
+  useEffect(() => {
+    const handleResize = () => {
+      setDimensions({
+        width: window.innerWidth,
+        height: window.innerHeight,
+      });
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const { width, height } = dimensions;
 
   return (
     <Modal
@@ -21,7 +43,7 @@ const ModalBilling = forwardRef((props, ref) => {
       onClose={handleCloseModal}
       background="white"
       height={height - 100}
-      width={width < 768 ? width - 40 : width / 2} // mobile thì gần full, desktop 1/2
+      width={width < 768 ? width - 40 : width / 2} // Mobile: gần full, Desktop: 1/2
     >
       <div className="w-full h-full overflow-y-auto px-4 sm:px-6 py-6">
         <h2 className="font-semibold text-dark text-xl sm:text-2xl mb-6">
@@ -87,7 +109,7 @@ const ModalBilling = forwardRef((props, ref) => {
             </select>
           </div>
 
-          {/* Street Address (2 cột) */}
+          {/* Street Address */}
           <div className="sm:col-span-2 w-full">
             <label htmlFor="address" className="block mb-2 font-medium">
               Street Address <span className="text-red">*</span>
@@ -160,7 +182,7 @@ const ModalBilling = forwardRef((props, ref) => {
             />
           </div>
 
-          {/* Checkbox (2 cột) */}
+          {/* Checkbox */}
           <div className="sm:col-span-2 flex items-center">
             <input type="checkbox" id="createAccount" className="mr-2" />
             <label htmlFor="createAccount" className="text-sm">
