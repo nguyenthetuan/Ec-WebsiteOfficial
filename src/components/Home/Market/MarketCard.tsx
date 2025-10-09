@@ -37,10 +37,6 @@ const MarketCard = ({ item }: { item: Product }) => {
     },
   };
 
-  useEffect(() => {
-    console.log(style[item.Market]);
-  }, [item]);
-
   return (
     <Link href={`/product/${item.ID}`}>
       <div

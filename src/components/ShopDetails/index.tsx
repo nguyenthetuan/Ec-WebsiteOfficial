@@ -1,36 +1,27 @@
 "use client";
 import { useProductDetail } from "@/hooks/product/useProductDetail";
-import { Ban, CircleCheckBig, Heart, ShoppingCart } from "lucide-react";
+import { Ban, CircleCheckBig } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import Newsletter from "../Common/Newsletter";
 import Button from "../UI/Button";
-import IconButton from "../UI/IconButton";
-import QuantitySelector from "../UI/QuanitySelector";
 import Skeleton from "../UI/Skeleton";
-import RecentlyViewdItems from "./RecentlyViewd";
+import ConfirmModal from "../Alert/ConfirmModal";
 
 const ShopDetails = ({ id }: { id: string }) => {
   const [quantity, setQuantity] = useState(1);
   const [loaded, setLoaded] = useState(false);
   const [activeTab, setActiveTab] = useState("tabOne");
-  const { data, isLoading, isSuccess } = useProductDetail(Number(id));
-  console.log("data", data);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const tabs = [
-    {
-      id: "tabOne",
-      title: "Description",
-    },
-    {
-      id: "tabTwo",
-      title: "Additional Information",
-    },
-    {
-      id: "tabThree",
-      title: "Reviews",
-    },
-  ];
+  const { data, isLoading, isSuccess } = useProductDetail(Number(id));
+
+  const handleOpen = () => {
+    setIsModalOpen(true);
+  };
+
+  const onClose = () => {
+    setIsModalOpen(false);
+  };
 
   return (
     <>
@@ -76,7 +67,7 @@ const ShopDetails = ({ id }: { id: string }) => {
                     </div>
                   ) : (
                     <h2 className="font-semibold  text-white">
-                      {data?.Data?.Name}
+                      {data?.Data?.Name_EN}
                     </h2>
                   )}
                 </div>
@@ -159,8 +150,9 @@ const ShopDetails = ({ id }: { id: string }) => {
                         variant="outlined"
                         disabled={!data?.Data?.Stock}
                         className="!font-semibold hover-lift press focus-glow ring-0 bg-gradient-to-r from-cyan-500 to-blue-500 !text-black px-6 py-3 rounded-lg hover:from-cyan-400 hover:to-blue-400 transition-all pixel-button flex items-center justify-center space-x-1"
+                        onClick={handleOpen}
                       >
-                        ADD TO CARD
+                        ADD TO CART
                       </Button>
                       <Button
                         size="lg"
@@ -199,6 +191,8 @@ const ShopDetails = ({ id }: { id: string }) => {
           </div>
         </section>
       </>
+
+      <ConfirmModal isOpen={isModalOpen} onClose={onClose} status="success" />
     </>
   );
 };

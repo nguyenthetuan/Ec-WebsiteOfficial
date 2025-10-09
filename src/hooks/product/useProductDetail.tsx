@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getProductDetail } from "@/api/product/product";
+import { getProductDetail } from "@/api/product";
 
 export const useProductDetail = (id: number) => {
   return useQuery({

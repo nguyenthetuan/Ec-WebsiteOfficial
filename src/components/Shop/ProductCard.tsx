@@ -91,7 +91,7 @@ export const ProductCard = ({ item }: { item: Product }) => {
 
       <div className="p-4">
         <h3 className="font-medium text-white mb-2 text-sm leading-tight pixel-font line-clamp-2">
-          {item.Name}
+          {item.Name_EN}
         </h3>
         <div className="mb-3">
           <div className="flex items-center space-x-2">
