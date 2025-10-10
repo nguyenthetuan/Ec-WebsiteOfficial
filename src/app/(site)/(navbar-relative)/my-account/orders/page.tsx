@@ -5,7 +5,6 @@ const Page = () => {
   return (
     <div className="w-full overflow-x-auto">
       <div className="min-w-[770px]">
-        {/* <!-- order item --> */}
         {ordersData.length > 0 && (
           <div className="items-center justify-between py-4.5 px-7.5 hidden md:flex ">
             <div className="min-w-[111px]">
