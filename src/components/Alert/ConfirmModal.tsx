@@ -1,7 +1,7 @@
 import Modal from "../Common/Modal";
 import Lottie from "lottie-react";
 import successAnimation from "@/animations/success.json";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 interface Props {
   isOpen: boolean;
@@ -10,11 +10,17 @@ interface Props {
 }
 
 const ConfirmModal = ({ isOpen, onClose, status }: Props) => {
+  const [animationKey, setAnimationKey] = useState(0);
+
   useEffect(() => {
     if (isOpen) {
+      // 🔁 Force Lottie to re-mount
+      setAnimationKey((prev) => prev + 1);
+
       const timer = setTimeout(() => {
         onClose();
-      }, 2000);
+      }, 3000);
+
       return () => clearTimeout(timer);
     }
   }, [isOpen, onClose]);
@@ -23,9 +29,10 @@ const ConfirmModal = ({ isOpen, onClose, status }: Props) => {
     <Modal isOpen={isOpen} onClose={onClose}>
       {status === "success" && (
         <Lottie
+          key={animationKey} // 👈 This ensures animation restarts
           animationData={successAnimation}
-          loop={false} // or false to play once
-          autoplay={true} // optional
+          loop={false}
+          autoplay={true}
           style={{ width: 200, height: 200 }}
         />
       )}

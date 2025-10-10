@@ -5,36 +5,12 @@ import Image from "next/image";
 import { useState } from "react";
 import Skeleton from "../UI/Skeleton";
 import Link from "next/link";
+import { getMarketStyle } from "@/utils";
 
 export const ProductCard = ({ item }: { item: Product }) => {
   const [loaded, setLoaded] = useState(false);
 
-  const style: Record<string, { color: string; icon: string }> = {
-    Rakuten: {
-      color: "bg-gradient-to-r from-pink-200 to-white",
-      icon: "/images/markets/rakuten.svg",
-    },
-    Amazon: {
-      color: "bg-gradient-to-r from-yellow-400 to-orange-500",
-      icon: "/images/markets/amazon.svg",
-    },
-    ebay: {
-      color: "bg-gradient-to-r from-blue-500 to-green-500",
-      icon: "🛍️",
-    },
-    etsy: {
-      color: "bg-gradient-to-r from-orange-500 to-red-400",
-      icon: "🎨",
-    },
-    Yahoo: {
-      color: "bg-gradient-to-r from-purple-200 to-white",
-      icon: "/images/markets/yahoo.svg",
-    },
-    default: {
-      color: "bg-gradient-to-r from-gray-500 to-gray-700",
-      icon: "🏬",
-    },
-  };
+  const style = getMarketStyle(item.Market);
 
   return (
     <div className="rounded-2xl transition-all bg-black/30 border border-white/10 backdrop-blur-sm hover-lift focus-glow ring-0  overflow-hidden cursor-pointer hover:border-cyan-400/40 hover:shadow-lg hover:shadow-cyan-400/20 group">
@@ -117,18 +93,14 @@ export const ProductCard = ({ item }: { item: Product }) => {
           <a
             href={item.Link}
             target="_blank"
-            className={`${
-              style[item.Market].color
-            } hover-lift press focus-glow ring-0 text-black rounded text-sm font-medium transition-colors flex items-center space-x-1 pixel-button`}
+            className={`${style.color} hover-lift press focus-glow ring-0 text-black rounded text-sm font-medium transition-colors flex items-center space-x-1 pixel-button`}
           >
             {/* <Link href={item.Url_Shop}> */}
             <div
-              className={`${
-                style[item.Market]?.color
-              } text-white rounded pixel-badge shadow-lg flex items-center justify-center w-15 h-10`}
+              className={`${style.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-15 h-10`}
             >
               <Image
-                src={style[item.Market]?.icon}
+                src={style.icon}
                 alt={item.Name}
                 width={50}
                 height={50}

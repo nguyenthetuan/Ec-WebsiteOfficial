@@ -1,6 +1,6 @@
 import request from "@/service/request";
 
-interface AddProductToCartParams {
+export interface AddProductToCartParams {
   userId: number;
   productId: number;
 }
