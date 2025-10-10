@@ -1,6 +1,6 @@
-import { getProductPaging } from "@/api/product/product";
+import { getProductPaging } from "@/api/product";
 import { useQuery, QueryFunctionContext } from "@tanstack/react-query";
-import type { ProductParams } from "@/api/product/product";
+import type { ProductParams } from "@/api/product";
 
 export const useProduct = (params: ProductParams) => {
   return useQuery({

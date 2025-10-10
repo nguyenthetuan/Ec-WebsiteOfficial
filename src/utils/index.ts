@@ -2,16 +2,16 @@
 
 export function getMarketStyle(market) {
   console.log(market);
-  switch (market.toLowerCase()) {
+  switch (market) {
     case "Rakuten":
       return {
-        color: "bg-gradient-to-r from-red-500 to-pink-500",
-        icon: "rakuten.svg",
+        color: "bg-gradient-to-r from-pink-200 to-white",
+        icon: "/images/markets/rakuten.svg",
       };
     case "Yahoo":
       return {
-        color: "bg-gradient-to-r from-purple-500 to-purple-700",
-        icon: "yahoo.svg",
+        color: "bg-gradient-to-r from-purple-200 to-white",
+        icon: "/images/markets/yahoo.svg",
       };
     case "amazon":
       return {

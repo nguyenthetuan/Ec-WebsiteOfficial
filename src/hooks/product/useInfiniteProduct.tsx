@@ -1,6 +1,6 @@
-import { getProductPaging } from "@/api/product/product";
+import { getProductPaging } from "@/api/product";
 import { QueryFunctionContext, useInfiniteQuery } from "@tanstack/react-query";
-import type { ProductParams } from "@/api/product/product";
+import type { ProductParams } from "@/api/product";
 
 export const useInfiniteProduct = (params: ProductParams) => {
   return useInfiniteQuery({

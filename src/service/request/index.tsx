@@ -55,9 +55,9 @@ const request = {
     }
   },
 
-  post: async (url, data = {}, config = {}) => {
+  post: async (url, data = {}, params = {}, config = {}) => {
     try {
-      const res = await instance.post(url, data, config);
+      const res = await instance.post(url, data, { params, ...config });
       return res.data;
     } catch (error) {
       handleError(error);

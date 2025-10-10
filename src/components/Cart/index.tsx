@@ -1,37 +1,27 @@
 "use client";
 
+import { useCartDetail } from "@/hooks/cart/useCartDetail";
 import CartItem from "./CartItem";
 import EmptyCart from "./EmptyCart";
 import OrderSummary from "./OrderSummary";
-
-const data = [
-  {
-    ID: "rak-002",
-    Name: "Sony WH-1000XM5 Wireless Headphones",
-    Price: 39800,
-    usdPrice: 265.3333333333333,
-    ImageUrl:
-      "https://images.pexels.com/photos/3394650/pexels-photo-3394650.jpeg?auto=compress&cs=tinysrgb&w=400",
-    serviceFee: 2.5,
-    option: "Standard Plan",
-    optionPrice: 4.5,
-    quantity: 1,
-  },
-  {
-    ID: "rak-003",
-    Name: "Uniqlo Heattech Ultra Warm Crew Neck T-Shirt",
-    Price: 1990,
-    usdPrice: 13.266666666666667,
-    ImageUrl:
-      "https://images.pexels.com/photos/996329/pexels-photo-996329.jpeg?auto=compress&cs=tinysrgb&w=400",
-    serviceFee: 2.5,
-    option: "Standard Plan",
-    optionPrice: 4.5,
-    quantity: 2,
-  },
-];
+import { useEffect, useState } from "react";
 
 const Cart = () => {
+  const [cart, setCart] = useState([]);
+  const { data, isLoading, isSuccess } = useCartDetail(1);
+
+  useEffect(() => {
+    if (data?.Products) {
+      const products = data.Products.filter((item) => item.Product).map(
+        (item) => ({
+          CartProductID: item.CartProductID,
+          ...item.Product,
+        })
+      );
+      setCart(products);
+    }
+  }, [data]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
       <button className="hover-lift press focus-glow ring-0 mb-6 flex items-center space-x-2 text-white/80 hover:text-cyan-400 transition-colors">
@@ -61,10 +51,11 @@ const Cart = () => {
             <p className="text-white/80 mb-8">
               Items in your bag not reserved - check out now to make them yours.
             </p>
-            {data.length === 0 ? (
+
+            {cart.length === 0 ? (
               <EmptyCart />
             ) : (
-              data.map((item) => <CartItem key={item.ID} item={item} />)
+              cart.map((item) => <CartItem key={item.ID} item={item} />)
             )}
           </div>
         </div>

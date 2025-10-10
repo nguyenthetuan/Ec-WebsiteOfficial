@@ -1,22 +1,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
-import CustomSelect from "./CustomSelect";
-
-import { useAppSelector } from "@/redux/store";
-import { useSelector } from "react-redux";
-import { selectTotalPrice } from "@/redux/features/cart-slice";
 import { useRouter } from "next/navigation";
+import { useCartDetail } from "@/hooks/cart/useCartDetail";
+import Link from "next/link";
 
 const Header = () => {
+  const { data, isLoading } = useCartDetail(1);
+  const [total, setTotal] = useState(0);
+
   const router = useRouter();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [navigationOpen, setNavigationOpen] = useState(false);
-
-  const product = useAppSelector((state) => state.cartReducer.items);
-  const totalPrice = useSelector(selectTotalPrice);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,16 +20,11 @@ const Header = () => {
     router.push(`/search?nameSearch=${encodeURIComponent(searchQuery)}`);
   };
 
-  const options = [
-    { label: "All Categories", value: "0" },
-    { label: "Desktop", value: "1" },
-    { label: "Laptop", value: "2" },
-    { label: "Monitor", value: "3" },
-    { label: "Phone", value: "4" },
-    { label: "Watch", value: "5" },
-    { label: "Mouse", value: "6" },
-    { label: "Tablet", value: "7" },
-  ];
+  useEffect(() => {
+    if (data) {
+      setTotal(data.TotalItems);
+    }
+  }, [data]);
 
   return (
     <header className="bg-black/90 backdrop-blur-sm border-b border-cyan-500/30 sticky top-0 z-50 transition-all duration-300">
@@ -172,7 +162,7 @@ const Header = () => {
                 <circle cx="19" cy="21" r="1"></circle>
                 <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
               </svg>
-              <span className="font-medium">0</span>
+              <span className="font-medium">{!isLoading && total}</span>
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-500"></div>
             </button>
 

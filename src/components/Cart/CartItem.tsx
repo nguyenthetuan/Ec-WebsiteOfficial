@@ -1,12 +1,23 @@
+"use client";
+
 import Image from "next/image";
 import type { Product } from "@/types/product";
+import QuantitySelector from "../UI/QuanitySelector";
+import { useState } from "react";
 
 const CartItem = ({ item }: { item: Product }) => {
-  console.log(item);
+  const [quantity, setQuantity] = useState(1);
   return (
     <div className="flex items-start space-x-6 pb-6 border-b border-white/20 last:border-b-0">
-      <Image src={item.ImageUrl} alt={item.Name} width={128} height={128} />
-
+      <div className="w-32 h-32 flex items-center justify-center bg-gray-800 rounded-md overflow-hidden">
+        <Image
+          src={item.ImageUrl}
+          alt={item.Name}
+          width={128}
+          height={128}
+          className="object-contain"
+        />
+      </div>
       <div className="flex-1">
         <h3 className="text-xl font-bold text-white mb-2 pixel-font">
           {item.Name}
@@ -15,30 +26,15 @@ const CartItem = ({ item }: { item: Product }) => {
         <div className="space-y-2 mb-4">
           <div className="flex items-center space-x-2">
             <span className="text-sm text-white/60">Quantity</span>
-            <input
-              type="number"
-              className="hover-lift focus-glow ring-0 w-15 px-3 py-1 bg-white/10 border border-white/20 rounded-lg text-white"
+            <QuantitySelector
+              value={quantity}
+              onChange={setQuantity}
+              step={1}
             />
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-chevron-down w-4 h-4 text-white/40"
-            >
-              <path d="m6 9 6 6 6-6"></path>
-            </svg>
           </div>
 
           <div className="text-sm text-white/70">
-            <div>Price: ￥39,800</div>
-            <div>USD $265.33 (at 150.00 / USD)</div>
-            <div>Service Fee: USD $2.50</div>
+            <div>Price: ￥{item.Price.toLocaleString()}</div>
           </div>
 
           <div className="flex items-center space-x-2">
@@ -95,7 +91,7 @@ const CartItem = ({ item }: { item: Product }) => {
       <div className="text-right">
         <div className="text-sm text-white/60 mb-1">Subtotal:</div>
         <div className="text-2xl font-bold neo-gradient pixel-font">
-          $272.33
+          ￥{item.Price.toLocaleString()}
         </div>
       </div>
     </div>
