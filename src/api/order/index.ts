@@ -7,7 +7,27 @@ export interface OrderDetail {
 }
 
 export const createOrder = async (orderDetail: OrderDetail) => {
-  const response = await request.post("/api/Order/createOrder", orderDetail);
+  const formData = new FormData();
+
+  // Convert object fields to FormData
+  Object.entries(orderDetail).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+
+    if (value instanceof File) {
+      formData.append(key, value);
+    } else if (Array.isArray(value)) {
+      // If it's an array (like IDs), append each value
+      value.forEach((v) => formData.append(`${key}[]`, String(v)));
+    } else if (typeof value === "object") {
+      // If it's an object, convert to JSON
+      formData.append(key, JSON.stringify(value));
+    } else {
+      // Primitives
+      formData.append(key, String(value));
+    }
+  });
+
+  const response = await request.post("/api/Order/createOrder", formData);
 
   const result = response.Data;
   if (!response.Success) {
