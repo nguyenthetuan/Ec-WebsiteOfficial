@@ -17,8 +17,6 @@ import jpMessages from "@/locales/jp.json";
 import enMessages from "@/locales/en.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ScrollToTop from "@/components/Common/ScrollToTop";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
 
 const messagesMap: Record<string, any> = {
   jp: jpMessages,

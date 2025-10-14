@@ -1,17 +1,50 @@
 "use client";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import TabAll from "./Tab/All";
+import TabPaid from "./Tab/Paid";
+import TabProcessing from "./Tab/Processing";
+import TabShipped from "./Tab/Shipped";
+import TabCompeted from "./Tab/Completed";
+import ModalDetailOrder from "./Components/ModalDetail";
+import { useOder } from "@/hooks/oders/useOders";
 
 const Orders = () => {
   const tabs = ["All", "Paid", "Processing", "Shipped", "Completed"];
   const [activeTab, setActiveTab] = useState("All");
+  const { data } = useOder({ userId: 1 });
+
+  const RenderEmpty = () => {
+    return (
+      <div className="bg-[#0a1448]/60 rounded-xl w-[80%] py-20 px-8 flex flex-col items-center gap-3">
+        <div className="text-6xl mb-3">📦</div>
+        <h3 className="text-lg font-semibold">No orders found</h3>
+        <p className="text-gray-400 text-sm">
+          No orders with status "{activeTab}".
+        </p>
+      </div>
+    );
+  };
+
+  const renderTab = (type) => {
+    switch (type) {
+      case "All":
+        return <TabAll data={data} />;
+      case "Processing":
+        return <TabProcessing data={data.filter((elm) => elm.Status === 0)} />;
+      case "Shipped":
+        return <TabShipped data={data.filter((elm) => elm.Status === 1)} />;
+      case "Completed":
+        return <TabCompeted data={data.filter((elm) => elm.Status === 2)} />;
+      case "Paid":
+        return <TabPaid data={data.filter((elm) => elm.Status === 3)} />;
+      default:
+        return <RenderEmpty />;
+    }
+  };
 
   return (
     <main className="p-8 text-white text-center">
-      {/* Title */}
       <h1 className="text-3xl font-bold mb-8">Purchase History</h1>
-
-      {/* Tabs */}
       <div className="flex justify-center gap-3 mb-12">
         {tabs.map((tab) => (
           <button
@@ -28,20 +61,7 @@ const Orders = () => {
           </button>
         ))}
       </div>
-
-      <div className="flex justify-center">
-        {activeTab === "All" ? (
-          <TabAll />
-        ) : (
-          <div className="bg-[#0a1448]/60 rounded-xl w-[80%] py-20 px-8 flex flex-col items-center gap-3">
-            <div className="text-6xl mb-3">📦</div>
-            <h3 className="text-lg font-semibold">No orders found</h3>
-            <p className="text-gray-400 text-sm">
-              No orders with status "{activeTab}".
-            </p>
-          </div>
-        )}
-      </div>
+      <div className="flex justify-center">{renderTab(activeTab)}</div>
     </main>
   );
 };
