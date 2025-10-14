@@ -1,4 +1,13 @@
-const OrderSummary = () => {
+"use client";
+
+import { useState } from "react";
+
+interface Props {
+  number: number;
+  deliType: "direct" | "store";
+}
+
+const OrderSummary = ({ number, deliType }: Props) => {
   return (
     <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-2xl shadow-lg p-8 sticky top-8">
       <h2 className="text-2xl font-bold text-white mb-6 pixel-font">
@@ -7,41 +16,109 @@ const OrderSummary = () => {
 
       <div className="space-y-4 mb-6">
         <div className="flex justify-between items-center">
-          <span className="text-white/70">0 ITEM</span>
+          <span className="text-white/70">{number} ITEM(S)</span>
           <span className="font-bold text-white">$0.00</span>
         </div>
 
-        <div className="flex justify-between items-center">
-          <div className="flex items-center space-x-2">
-            <span className="text-white/70">
-              <span className="text-white/50">No shipping selected</span>
-            </span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-chevron-down w-4 h-4 text-white/40"
-            >
-              <path d="m6 9 6 6 6-6"></path>
-            </svg>
-          </div>
-          <span className="font-bold text-white">$0.00</span>
-        </div>
+        {deliType === "direct" ? (
+          <>
+            <div className="flex justify-between items-center">
+              <div className="flex items-center space-x-2">
+                <span className="text-white/70">
+                  <span className="text-white/50">No shipping selected</span>
+                </span>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="lucide lucide-chevron-down w-4 h-4 text-white/40"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+              <span className="font-bold text-white">$0.00</span>
+            </div>
 
-        <div className="flex justify-between items-center mt-2">
-          <div className="text-white/70">
-            <span className="text-white/50">No shipping selected</span>
-          </div>
-          <button className="text-sm px-3 py-1 rounded bg-white/10 border border-white/20 text-white hover:bg-white/20 transition-colors">
-            Estimate shipping
-          </button>
-        </div>
+            <div className="flex justify-between items-center mt-2">
+              <div className="text-white/70">
+                <span className="text-white/50">No shipping selected</span>
+              </div>
+              <button className="text-sm px-3 py-1 rounded bg-white/10 border border-white/20 text-white hover:bg-white/20 transition-colors">
+                Estimate shipping
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="p-4 bg-cyan-500/10 border border-cyan-500/30 rounded-lg mb-4">
+              <p className="text-sm text-cyan-300 mb-2">
+                <strong>Warehouse Storage Selected</strong>
+              </p>
+              <p className="text-xs text-white/70">
+                International shipping cost will be determined when you select
+                items to ship from your warehouse inventory.
+              </p>
+              <p className="text-xs text-white/60 mt-2">
+                Only domestic shipping (Japan) will be charged now.
+              </p>
+            </div>
+
+            <div className="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg space-y-3">
+              <p className="text-sm text-yellow-300 font-semibold">
+                Save Your Shipping Destination
+              </p>
+              <p className="text-xs text-white/70 mb-3">
+                Enter your destination to enable automatic shipping rate
+                calculation later
+              </p>
+
+              <div className="space-y-3">
+                <input
+                  type="text"
+                  placeholder="Address Line 1"
+                  className="input-neo focus-glow ring-0 w-full"
+                  value="`123"
+                />
+
+                <div className="flex space-x-3">
+                  <input
+                    type="text"
+                    placeholder="City"
+                    className="input-neo focus-glow ring-0 w-1/2"
+                    value="`12"
+                  />
+                  <input
+                    type="text"
+                    placeholder="State"
+                    className="input-neo focus-glow ring-0 w-1/2"
+                    value="123"
+                  />
+                </div>
+
+                <div className="flex space-x-3">
+                  <input
+                    type="text"
+                    placeholder="ZIP"
+                    className="input-neo focus-glow ring-0 w-1/2"
+                    value="123"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Country (e.g., US)"
+                    className="input-neo focus-glow ring-0 w-1/2"
+                    value="123"
+                  />
+                </div>
+              </div>
+            </div>
+          </>
+        )}
 
         <div className="mt-4 p-3 bg-white/5 border border-white/10 rounded-lg">
           <div className="flex items-center justify-between mb-2">
