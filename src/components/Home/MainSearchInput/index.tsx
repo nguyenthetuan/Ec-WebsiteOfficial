@@ -20,7 +20,6 @@ const MainSearchInput = () => {
         <br />
         <span className="neo-gradient">Instantly</span>
       </h1>
-
       <div className="mt-2 mb-4">
         <span className="text-white/60 text-sm font-medium">
           🎌 50,000+ orders shipped worldwide • Trusted by collectors &amp;
