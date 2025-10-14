@@ -1,24 +1,24 @@
 const Promotion = () => {
   return (
-    <div className="py-20 bg-gray-50">
+    <div className="py-20 bg-gray-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
+        {/* Section Header */}
         <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-gray-900 mb-4 pixel-font">
+          <h2 className="text-4xl font-bold mb-4 pixel-font text-white">
             Why Choose Our Service?
           </h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl max-w-2xl mx-auto text-gray-400">
             Get exactly what you need from Japan with minimal effort and maximum
             results
           </p>
         </div>
 
-        {/* Features */}
+        {/* Features Grid */}
         <div className="grid md:grid-cols-3 gap-8">
           {/* Feature 1 */}
           <div className="text-center group">
             <div className="mb-6 flex justify-center">
-              <div className="w-20 h-20 bg-white rounded-2xl flex items-center justify-center group-hover:bg-blue-50 transition-colors pixel-border shadow-lg">
+              <div className="w-20 h-20 rounded-2xl flex items-center justify-center transition-colors pixel-border shadow-lg bg-gray-800 group-hover:bg-gray-700">
                 <svg
                   viewBox="0 0 16 16"
                   className="w-8 h-8 text-blue-500 group-hover:scale-110 transition-transform"
@@ -29,10 +29,10 @@ const Promotion = () => {
                 </svg>
               </div>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-4 pixel-font">
+            <h3 className="text-2xl font-bold mb-4 pixel-font text-white">
               🔍 Japan-Wide Deal Finder
             </h3>
-            <p className="text-gray-600 leading-relaxed text-lg">
+            <p className="leading-relaxed text-lg text-gray-400">
               Instantly scan leading Japanese marketplaces and surface the best
               offers first.
             </p>
@@ -41,7 +41,7 @@ const Promotion = () => {
           {/* Feature 2 */}
           <div className="text-center group">
             <div className="mb-6 flex justify-center">
-              <div className="w-20 h-20 bg-white rounded-2xl flex items-center justify-center group-hover:bg-blue-50 transition-colors pixel-border shadow-lg">
+              <div className="w-20 h-20 rounded-2xl flex items-center justify-center transition-colors pixel-border shadow-lg bg-gray-800 group-hover:bg-gray-700">
                 <svg
                   viewBox="0 0 16 16"
                   className="w-8 h-8 text-red-500 group-hover:scale-110 transition-transform"
@@ -51,10 +51,10 @@ const Promotion = () => {
                 </svg>
               </div>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-4 pixel-font">
+            <h3 className="text-2xl font-bold mb-4 pixel-font text-white">
               🔗 Any URL, We Buy It
             </h3>
-            <p className="text-gray-600 leading-relaxed text-lg">
+            <p className="leading-relaxed text-lg text-gray-400">
               Paste a product link—our team handles purchase, payment, and
               worldwide shipping for you.
             </p>
@@ -63,7 +63,7 @@ const Promotion = () => {
           {/* Feature 3 */}
           <div className="text-center group">
             <div className="mb-6 flex justify-center">
-              <div className="w-20 h-20 bg-white rounded-2xl flex items-center justify-center group-hover:bg-blue-50 transition-colors pixel-border shadow-lg">
+              <div className="w-20 h-20 rounded-2xl flex items-center justify-center transition-colors pixel-border shadow-lg bg-gray-800 group-hover:bg-gray-700">
                 <svg
                   viewBox="0 0 16 16"
                   className="w-8 h-8 text-green-500 group-hover:scale-110 transition-transform"
@@ -74,10 +74,10 @@ const Promotion = () => {
                 </svg>
               </div>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-4 pixel-font">
+            <h3 className="text-2xl font-bold mb-4 pixel-font text-white">
               💰 Lowest Fees. Guaranteed.
             </h3>
-            <p className="text-gray-600 leading-relaxed text-lg">
+            <p className="leading-relaxed text-lg text-gray-400">
               Transparent flat-rate service fee—no hidden costs, so more margin
               stays in your pocket.
             </p>
