@@ -1,8 +1,11 @@
 import { createOrder, type OrderDetail } from "@/api/order";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, UseMutationOptions } from "@tanstack/react-query";
 
-export const useCreateOrder = () => {
+export const useCreateOrder = (
+  options?: UseMutationOptions<any, unknown, OrderDetail>
+) => {
   return useMutation({
     mutationFn: (orderDetail: OrderDetail) => createOrder(orderDetail),
+    ...options,
   });
 };

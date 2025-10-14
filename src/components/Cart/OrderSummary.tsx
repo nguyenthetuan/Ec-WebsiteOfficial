@@ -2,7 +2,7 @@
 
 import { useCreateOrder } from "@/hooks/order/useCreateOrder";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Loading from "../UI/Loading";
 
 interface Props {
@@ -33,7 +33,13 @@ const paymentOptions = [
 
 const OrderSummary = ({ number, deliType }: Props) => {
   const router = useRouter();
-  const createOrderMutation = useCreateOrder();
+  const createOrderMutation = useCreateOrder({
+    onSuccess: (data) => {
+      const orderId = data?.orderId;
+      console.log("✅ Order created:", orderId);
+      router.push(`thanks?orderId=${orderId}`);
+    },
+  });
 
   const [selectedPayment, setSelectedPayment] = useState("credit");
 

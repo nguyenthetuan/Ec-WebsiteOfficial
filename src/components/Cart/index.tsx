@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 const Cart = () => {
   const [cart, setCart] = useState([]);
   const [deliType, setDeliType] = useState<"direct" | "store">("direct");
-  const { data, isLoading, isSuccess } = useCartDetail(1);
+  const { data } = useCartDetail(1);
 
   const deliveryOptions = [
     {
