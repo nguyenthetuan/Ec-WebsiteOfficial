@@ -35,8 +35,7 @@ const OrderSummary = ({ number, deliType }: Props) => {
   const router = useRouter();
   const createOrderMutation = useCreateOrder({
     onSuccess: (data) => {
-      const orderId = data?.orderId;
-      console.log("✅ Order created:", orderId);
+      const orderId = data?.OrderId;
       router.push(`thanks?orderId=${orderId}`);
     },
   });
@@ -44,6 +43,7 @@ const OrderSummary = ({ number, deliType }: Props) => {
   const [selectedPayment, setSelectedPayment] = useState("credit");
 
   const handleCreateOrder = () => {
+    console.log("mutate");
     createOrderMutation.mutate({
       userId: 1,
       shippingAddressId: 1,

@@ -57,7 +57,20 @@ const request = {
 
   post: async (url, data = {}, params = {}, config = {}) => {
     try {
-      const res = await instance.post(url, data, { params, ...config });
+      // Detect FormData
+      const isFormData = data instanceof FormData;
+
+      const res = await instance.post(url, data, {
+        params,
+        ...config,
+        headers: {
+          ...(config.headers || {}),
+          ...(isFormData
+            ? { "Content-Type": undefined }
+            : { "Content-Type": "application/json" }),
+        },
+      });
+
       return res.data;
     } catch (error) {
       handleError(error);

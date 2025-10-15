@@ -1,22 +1,27 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import ProductOrderList from "./ProductOrderList";
 import { useOrderDetail } from "@/hooks/order/useOrderDetail";
 import { useEffect, useState } from "react";
 import { formatDateTime } from "@/utils";
+import Loading from "../UI/Loading";
 
-const Thanks = ({ id }: { id: number }) => {
+const Thanks = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [orderDetail, setOrderDetail] = useState(null);
   const [products, setProducts] = useState(null);
+  const orderId = searchParams.get("orderId");
 
-  const { data, isLoading, isSuccess } = useOrderDetail(id);
+  const { data, isLoading, isSuccess } = useOrderDetail(Number(orderId));
 
   useEffect(() => {
     if (isSuccess) {
-      setOrderDetail(data?.Data?.Order);
-      setProducts(data?.Data?.Products);
+      console.log(data);
+      setOrderDetail(data?.Order);
+      setProducts(data?.Products);
     }
   }, [data, isSuccess]);
 
@@ -48,54 +53,67 @@ const Thanks = ({ id }: { id: number }) => {
         </p>
 
         {/* Order Details */}
-        <div className="space-y-4 mb-8 text-left p-6 rounded-lg bg-white/5 border border-white/10">
-          <div className="flex items-center justify-between">
-            <span className="text-white/60">Order Number:</span>
-            <div className="flex items-center space-x-2">
-              <span className="font-bold pixel-font text-white">
-                {orderDetail.OrderCode}
+        {orderDetail ? (
+          <div className="space-y-4 mb-8 text-left p-6 rounded-lg bg-white/5 border border-white/10">
+            <div className="flex items-center justify-between">
+              <span className="text-white/60">Order Number:</span>
+              <div className="flex items-center space-x-2">
+                <span className="font-bold pixel-font text-white">
+                  {orderDetail.OrderCode}
+                </span>
+                <button className="text-white/60 hover:text-cyan-400">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="lucide lucide-copy w-4 h-4"
+                  >
+                    <rect
+                      width="14"
+                      height="14"
+                      x="8"
+                      y="8"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="text-white/60">Purchase Date:</span>
+              <span className="font-bold text-white">
+                {formatDateTime(orderDetail.CreatedDate)}
               </span>
-              <button className="text-white/60 hover:text-cyan-400">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="lucide lucide-copy w-4 h-4"
-                >
-                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
-                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
-                </svg>
-              </button>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="text-white/60">Total Amount:</span>
+              <span className="font-bold text-xl neo-gradient pixel-font text-white">
+                ${orderDetail.GrandTotal.toLocaleString()}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="text-white/60">Shipping Service:</span>
+              <span className="font-bold text-white">
+                {orderDetail.ShippingMethod}
+              </span>
             </div>
           </div>
-
-          <div className="flex items-center justify-between">
-            <span className="text-white/60">Purchase Date:</span>
-            <span className="font-bold text-white">
-              {formatDateTime(orderDetail.CreatedDate)}
-            </span>
+        ) : (
+          <div className="flex items-center justify-center my-20">
+            <Loading />
           </div>
-
-          <div className="flex items-center justify-between">
-            <span className="text-white/60">Total Amount:</span>
-            <span className="font-bold text-xl neo-gradient pixel-font text-white">
-              {orderDetail.GrandTotal}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <span className="text-white/60">Shipping Service:</span>
-            <span className="font-bold text-white">
-              {orderDetail.ShippingMethod}
-            </span>
-          </div>
-        </div>
+        )}
 
         {/* Points Earned */}
         <div className="bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/30 rounded-lg p-4 mb-8">
@@ -124,7 +142,7 @@ const Thanks = ({ id }: { id: number }) => {
           Order Summary
         </h2>
 
-        <ProductOrderList products={products} />
+        {products && <ProductOrderList products={products} />}
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center">

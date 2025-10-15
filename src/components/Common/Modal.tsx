@@ -8,6 +8,7 @@ interface ModalProps {
   width?: number | string;
   height?: number | string;
   background?: string;
+  className?: string;
 }
 
 const Modal: React.FC<ModalProps> = ({
@@ -16,6 +17,7 @@ const Modal: React.FC<ModalProps> = ({
   children,
   width = "auto",
   height = "auto",
+  className = "",
 }) => {
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -39,7 +41,7 @@ const Modal: React.FC<ModalProps> = ({
       } fixed inset-0 flex items-center justify-center bg-dark/30 sm:px-8 px-4`}
     >
       <div
-        className="max-w-[1100px] rounded-xl shadow-3 bg-white p-7.5 relative modal-content"
+        className={`max-w-[1100px] rounded-xl shadow-3 p-7.5 relative modal-content ${className}`}
         style={{
           width: typeof width === "number" ? `${width}px` : width,
           height: typeof height === "number" ? `${height}px` : height,

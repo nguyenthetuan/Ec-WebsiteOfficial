@@ -1,4 +1,5 @@
 import request from "@/service/request";
+import { headers } from "next/headers";
 
 export interface OrderDetail {
   userId: number;
@@ -40,7 +41,9 @@ export const createOrder = async (orderDetail: OrderDetail) => {
 };
 
 export const getOrderDetail = async (id: number) => {
-  const response = await request.get("/api/Order/getOrderDetail", id);
+  const response = await request.get("/api/Order/getOrderDetail", {
+    orderId: id,
+  });
 
   const result = response.Data;
   if (!response.Success) {

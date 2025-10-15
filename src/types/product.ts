@@ -9,6 +9,8 @@ export interface Product {
   Stock: boolean;
   ImageUrl: string;
   Market: string;
+  Brand: string;
+  Condition: string;
   Url_Shop: string | null;
   CreatedDate: string; // ISO string
   CreatedBy: number;

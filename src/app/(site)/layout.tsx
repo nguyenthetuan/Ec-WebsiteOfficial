@@ -2,6 +2,9 @@
 
 import "../css/euclid-circular-a-font.css";
 import "../css/style.css";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 
 import { QuickViewModalProvider } from "../context/QuickViewModalContext";
 import { CartModalProvider } from "../context/CartSidebarModalContext";

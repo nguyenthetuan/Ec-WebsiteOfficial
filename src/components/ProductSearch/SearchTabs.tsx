@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, usePathname } from "next/navigation";
+import { useState } from "react";
 
 const tabs = [
   { href: "/search", label: "📝 Word" },
@@ -10,10 +11,16 @@ const tabs = [
 ];
 
 const SearchTabs = () => {
+  const [nameSearch, setNameSearch] = useState("");
   const router = useRouter();
   const pathname = usePathname();
 
   const isActive = (href: string) => pathname === href;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    router.push(`/search?nameSearch=${nameSearch}`);
+  };
 
   return (
     <div className="relative z-10 bg-black/40 backdrop-blur-sm border-b border-cyan-500/30">
@@ -65,7 +72,12 @@ const SearchTabs = () => {
         </div>
 
         {/* Search Bar */}
-        <div className="flex items-center space-x-4">
+        <form
+          onSubmit={(e) => {
+            handleSubmit(e);
+          }}
+          className="flex items-center space-x-4"
+        >
           <select className="hover-lift press focus-glow ring-0 px-4 py-3 bg-black/60 text-white rounded-lg font-medium border border-white/20">
             <option value="ALL">ALL ▼</option>
             <option value="ELECTRONICS">📱 Electronics</option>
@@ -76,18 +88,23 @@ const SearchTabs = () => {
           <div className="flex-1 relative">
             <input
               type="text"
+              value={nameSearch}
+              onChange={(e) => setNameSearch(e.target.value)}
               placeholder='Enter keywords like "Pokemon cards", "Sony camera", "Uniqlo shirt"...'
               className="hover-lift focus-glow ring-0 w-full px-6 py-3 bg-black/60 border border-white/20 rounded-lg text-white placeholder-white/40 text-lg transition-all duration-200 hover:border-cyan-400/40 hover:shadow-md"
             />
             <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-cyan-500/0 via-cyan-500/5 to-cyan-500/0 opacity-0 hover:opacity-100 transition-opacity duration-200 pointer-events-none" />
           </div>
 
-          <button className="btn-primary font-orbitron font-bold tracking-wider">
+          <button
+            type="submit"
+            className="hover-lift press focus-glow ring-0 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-black px-8 py-3 rounded-lg font-bold transition-all duration-200 hover:scale-105 hover:shadow-xl pixel-button flex items-center justify-center space-x-2 relative overflow-hidden group"
+          >
             <span>🔍</span>
             <span>SEARCH</span>
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-500" />
           </button>
-        </div>
+        </form>
       </div>
     </div>
   );

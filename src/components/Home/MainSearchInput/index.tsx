@@ -9,7 +9,8 @@ const MainSearchInput = () => {
 
   const router = useRouter();
 
-  const handleSubmit = () => {
+  const handleSubmit = (e) => {
+    e.preventDefault();
     if (searchTerm !== "") router.push(`/search?nameSearch=${searchTerm}`);
   };
 
@@ -35,7 +36,7 @@ const MainSearchInput = () => {
 
       {/* Tabs */}
       <div
-        className="mt-6 inline-flex rounded-2xl bg-white/5 border border-white/10 p-1"
+        className="mt-6 md:inline-flex grid grid-cols-2 rounded-2xl bg-white/5 border border-white/10 p-1"
         role="tablist"
         aria-label="Search modes"
       >
@@ -72,6 +73,7 @@ const MainSearchInput = () => {
           tabIndex={-1}
           className="px-4 py-2 rounded-xl text-sm md:text-base font-medium transition-all hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white/80 hover:bg-white/10"
           data-active="false"
+          onClick={() => router.push("/search/photo")}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -98,6 +100,7 @@ const MainSearchInput = () => {
           tabIndex={-1}
           className="px-4 py-2 rounded-xl text-sm md:text-base font-medium transition-all hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white/80 hover:bg-white/10"
           data-active="false"
+          onClick={() => router.push("/search/categories")}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -155,7 +158,6 @@ const MainSearchInput = () => {
           placeholder='Enter keywords (e.g. "Pokemon cards", "Sony camera")'
           className="flex-1 h-14 rounded-2xl bg-black/30 border border-white/10 px-5 text-white placeholder-white/50 focus:ring-2 focus:ring-cyan-400 focus:border-transparent outline-none disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label="Search input"
-          defaultValue=""
         />
         <button
           type="submit"
@@ -179,7 +181,7 @@ const MainSearchInput = () => {
             <circle cx="11" cy="11" r="8"></circle>
             <path d="m21 21-4.3-4.3"></path>
           </svg>
-          <span>Search Now</span>
+          <span className="hidden md:block">Search Now</span>
         </button>
       </form>
 
