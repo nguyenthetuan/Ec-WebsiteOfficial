@@ -7,7 +7,6 @@ interface ModalProps {
   children: ReactNode;
   width?: number | string;
   height?: number | string;
-  background?: string;
   className?: string;
 }
 
