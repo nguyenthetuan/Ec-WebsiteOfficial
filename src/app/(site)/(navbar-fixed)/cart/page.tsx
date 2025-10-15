@@ -1,9 +1,6 @@
 // src/app/cart/page.tsx
+import Cart from "@/components/Cart";
 import { Metadata } from "next";
-import dynamic from "next/dynamic";
-
-// Dynamically import client component (your Cart UI)
-const Cart = dynamic(() => import("@/components/Cart"), { ssr: false });
 
 export const metadata: Metadata = {
   title: "Your Shopping Cart | Pakku",

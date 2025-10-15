@@ -11,10 +11,14 @@ export async function getCart(userId: number) {
 }
 
 export async function addProductToCart(userId: number, productId: number) {
-  const res = await fetch(`${BASE_URL}/addProductToCart`, {
+  const url = `${BASE_URL}/addProductToCart?userId=${userId}&productId=${productId}`;
+
+  const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ userId, productId }),
+    headers: {
+      "Content-Type": "application/json",
+    },
   });
+
   return await handleApiResponse(res);
 }

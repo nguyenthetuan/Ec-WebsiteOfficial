@@ -1,14 +1,18 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { addProductToCart, getCart } from "../api/cart";
+import { CartData } from "@/types/cart";
 
 const initialState = {
+  CartId: 0,
+  UserId: 0,
+  Products: [] as CartData["Products"],
   TotalItems: 0,
   TotalAmount: 0,
-  Products: [],
-  status: "idle",
+  status: "loading" as "loading" | "succeeded" | "failed",
+  errorMessage: "",
 };
 
-export const fetchCart = createAsyncThunk(
+export const fetchCart = createAsyncThunk<CartData, number>(
   "cart/fetchCart",
   async (userId: number, { rejectWithValue }) => {
     try {
@@ -26,9 +30,11 @@ export const addToCart = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
-      return await addProductToCart(userId, productId);
-    } catch (error) {
-      return rejectWithValue(error.message);
+      const data = await addProductToCart(userId, productId);
+      console.log("Data:", data);
+      return data;
+    } catch (error: any) {
+      return rejectWithValue(error.message || "Failed to add to cart");
     }
   }
 );
@@ -42,22 +48,27 @@ const cartSlice = createSlice({
       .addCase(fetchCart.pending, (state) => {
         state.status = "loading";
       })
-      .addCase(fetchCart.fulfilled, (state, action: PayloadAction<any>) => {
-        state.status = "idle";
-        state.Products = action.payload.Products || [];
-        state.TotalAmount = action.payload.TotalAmount || 0;
-        state.TotalItems = action.payload.TotalItems || 0;
+      .addCase(fetchCart.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        state.CartId = action.payload.CartId;
+        state.UserId = action.payload.UserId;
+        state.TotalItems = action.payload.TotalItems;
+        state.TotalAmount = action.payload.TotalAmount;
+        state.Products = action.payload.Products;
       })
       .addCase(fetchCart.rejected, (state, action) => {
-        state.status = "error";
+        state.status = "failed";
         state.errorMessage = action.payload as string;
       })
 
-      // addToCart
       .addCase(addToCart.fulfilled, (state, action) => {
-        state.Products = action.payload.Data.Products;
-        state.TotalItems = action.payload.Data.TotalItems;
-        state.TotalAmount = action.payload.Data.TotalAmount;
+        console.log("AddToCart payload:", action.payload);
+
+        // Since backend returns only totals, just update totals
+        state.TotalItems = action.payload.TotalItems ?? state.TotalItems;
+        state.TotalAmount = action.payload.TotalAmount ?? state.TotalAmount;
+
+        // Optional: don't touch Products, it will stay from last fetch
       });
   },
 });
