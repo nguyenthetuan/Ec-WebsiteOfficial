@@ -49,7 +49,7 @@ const ModalDetailOrder = forwardRef((props, ref) => {
       onClose={handleCloseModal}
       height={height - 150}
       width={width < 768 ? width - 40 : width / 3}
-      background="bg-[#111827]"
+      className="bg-[#111827]"
       key={id}
     >
       <div className="relative h-full w-full text-gray-200 p-4 bg-[#111827] overflow-y-auto">
