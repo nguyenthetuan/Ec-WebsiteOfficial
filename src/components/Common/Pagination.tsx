@@ -1,100 +1,79 @@
-"use client";
-
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 
 interface PaginationProps {
+  total: number;
   currentPage: number;
-  totalPages: number;
+  pageSize: number;
+  searchParams: Record<string, string | undefined>;
 }
 
-const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages }) => {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+export default function Pagination({
+  total,
+  currentPage,
+  pageSize,
+  searchParams,
+}: PaginationProps) {
+  const totalPages = Math.ceil(total / pageSize);
 
-  const onPageChange = (page: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(page));
-    router.push(`?${params.toString()}`);
+  // ✅ Safe clone of searchParams — remove undefined, null, or symbol values
+  const safeParams: Record<string, string> = {};
+  Object.entries(searchParams || {}).forEach(([key, value]) => {
+    if (
+      typeof key === "string" &&
+      typeof value === "string" &&
+      value.trim() !== ""
+    ) {
+      safeParams[key] = value;
+    }
+  });
+
+  const createLink = (page: number) => {
+    const params = new URLSearchParams(safeParams);
+    params.set("pageIndex", String(page));
+    return `/search?${params.toString()}`;
   };
 
-  const maxVisible = 5;
-  const pages: (number | string)[] = [];
+  if (totalPages <= 1) return null;
 
-  if (totalPages <= maxVisible) {
-    for (let i = 1; i <= totalPages; i++) pages.push(i);
-  } else {
-    if (currentPage <= 3) {
-      pages.push(1, 2, 3, 4, "...", totalPages);
-    } else if (currentPage >= totalPages - 2) {
-      pages.push(
-        1,
-        "...",
-        totalPages - 3,
-        totalPages - 2,
-        totalPages - 1,
-        totalPages
-      );
-    } else {
-      pages.push(
-        1,
-        "...",
-        currentPage - 1,
-        currentPage,
-        currentPage + 1,
-        "...",
-        totalPages
-      );
-    }
-  }
+  // Optional: limit number of visible pages (for large catalogs)
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1).slice(
+    0,
+    10
+  );
 
   return (
-    <div className="flex justify-center mt-6">
-      <div className="bg-white dark:bg-gray-900 shadow rounded-md p-2">
-        <ul className="flex items-center space-x-1">
-          {/* Prev */}
-          <li>
-            <button
-              onClick={() => onPageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              className="flex items-center justify-center w-8 h-9 duration-200 rounded-[3px] hover:text-white hover:bg-blue-600 disabled:text-gray-400 disabled:cursor-not-allowed"
-            >
-              ◀
-            </button>
-          </li>
+    <div className="flex justify-center flex-wrap gap-2 mt-10">
+      {currentPage > 1 && (
+        <Link
+          href={createLink(currentPage - 1)}
+          className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
+        >
+          ‹ Prev
+        </Link>
+      )}
 
-          {pages.map((p, idx) => (
-            <li key={idx}>
-              {p === "..." ? (
-                <span className="flex py-1.5 px-3.5 text-gray-500">...</span>
-              ) : (
-                <button
-                  onClick={() => onPageChange(p as number)}
-                  className={`flex py-1.5 px-3.5 duration-200 rounded-[3px] ${
-                    currentPage === p
-                      ? "bg-blue-600 text-white"
-                      : "hover:bg-blue-600 hover:text-white"
-                  }`}
-                >
-                  {p?.toLocaleString()}
-                </button>
-              )}
-            </li>
-          ))}
+      {pages.map((p) => (
+        <Link
+          key={p}
+          href={createLink(p)}
+          className={`px-3 py-2 rounded-md transition-all ${
+            p === currentPage
+              ? "bg-yellow-500 text-black font-semibold"
+              : "bg-gray-800 text-white hover:bg-gray-700"
+          }`}
+        >
+          {p}
+        </Link>
+      ))}
 
-          {/* Next */}
-          <li>
-            <button
-              onClick={() => onPageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className="flex items-center justify-center w-8 h-9 duration-200 rounded-[3px] hover:text-white hover:bg-blue-600 disabled:text-gray-400 disabled:cursor-not-allowed"
-            >
-              ▶
-            </button>
-          </li>
-        </ul>
-      </div>
+      {currentPage < totalPages && (
+        <Link
+          href={createLink(currentPage + 1)}
+          className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
+        >
+          Next ›
+        </Link>
+      )}
     </div>
   );
-};
-
-export default Pagination;
+}
