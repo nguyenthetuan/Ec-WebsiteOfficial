@@ -3,10 +3,6 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import data from "@/data/mock-data.json";
 
-// Import Swiper styles
-import "swiper/css/pagination";
-import "swiper/css";
-
 import { ChevronLeft, ChevronRight, Pause } from "lucide-react";
 import { useState } from "react";
 

@@ -56,13 +56,13 @@ const ProductSearch = () => {
   }
 
   return (
-    <div className="max-w-7xl px-6 py-12 mx-auto">
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-7xl px-1 md:px-6 py-12 mx-auto">
+      <div className="relative z-10 max-w-7xl mx-auto lg:px-8 py-8">
         {/* Search title */}
         <div className="mb-6">
           {nameSearch && (
             <h2 className="text-2xl font-bold text-white mb-2 pixel-font">
-              Search Results for {nameSearch}
+              Search Results for "{nameSearch}"
             </h2>
           )}
           {!isLoading && data?.pages[0]?.totalRow && (
@@ -74,7 +74,7 @@ const ProductSearch = () => {
         </div>
 
         {/* Products grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grod-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
           {data?.pages.flatMap((page) =>
             page.Data?.map((item) => <ProductCard key={item.ID} item={item} />)
           )}

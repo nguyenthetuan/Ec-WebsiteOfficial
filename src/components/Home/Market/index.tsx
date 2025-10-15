@@ -1,5 +1,6 @@
 "use client";
 
+import { Swiper, SwiperSlide } from "swiper/react";
 import MarketCard from "./MarketCard";
 import { useProduct } from "@/hooks/product/useProduct";
 
@@ -64,9 +65,7 @@ export default function Market({
         </button>
       </div>
 
-      {/* Products Grid/Carousel */}
-      <div className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide md:grid md:grid-cols-3 lg:grid-cols-4 md:gap-6 gap-4 pb-4 md:pb-0">
-        {/* Example Product Card */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 md:gap-6 gap-4 pb-4 md:pb-0">
         {isSuccess &&
           data?.Data?.map((product) => (
             <MarketCard key={product.ID} item={product} />

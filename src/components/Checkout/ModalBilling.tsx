@@ -41,9 +41,9 @@ const ModalBilling = forwardRef((props, ref) => {
     <Modal
       isOpen={showModal}
       onClose={handleCloseModal}
-      background="white"
       height={height - 100}
       width={width < 768 ? width - 40 : width / 2} // Mobile: gần full, Desktop: 1/2
+      className="bg-white"
     >
       <div className="w-full h-full overflow-y-auto px-4 sm:px-6 py-6">
         <h2 className="font-semibold text-dark text-xl sm:text-2xl mb-6">

@@ -8,6 +8,7 @@ import Link from "next/link";
 const Header = () => {
   const { data, isLoading } = useCartDetail(1);
   const [total, setTotal] = useState(0);
+  const [showMenu, setShowMenu] = useState(false);
 
   const router = useRouter();
 
@@ -46,14 +47,13 @@ const Header = () => {
                   PAKKU
                 </h1>
               </button>
-
-              <nav className="hidden lg:flex space-x-6">
-                <button className="font-orbitron hover-lift press focus-glow ring-0 text-white hover:text-cyan-400 font-medium transition-all duration-200 hover:scale-105 pixel-text relative group">
-                  🔥 New Arrivals
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 transition-all duration-200 group-hover:w-full"></span>
-                </button>
-              </nav>
             </Link>
+            <nav className="hidden lg:flex space-x-6">
+              <button className="font-orbitron hover-lift press focus-glow ring-0 text-white hover:text-cyan-400 font-medium transition-all duration-200 hover:scale-105 pixel-text relative group">
+                🔥 New Arrivals
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 transition-all duration-200 group-hover:w-full"></span>
+              </button>
+            </nav>
           </div>
 
           {/* Middle Section: Search */}
@@ -144,7 +144,7 @@ const Header = () => {
             {/* Cart button */}
             <button
               onClick={() => router.push("/cart")}
-              className="font-orbitron inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm md:flex space-x-2 pixel-button relative overflow-hidden group"
+              className="font-orbitron hidden items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm md:flex space-x-2 pixel-button relative overflow-hidden group"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -223,6 +223,7 @@ const Header = () => {
 
             {/* Mobile Menu */}
             <button
+              onClick={() => setShowMenu(true)}
               className="hover-lift press focus-glow ring-0 md:hidden p-2 hover:bg-white/10 rounded-lg transition-all duration-200"
               aria-label="Toggle mobile menu"
             >
@@ -245,6 +246,103 @@ const Header = () => {
             </button>
           </div>
         </div>
+        {showMenu && (
+          <div className="md:hidden border-t border-cyan-500/30 bg-black/95">
+            <div className="px-4 py-4 space-y-4">
+              {/* 🔥 New Arrivals */}
+              <button className="hover-lift press focus-glow ring-0 block w-full text-left text-white hover:text-cyan-400 font-medium transition-all duration-200 pixel-text py-2">
+                🔥 New Arrivals
+              </button>
+
+              {/* 🛒 Cart */}
+              <button className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button w-full">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="lucide lucide-shopping-cart w-4 h-4"
+                >
+                  <circle cx="8" cy="21" r="1" />
+                  <circle cx="19" cy="21" r="1" />
+                  <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                </svg>
+                <span className="font-medium ml-2">Cart (3)</span>
+              </button>
+
+              {/* Business Section */}
+              <div className="border-t border-cyan-500/30 pt-4 space-y-3">
+                <div className="text-white/60 text-xs uppercase tracking-wider px-2">
+                  For Business
+                </div>
+
+                <button className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2">
+                  <span>📦</span>
+                  <span>Bulk Purchase</span>
+                </button>
+
+                <button className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2">
+                  <span>🔗</span>
+                  <span>eBay Integration</span>
+                </button>
+
+                <button className="hover-lift press focus-glow ring-0 flex items-center justify-between text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2">
+                  <div className="flex items-center space-x-2">
+                    <span>🤝</span>
+                    <span>Pakku Connect</span>
+                  </div>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="lucide lucide-external-link w-4 h-4"
+                  >
+                    <path d="M15 3h6v6" />
+                    <path d="M10 14L21 3" />
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Auth Section */}
+              <div className="border-t border-cyan-500/30 pt-4 space-y-3">
+                <button className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="lucide lucide-user w-5 h-5"
+                  >
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span>Sign In</span>
+                </button>
+
+                <button className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button w-full">
+                  Register
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </header>
   );

@@ -8,7 +8,28 @@ import { useEffect, useState } from "react";
 
 const Cart = () => {
   const [cart, setCart] = useState([]);
-  const { data, isLoading, isSuccess } = useCartDetail(1);
+  const [deliType, setDeliType] = useState<"direct" | "store">("direct");
+  const { data } = useCartDetail(1);
+
+  const deliveryOptions = [
+    {
+      key: "direct",
+      title: "Direct International Shipping",
+      desc: "Ship directly from Japan to your destination. Select shipping method and pay now.",
+      highlights: [],
+    },
+    {
+      key: "store",
+      title: "Store at Warehouse",
+      desc: "Store items in our Japan warehouse and consolidate multiple orders for international shipping later.",
+      highlights: [
+        "✓ 30 days free storage",
+        "✓ Combine multiple orders",
+        "✓ Save on shipping costs",
+        "• $1/day after 30 days • Auto-disposal after 90 days",
+      ],
+    },
+  ];
 
   useEffect(() => {
     if (data?.Products) {
@@ -57,10 +78,58 @@ const Cart = () => {
             ) : (
               cart.map((item) => <CartItem key={item.ID} item={item} />)
             )}
+
+            {cart.length > 0 && (
+              <div className="mt-8 p-6 bg-white/5 border border-white/10 rounded-lg">
+                <h3 className="text-lg font-bold text-white mb-4 pixel-font">
+                  Choose Delivery Method
+                </h3>
+
+                <div className="space-y-3">
+                  {deliveryOptions.map(({ key, title, desc, highlights }) => {
+                    const isActive = deliType === key;
+
+                    return (
+                      <button
+                        key={key}
+                        onClick={() => setDeliType(key)}
+                        className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+                          isActive
+                            ? "border-cyan-400 bg-cyan-500/10"
+                            : "border-white/20 bg-white/5 hover:border-cyan-400/50"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between mb-2">
+                          <div className="font-bold text-white">{title}</div>
+                          {isActive && (
+                            <div className="w-5 h-5 bg-cyan-500 rounded-full flex items-center justify-center">
+                              <span className="text-black text-xs">✓</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <p className="text-sm text-white/70 mb-2">{desc}</p>
+
+                        {highlights.length > 0 && (
+                          <div className="text-xs text-cyan-300 space-y-1">
+                            {highlights.slice(0, -1).map((line, i) => (
+                              <div key={i}>{line}</div>
+                            ))}
+                            <div className="text-yellow-300">
+                              {highlights.at(-1)}
+                            </div>
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
         <div className="lg:col-span-1">
-          <OrderSummary />
+          <OrderSummary number={cart.length} deliType={deliType} />
         </div>
       </div>
     </div>

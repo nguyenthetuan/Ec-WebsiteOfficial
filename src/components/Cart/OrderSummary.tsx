@@ -1,4 +1,56 @@
-const OrderSummary = () => {
+"use client";
+
+import { useCreateOrder } from "@/hooks/order/useCreateOrder";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import Loading from "../UI/Loading";
+
+interface Props {
+  number: number;
+  deliType: "direct" | "store";
+}
+
+const paymentOptions = [
+  {
+    key: "credit",
+    icon: "💳",
+    title: "Credit Card",
+    description: "Visa / MasterCard / Amex",
+  },
+  {
+    key: "paypal",
+    icon: "🅿️",
+    title: "PayPal",
+    description: "Secure redirect payment",
+  },
+  {
+    key: "stripe",
+    icon: "⚡",
+    title: "Stripe Link",
+    description: "One-click checkout",
+  },
+];
+
+const OrderSummary = ({ number, deliType }: Props) => {
+  const router = useRouter();
+  const createOrderMutation = useCreateOrder({
+    onSuccess: (data) => {
+      const orderId = data?.OrderId;
+      router.push(`thanks?orderId=${orderId}`);
+    },
+  });
+
+  const [selectedPayment, setSelectedPayment] = useState("credit");
+
+  const handleCreateOrder = () => {
+    console.log("mutate");
+    createOrderMutation.mutate({
+      userId: 1,
+      shippingAddressId: 1,
+      paymentMethod: selectedPayment,
+    });
+  };
+
   return (
     <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-2xl shadow-lg p-8 sticky top-8">
       <h2 className="text-2xl font-bold text-white mb-6 pixel-font">
@@ -7,41 +59,109 @@ const OrderSummary = () => {
 
       <div className="space-y-4 mb-6">
         <div className="flex justify-between items-center">
-          <span className="text-white/70">0 ITEM</span>
+          <span className="text-white/70">{number} ITEM(S)</span>
           <span className="font-bold text-white">$0.00</span>
         </div>
 
-        <div className="flex justify-between items-center">
-          <div className="flex items-center space-x-2">
-            <span className="text-white/70">
-              <span className="text-white/50">No shipping selected</span>
-            </span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-chevron-down w-4 h-4 text-white/40"
-            >
-              <path d="m6 9 6 6 6-6"></path>
-            </svg>
-          </div>
-          <span className="font-bold text-white">$0.00</span>
-        </div>
+        {deliType === "direct" ? (
+          <>
+            <div className="flex justify-between items-center">
+              <div className="flex items-center space-x-2">
+                <span className="text-white/70">
+                  <span className="text-white/50">No shipping selected</span>
+                </span>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="lucide lucide-chevron-down w-4 h-4 text-white/40"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+              <span className="font-bold text-white">$0.00</span>
+            </div>
 
-        <div className="flex justify-between items-center mt-2">
-          <div className="text-white/70">
-            <span className="text-white/50">No shipping selected</span>
-          </div>
-          <button className="text-sm px-3 py-1 rounded bg-white/10 border border-white/20 text-white hover:bg-white/20 transition-colors">
-            Estimate shipping
-          </button>
-        </div>
+            <div className="flex justify-between items-center mt-2">
+              <div className="text-white/70">
+                <span className="text-white/50">No shipping selected</span>
+              </div>
+              <button className="text-sm px-3 py-1 rounded bg-white/10 border border-white/20 text-white hover:bg-white/20 transition-colors">
+                Estimate shipping
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="p-4 bg-cyan-500/10 border border-cyan-500/30 rounded-lg mb-4">
+              <p className="text-sm text-cyan-300 mb-2">
+                <strong>Warehouse Storage Selected</strong>
+              </p>
+              <p className="text-xs text-white/70">
+                International shipping cost will be determined when you select
+                items to ship from your warehouse inventory.
+              </p>
+              <p className="text-xs text-white/60 mt-2">
+                Only domestic shipping (Japan) will be charged now.
+              </p>
+            </div>
+
+            <div className="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg space-y-3">
+              <p className="text-sm text-yellow-300 font-semibold">
+                Save Your Shipping Destination
+              </p>
+              <p className="text-xs text-white/70 mb-3">
+                Enter your destination to enable automatic shipping rate
+                calculation later
+              </p>
+
+              <div className="space-y-3">
+                <input
+                  type="text"
+                  placeholder="Address Line 1"
+                  className="input-neo focus-glow ring-0 w-full"
+                  value="`123"
+                />
+
+                <div className="flex space-x-3">
+                  <input
+                    type="text"
+                    placeholder="City"
+                    className="input-neo focus-glow ring-0 w-1/2"
+                    value="`12"
+                  />
+                  <input
+                    type="text"
+                    placeholder="State"
+                    className="input-neo focus-glow ring-0 w-1/2"
+                    value="123"
+                  />
+                </div>
+
+                <div className="flex space-x-3">
+                  <input
+                    type="text"
+                    placeholder="ZIP"
+                    className="input-neo focus-glow ring-0 w-1/2"
+                    value="123"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Country (e.g., US)"
+                    className="input-neo focus-glow ring-0 w-1/2"
+                    value="123"
+                  />
+                </div>
+              </div>
+            </div>
+          </>
+        )}
 
         <div className="mt-4 p-3 bg-white/5 border border-white/10 rounded-lg">
           <div className="flex items-center justify-between mb-2">
@@ -102,47 +222,37 @@ const OrderSummary = () => {
           Payment Method
         </h3>
         <div className="grid gap-3 md:grid-cols-3">
-          <button
-            type="button"
-            className="rounded-xl border px-4 py-3 text-left transition-all hover:border-cyan-400/60 hover:bg-white/10 border-cyan-400 bg-cyan-500/10 text-white"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-lg">💳</span>
-              <span className="text-xs font-semibold text-cyan-200">
-                Selected
-              </span>
-            </div>
-            <div className="mt-2 text-sm font-semibold text-white">
-              Credit Card
-            </div>
-            <div className="text-xs text-white/60">
-              Visa / MasterCard / Amex
-            </div>
-          </button>
+          {paymentOptions.map(({ key, icon, title, description }) => {
+            const isActive = selectedPayment === key;
 
-          <button
-            type="button"
-            className="rounded-xl border px-4 py-3 text-left transition-all hover:border-cyan-400/60 hover:bg-white/10 border-white/15 bg-white/5 text-white/80"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-lg">🅿️</span>
-            </div>
-            <div className="mt-2 text-sm font-semibold text-white">PayPal</div>
-            <div className="text-xs text-white/60">Secure redirect payment</div>
-          </button>
-
-          <button
-            type="button"
-            className="rounded-xl border px-4 py-3 text-left transition-all hover:border-cyan-400/60 hover:bg-white/10 border-white/15 bg-white/5 text-white/80"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-lg">⚡</span>
-            </div>
-            <div className="mt-2 text-sm font-semibold text-white">
-              Stripe Link
-            </div>
-            <div className="text-xs text-white/60">One-click checkout</div>
-          </button>
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setSelectedPayment(key)}
+                className={`rounded-xl border px-4 py-3 text-left transition-all 
+              hover:border-cyan-400/60 hover:bg-white/10 
+              ${
+                isActive
+                  ? "border-cyan-400 bg-cyan-500/10 text-white"
+                  : "border-white/15 bg-white/5 text-white/80"
+              }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-lg">{icon}</span>
+                  {isActive && (
+                    <span className="text-xs font-semibold text-cyan-200">
+                      Selected
+                    </span>
+                  )}
+                </div>
+                <div className="mt-2 text-sm font-semibold text-white">
+                  {title}
+                </div>
+                <div className="text-xs text-white/60">{description}</div>
+              </button>
+            );
+          })}
         </div>
 
         <div className="space-y-3">
@@ -216,13 +326,29 @@ const OrderSummary = () => {
           </button>
         </div>
 
-        <button className="hover-lift press focus-glow ring-0 w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed">
-          <span>Checkout</span>
+        <button
+          onClick={handleCreateOrder}
+          disabled={createOrderMutation.isPending}
+          className="hover-lift press focus-glow ring-0 w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span>
+            {createOrderMutation.isPending ? (
+              <div className="flex items-center gap-x-2 pixel-font">
+                <Loading height={30} color="#000" />
+                <span>PROCESSING...</span>
+              </div>
+            ) : (
+              <span>Checkout</span>
+            )}
+          </span>
         </button>
 
         <div className="text-center text-sm text-white/60">
           or{" "}
-          <button className="text-cyan-400 hover:text-cyan-300 underline">
+          <button
+            onClick={() => router.push("/")}
+            className="text-cyan-400 hover:text-cyan-300 underline"
+          >
             Continue Shopping
           </button>
         </div>

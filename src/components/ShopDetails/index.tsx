@@ -41,7 +41,7 @@ const ShopDetails = ({ id }: { id: string }) => {
 
   useEffect(() => {
     if (addToCartMutate.isSuccess) {
-      router.push("/cart");
+      setIsModalOpen(true);
     }
   }, [addToCartMutate.isSuccess, router]);
 
@@ -165,16 +165,24 @@ const ShopDetails = ({ id }: { id: string }) => {
                   <Skeleton width={280} height={25} className="rounded-lg" />
                 </ul>
               ) : (
-                <ul className="flex flex-col gap-2">
-                  <li className="flex items-center gap-2.5">
-                    <CircleCheckBig size={20} className="text-blue" />
-                    Free delivery available
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <CircleCheckBig size={20} className="text-blue" />
-                    Sales 30% Off Use Code: PROMO30
-                  </li>
-                </ul>
+                <div className="space-y-4 mb-6">
+                  <div>
+                    <span className="text-gray-400">Brand:</span>
+                    <span className="text-white ml-2">{product.Brand}</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-400">Condition:</span>
+                    <span
+                      className={`${
+                        product.Condition.toLowerCase() === "new"
+                          ? "text-green-400"
+                          : "text-orange-400"
+                      } ml-2`}
+                    >
+                      {product.Condition.toUpperCase()}
+                    </span>
+                  </div>
+                </div>
               )}
 
               {/* Action Buttons */}
@@ -192,15 +200,13 @@ const ShopDetails = ({ id }: { id: string }) => {
                 ) : (
                   product && (
                     <>
-                      <Button
-                        size="lg"
-                        variant="outlined"
+                      <button
                         disabled={!product.Stock}
-                        className="!font-semibold bg-gradient-to-r from-cyan-500 to-blue-500 !text-black"
+                        className="hover-lift press focus-glow ring-0 bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-6 py-3 rounded-lg hover:from-cyan-400 hover:to-blue-400 transition-all pixel-button font-medium flex items-center justify-center space-x-1"
                         onClick={handleAddToCart}
                       >
                         ADD TO CART
-                      </Button>
+                      </button>
                       <a
                         href={product.Link}
                         target="_blank"
@@ -220,13 +226,9 @@ const ShopDetails = ({ id }: { id: string }) => {
                         </div>
                         {/* </Link> */}
                       </a>
-                      <Button
-                        size="lg"
-                        variant="outlined"
-                        className="border text-white"
-                      >
+                      <button className="hover-lift press focus-glow ring-0 border border-gray-600 text-white px-6 py-3 rounded-lg hover:border-gray-500 transition-all pixel-button font-medium">
                         ADD TO WISHLIST
-                      </Button>
+                      </button>
                     </>
                   )
                 )}
@@ -260,7 +262,12 @@ const ShopDetails = ({ id }: { id: string }) => {
         </div>
       </section>
 
-      <ConfirmModal isOpen={isModalOpen} onClose={onClose} status="success" />
+      <ConfirmModal
+        isOpen={isModalOpen}
+        onClose={onClose}
+        status="success"
+        message="Product has been added to your cart!"
+      />
     </>
   );
 };

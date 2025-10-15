@@ -7,7 +7,7 @@ interface ModalProps {
   children: ReactNode;
   width?: number | string;
   height?: number | string;
-  background?: string; // ✅ thêm props background
+  className?: string;
 }
 
 const Modal: React.FC<ModalProps> = ({
@@ -16,7 +16,7 @@ const Modal: React.FC<ModalProps> = ({
   children,
   width = "auto",
   height = "auto",
-  background = "bg-white", // ✅ giá trị mặc định nếu không truyền
+  className = "",
 }) => {
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -40,7 +40,7 @@ const Modal: React.FC<ModalProps> = ({
       } fixed inset-0 flex items-center justify-center bg-dark/30 sm:px-8 px-4`}
     >
       <div
-        className={`max-w-[1100px] rounded-xl shadow-3 p-7.5 relative modal-content ${background}`} // ✅ gắn background class vào đây
+        className={`max-w-[1100px] rounded-xl shadow-3 p-7.5 relative modal-content ${className}`}
         style={{
           width: typeof width === "number" ? `${width}px` : width,
           height: typeof height === "number" ? `${height}px` : height,

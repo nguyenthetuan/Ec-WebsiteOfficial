@@ -40,7 +40,7 @@ const MarketCard = ({ item }: { item: Product }) => {
   return (
     <Link href={`/product/${item.ID}`}>
       <div
-        className="hover-lift press focus-glow ring-0 bg-black/30 border border-white/10 backdrop-blur-sm rounded-xl overflow-hidden hover:shadow-lg hover:border-cyan-400/40 transition-all group cursor-pointer flex-shrink-0 w-[280px] md:w-auto snap-center"
+        className="hover-lift press focus-glow ring-0 bg-black/30 border border-white/10 backdrop-blur-sm rounded-xl overflow-hidden hover:shadow-lg hover:border-cyan-400/40 transition-all group cursor-pointer flex-shrink-0 md:w-auto snap-center"
         data-evt="product_card_click"
         data-props='{"shop":"rakuten","productId":"rak-001","productTitle":"Nintendo Switch OLED Model White"}'
         tabIndex={0}
@@ -58,7 +58,7 @@ const MarketCard = ({ item }: { item: Product }) => {
           )}
           <Image
             src={item.ImageUrl || "/image"}
-            alt={item.Name}
+            alt={item.Name_EN}
             fill
             sizes="250px"
             className={`object-contain transition-opacity duration-300 ${
@@ -92,7 +92,7 @@ const MarketCard = ({ item }: { item: Product }) => {
 
         <div className="p-4">
           <h3 className="font-medium text-white mb-2 text-sm leading-tight pixel-font line-clamp-2">
-            {item.Name}
+            {item.Name_EN}
           </h3>
 
           {/* <div className="flex items-center space-x-1 mb-2">
@@ -130,7 +130,7 @@ const MarketCard = ({ item }: { item: Product }) => {
           </div>
 
           <button
-            className="btn-primary w-full text-center uppercase pixel-font"
+            className="btn-primary w-full text-center uppercase pixel-font flex justify-center"
             data-evt="add_to_cart"
             data-props='{"shop":"rakuten","productId":"rak-001","price":37980}'
             aria-label="Add Nintendo Switch OLED Model White to cart"
@@ -151,7 +151,7 @@ const MarketCard = ({ item }: { item: Product }) => {
               <circle cx="19" cy="21" r="1"></circle>
               <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
             </svg>
-            <span>Add to Cart</span>
+            <span className="hidden md:block">Add to Cart</span>
           </button>
         </div>
       </div>

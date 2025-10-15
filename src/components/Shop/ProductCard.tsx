@@ -13,8 +13,8 @@ export const ProductCard = ({ item }: { item: Product }) => {
   const style = getMarketStyle(item.Market);
 
   return (
-    <div className="rounded-2xl transition-all bg-black/30 border border-white/10 backdrop-blur-sm hover-lift focus-glow ring-0  overflow-hidden cursor-pointer hover:border-cyan-400/40 hover:shadow-lg hover:shadow-cyan-400/20 group">
-      <Link href={`/product/${item.ID}`}>
+    <Link href={`/product/${item.ID}`}>
+      <div className="rounded-2xl transition-all bg-black/30 border border-white/10 backdrop-blur-sm hover-lift focus-glow ring-0  overflow-hidden cursor-pointer hover:border-cyan-400/40 hover:shadow-lg hover:shadow-cyan-400/20 group">
         <div className="relative aspect-[4/3] overflow-hidden group">
           {/* Placeholder shimmer */}
           {!loaded && (
@@ -63,54 +63,54 @@ export const ProductCard = ({ item }: { item: Product }) => {
           {/* Hover gradient overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
         </div>
-      </Link>
 
-      <div className="p-4">
-        <h3 className="font-medium text-white mb-2 text-sm leading-tight pixel-font line-clamp-2">
-          {item.Name_EN}
-        </h3>
-        <div className="mb-3">
-          <div className="flex items-center space-x-2">
-            <span className="text-lg font-bold neo-gradient pixel-font">
-              ¥
-              {(item.Price * 0.8).toLocaleString(undefined, {
-                maximumFractionDigits: 0,
-              })}
-            </span>
-            <span className="text-lg">🛒</span>
-            <span className="text-sm text-white/50 line-through">
-              ¥{item.Price.toLocaleString()}
-            </span>
-          </div>
-          <div className="text-xs text-white/60 mt-1 pixel-text">
-            Best price from {item.Market}
-          </div>
-        </div>
-        <div className="flex space-x-2">
-          <button className="hover-lift press focus-glow ring-0 flex-1 bg-white/10 text-white border border-white/20 hover:bg-white/20 hover:border-cyan-400/40 py-2 px-3 rounded text-sm font-medium transition-all pixel-button">
-            Add to Cart
-          </button>
-          <a
-            href={item.Link}
-            target="_blank"
-            className={`${style.color} hover-lift press focus-glow ring-0 text-black rounded text-sm font-medium transition-colors flex items-center space-x-1 pixel-button`}
-          >
-            {/* <Link href={item.Url_Shop}> */}
-            <div
-              className={`${style.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-15 h-10`}
-            >
-              <Image
-                src={style.icon}
-                alt={item.Name}
-                width={50}
-                height={50}
-                className="object-contain"
-              />
+        <div className="p-4">
+          <h3 className="font-medium text-white mb-2 text-sm leading-tight pixel-font line-clamp-2">
+            {item.Name_EN}
+          </h3>
+          <div className="mb-3">
+            <div className="flex items-center space-x-2">
+              <span className="text-lg font-bold neo-gradient pixel-font">
+                ¥
+                {(item.Price * 0.8).toLocaleString(undefined, {
+                  maximumFractionDigits: 0,
+                })}
+              </span>
+              <span className="text-lg">🛒</span>
+              <span className="text-sm text-white/50 line-through">
+                ¥{item.Price.toLocaleString()}
+              </span>
             </div>
-            {/* </Link> */}
-          </a>
+            <div className="text-xs text-white/60 mt-1 pixel-text">
+              Best price from {item.Market}
+            </div>
+          </div>
+          <div className="flex space-x-2">
+            <button className="hover-lift press focus-glow ring-0 flex-1 bg-white/10 text-white border border-white/20 hover:bg-white/20 hover:border-cyan-400/40 py-2 px-3 rounded text-sm font-medium transition-all pixel-button">
+              Add to Cart
+            </button>
+            <a
+              href={item.Link}
+              target="_blank"
+              className={`${style.color} hover-lift press focus-glow ring-0 text-black rounded text-sm font-medium transition-colors flex items-center space-x-1 pixel-button`}
+            >
+              {/* <Link href={item.Url_Shop}> */}
+              <div
+                className={`${style.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-15 h-10`}
+              >
+                <Image
+                  src={style.icon}
+                  alt={item.Name}
+                  width={50}
+                  height={50}
+                  className="object-contain"
+                />
+              </div>
+              {/* </Link> */}
+            </a>
+          </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 };
