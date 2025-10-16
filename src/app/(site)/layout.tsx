@@ -13,14 +13,12 @@ import { NextIntlClientProvider } from "next-intl";
 import { usePathname } from "next/navigation";
 import jpMessages from "@/locales/jp.json";
 import enMessages from "@/locales/en.json";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ScrollToTop from "@/components/Common/ScrollToTop";
 
 const messagesMap: Record<string, any> = {
   jp: jpMessages,
   en: enMessages,
 };
-const queryClient = new QueryClient();
 
 export default function RootLayout({
   children,
@@ -34,14 +32,12 @@ export default function RootLayout({
     <html lang={locale} suppressHydrationWarning={true}>
       <body>
         <NextIntlClientProvider messages={messagesMap[locale]} locale={locale}>
-          <QueryClientProvider client={queryClient}>
-            <ReduxProvider>
-              <ModalProvider>
-                <CartModalProvider>{children}</CartModalProvider>
-              </ModalProvider>
-            </ReduxProvider>
-            <ScrollToTop />
-          </QueryClientProvider>
+          <ReduxProvider>
+            <ModalProvider>
+              <CartModalProvider>{children}</CartModalProvider>
+            </ModalProvider>
+          </ReduxProvider>
+          <ScrollToTop />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -8,7 +8,7 @@ const initialState = {
   Products: [] as CartData["Products"],
   TotalItems: 0,
   TotalAmount: 0,
-  status: "loading" as "loading" | "succeeded" | "failed",
+  status: "idle" as "idle" | "loading" | "succeeded" | "failed",
   errorMessage: "",
 };
 
@@ -49,7 +49,7 @@ const cartSlice = createSlice({
       state.Products = [];
       state.TotalItems = 0;
       state.TotalAmount = 0;
-      state.status = "loading";
+      state.status = "idle";
       state.errorMessage = "";
     },
   },

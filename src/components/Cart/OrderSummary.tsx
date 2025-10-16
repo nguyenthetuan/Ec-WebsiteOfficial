@@ -1,8 +1,7 @@
 "use client";
 
-import { useCreateOrder } from "@/hooks/order/useCreateOrder";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Loading from "../UI/Loading";
 import { clearCart } from "@/lib/store/cartSlice";
 import { useDispatch } from "react-redux";
@@ -37,34 +36,38 @@ const OrderSummary = ({ number, deliType }: Props) => {
   const router = useRouter();
   const dispatch = useDispatch();
 
-  const createOrderMutation = useCreateOrder({
-    onSuccess: (data) => {
-      const orderId = data?.OrderId;
-      router.push(`thanks?orderId=${orderId}`);
-    },
-  });
-
   const [selectedPayment, setSelectedPayment] = useState("credit");
+  const [loading, setLoading] = useState(false);
 
   const handleCreateOrder = async () => {
-    const res = await fetch("/api/checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userId: 1,
-        shippingAddressId: 1,
-        paymentMethod: selectedPayment,
-      }),
-    });
+    try {
+      setLoading(true); // start loading
 
-    const data = await res.json();
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: 1,
+          shippingAddressId: 1,
+          paymentMethod: selectedPayment,
+        }),
+      });
 
-    if (!data.success) {
-      alert("Failed to place order: " + data.message);
-      return;
+      const data = await res.json();
+
+      if (!data.success) {
+        alert("Failed to place order: " + data.message);
+        return;
+      }
+
+      // Clear cart + redirect
+      dispatch(clearCart());
+      router.push(`/thanks?orderId=${data.data.OrderId}`);
+    } catch (err) {
+      console.error("Checkout error:", err);
+    } finally {
+      setLoading(false); // stop loading
     }
-
-    dispatch(clearCart());
   };
 
   return (
@@ -331,32 +334,19 @@ const OrderSummary = ({ number, deliType }: Props) => {
       </div>
 
       <div className="space-y-4">
-        <div className="flex space-x-2">
-          <input
-            type="text"
-            placeholder="Promo code"
-            className="hover-lift focus-glow ring-0 flex-1 px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50"
-          />
-          <button className="hover-lift press focus-glow ring-0 px-6 py-3 bg-white/20 border border-white/30 rounded-lg text-white font-medium hover:bg-white/30 transition-colors">
-            Apply
-          </button>
-        </div>
-
         <button
           onClick={handleCreateOrder}
-          disabled={createOrderMutation.isPending}
+          disabled={loading}
           className="hover-lift press focus-glow ring-0 w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <span>
-            {createOrderMutation.isPending ? (
-              <div className="flex items-center gap-x-2 pixel-font">
-                <Loading height={30} color="#000" />
-                <span>PROCESSING...</span>
-              </div>
-            ) : (
-              <span>Checkout</span>
-            )}
-          </span>
+          {loading ? (
+            <div className="flex items-center gap-x-2 pixel-font">
+              <Loading height={30} color="#000" />
+              <span>PROCESSING...</span>
+            </div>
+          ) : (
+            <span>Checkout</span>
+          )}
         </button>
 
         <div className="text-center text-sm text-white/60">

@@ -9,8 +9,17 @@ export interface OrderDetail {
 }
 
 export async function getOrderDetail(id: string) {
-  const res = await fetch(`${BASE_URL}/getOrderDetail?id=${id}`, {
+  const res = await fetch(`${BASE_URL}/getOrderDetail?orderId=${id}`, {
     next: { revalidate: 60 },
+    cache: "force-cache",
+  });
+
+  return await handleApiResponse(res);
+}
+
+export async function getOrdersByUserId(userId: number) {
+  const res = await fetch(`${BASE_URL}/getOrdersByUser?userId=${userId}`, {
+    next: { revalidate: 120 },
     cache: "force-cache",
   });
 
