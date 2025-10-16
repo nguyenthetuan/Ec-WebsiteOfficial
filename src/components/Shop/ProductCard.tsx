@@ -3,7 +3,6 @@
 import type { Product } from "@/types/product";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import Skeleton from "../UI/Skeleton";
 import Link from "next/link";
 import { getMarketStyle } from "@/utils";
 

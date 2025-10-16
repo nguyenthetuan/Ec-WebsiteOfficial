@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 interface PaginationProps {
@@ -16,6 +17,8 @@ export default function Pagination({
   pageSize,
   searchParams,
 }: PaginationProps) {
+  const router = useRouter();
+
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const clampedCurrent = Math.min(Math.max(1, currentPage), totalPages);
 
@@ -93,7 +96,7 @@ export default function Pagination({
     e.preventDefault();
     const n = Number(jump);
     if (Number.isFinite(n) && n >= 1 && n <= totalPages) {
-      window.location.href = linkTo(n);
+      router.push(linkTo(n));
     }
   };
 
