@@ -1,17 +1,15 @@
 "use client";
+
 import React, { useRef, useState } from "react";
 import TabAll from "./Tab/All";
 import TabPaid from "./Tab/Paid";
 import TabProcessing from "./Tab/Processing";
 import TabShipped from "./Tab/Shipped";
 import TabCompeted from "./Tab/Completed";
-import ModalDetailOrder from "./Components/ModalDetail";
-import { useOder } from "@/hooks/oders/useOders";
 
-const Orders = () => {
+const Orders = ({ data }) => {
   const tabs = ["All", "Paid", "Processing", "Shipped", "Completed"];
   const [activeTab, setActiveTab] = useState("All");
-  const { data } = useOder({ userId: 1 });
 
   const RenderEmpty = () => {
     return (

@@ -20,12 +20,9 @@ export default function CartPage() {
   const [deliType, setDeliType] = useState<"direct" | "store">("direct");
 
   useEffect(() => {
+    if (status === "loading" || status === "succeeded") return;
     dispatch(fetchCart(USER_ID));
-  }, [dispatch]);
-
-  useEffect(() => {
-    console.log(Products);
-  }, [Products]);
+  }, [dispatch, status]);
 
   if (status === "loading") {
     return (
@@ -128,7 +125,7 @@ export default function CartPage() {
                       key={key}
                       type="button"
                       onClick={() => setDeliType(key as "direct" | "store")}
-                      className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+                      className={`w-full text-left p-4 rounded-lg border-2 transition-all mb-2 ${
                         isActive
                           ? "border-cyan-400 bg-cyan-500/10"
                           : "border-white/20 bg-white/5 hover:border-cyan-400/50"

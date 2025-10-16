@@ -9,14 +9,17 @@ const USER_ID = 1; // TODO: Replace with real user from auth context
 
 interface Props {
   productId: number;
+  className?: string;
 }
 
-export default function AddToCartButton({ productId }: Props) {
+export default function AddToCartButton({ productId, className = "" }: Props) {
   const dispatch = useDispatch<any>();
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    e.preventDefault();
     if (loading) return;
     setLoading(true);
 
@@ -34,9 +37,9 @@ export default function AddToCartButton({ productId }: Props) {
 
   return (
     <button
-      onClick={handleAddToCart}
+      onClick={(e: React.MouseEvent<HTMLButtonElement>) => handleAddToCart(e)}
       disabled={loading}
-      className={`hover-lift press focus-glow ring-0 px-6 py-3 rounded-lg flex items-center justify-center space-x-1 pixel-button font-medium transition-all duration-200
+      className={`${className} hover-lift press focus-glow ring-0 px-6 py-3 rounded-lg flex items-center justify-center space-x-1 pixel-button font-medium transition-all duration-200
         ${
           added
             ? "bg-green-400 text-black"

@@ -21,15 +21,16 @@ export async function getAllProducts(params: SearchParams) {
   if (params.pageSize) query.append("pageSize", String(params.pageSize));
 
   const res = await fetch(`${BASE_URL}/getProductPaging?${query}`, {
-    next: { revalidate: 120 }, // ISR every 2 minutes
+    next: { revalidate: 120 },
   });
 
   return await handleApiResponse(res);
 }
 
-export async function getProductDetail(id: number) {
+export async function getProductDetail(id: string) {
   const res = await fetch(`${BASE_URL}/getProductDetail?id=${id}`, {
     next: { revalidate: 60 },
+    cache: "force-cache",
   });
 
   return await handleApiResponse(res);
