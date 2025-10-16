@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { getAllProducts } from "@/lib/api/products";
 import ProductCard from "@/components/Shop/ProductCard";
 import Pagination from "@/components/Common/Pagination";
+import { Product } from "@/types/product";
 interface Props {
   searchParams: {
     categoryId?: string;
@@ -12,11 +13,17 @@ interface Props {
   };
 }
 
+interface ProductData {
+  Data: Product[];
+  totalRow: number;
+}
+
 export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
-  const query = searchParams.nameSearch || "all products";
-  const market = searchParams.market || "All Markets";
+  const params = await searchParams;
+  const query = params.nameSearch || "all products";
+  const market = params.market || "All Markets";
 
   return {
     title: `Buy ${query} on ${market} | Pakku`,
@@ -29,15 +36,17 @@ export async function generateMetadata({
 }
 
 export default async function ProductSearchPage({ searchParams }: Props) {
+  const params = await searchParams;
+
   const {
     categoryId = "0",
     nameSearch = "",
     market = "",
     pageIndex = "1",
     pageSize = "20",
-  } = searchParams;
+  } = params;
 
-  const data = await getAllProducts({
+  const data: ProductData = await getAllProducts({
     categoryId,
     nameSearch,
     market,
@@ -88,7 +97,7 @@ export default async function ProductSearchPage({ searchParams }: Props) {
           total={total}
           currentPage={currentPage}
           pageSize={perPage}
-          searchParams={searchParams}
+          searchParams={params}
         />
       </div>
     </div>

@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 interface PaginationProps {
-  total: number;
-  currentPage: number;
-  pageSize: number;
+  total: number; // total items
+  currentPage: number; // 1-based
+  pageSize: number; // items per page
   searchParams: Record<string, string | undefined>;
 }
 
@@ -13,67 +16,172 @@ export default function Pagination({
   pageSize,
   searchParams,
 }: PaginationProps) {
-  const totalPages = Math.ceil(total / pageSize);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const clampedCurrent = Math.min(Math.max(1, currentPage), totalPages);
 
-  // ✅ Safe clone of searchParams — remove undefined, null, or symbol values
-  const safeParams: Record<string, string> = {};
-  Object.entries(searchParams || {}).forEach(([key, value]) => {
-    if (
-      typeof key === "string" &&
-      typeof value === "string" &&
-      value.trim() !== ""
-    ) {
-      safeParams[key] = value;
-    }
-  });
+  if (totalPages <= 1) return null;
 
-  const createLink = (page: number) => {
-    const params = new URLSearchParams(safeParams);
+  // sanitize params
+  const clean: Record<string, string> = {};
+  for (const [k, v] of Object.entries(searchParams || {})) {
+    if (typeof v === "string" && v.trim() !== "") clean[k] = v;
+  }
+
+  const linkTo = (page: number) => {
+    const params = new URLSearchParams(clean);
     params.set("pageIndex", String(page));
     return `/search?${params.toString()}`;
   };
 
-  if (totalPages <= 1) return null;
+  // MUI-style pagination items (no duplicates)
+  const getItems = (
+    totalPages: number,
+    page: number,
+    siblingCount = 1,
+    boundaryCount = 1
+  ): (number | "…")[] => {
+    const range = (start: number, end: number) =>
+      Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => start + i);
 
-  // Optional: limit number of visible pages (for large catalogs)
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1).slice(
-    0,
-    10
-  );
+    // when few pages, show all
+    const totalNumbers = boundaryCount * 2 + siblingCount * 2 + 3; // first,last,current + siblings
+    if (totalPages <= totalNumbers) return range(1, totalPages);
+
+    const startPages = range(1, boundaryCount);
+    const endPages = range(totalPages - boundaryCount + 1, totalPages);
+
+    const siblingsStart = Math.max(
+      Math.min(
+        page - siblingCount,
+        totalPages - boundaryCount - siblingCount * 2 - 1
+      ),
+      boundaryCount + 2
+    );
+
+    const siblingsEnd = Math.min(
+      Math.max(page + siblingCount, boundaryCount + siblingCount * 2 + 2),
+      endPages[0] - 2
+    );
+
+    const items: (number | "…")[] = [...startPages];
+
+    // left dots / bridge
+    if (siblingsStart > boundaryCount + 2) {
+      items.push("…");
+    } else if (siblingsStart === boundaryCount + 2) {
+      items.push(boundaryCount + 1);
+    }
+
+    items.push(...range(siblingsStart, siblingsEnd));
+
+    // right dots / bridge
+    if (siblingsEnd < totalPages - boundaryCount - 1) {
+      items.push("…");
+    } else if (siblingsEnd === totalPages - boundaryCount - 1) {
+      items.push(totalPages - boundaryCount);
+    }
+
+    items.push(...endPages);
+    return items;
+  };
+
+  const items = getItems(totalPages, clampedCurrent, 1, 1);
+
+  const [jump, setJump] = useState("");
+
+  const submitJump = (e: React.FormEvent) => {
+    e.preventDefault();
+    const n = Number(jump);
+    if (Number.isFinite(n) && n >= 1 && n <= totalPages) {
+      window.location.href = linkTo(n);
+    }
+  };
 
   return (
-    <div className="flex justify-center flex-wrap gap-2 mt-10">
-      {currentPage > 1 && (
-        <Link
-          href={createLink(currentPage - 1)}
-          className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
-        >
-          ‹ Prev
-        </Link>
-      )}
+    <div className="flex flex-col items-center gap-4 mt-10">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {clampedCurrent > 1 && (
+          <>
+            <Link
+              href={linkTo(1)}
+              className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
+            >
+              « First
+            </Link>
+            <Link
+              href={linkTo(clampedCurrent - 1)}
+              className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
+            >
+              ‹ Prev
+            </Link>
+          </>
+        )}
 
-      {pages.map((p) => (
-        <Link
-          key={p}
-          href={createLink(p)}
-          className={`px-3 py-2 rounded-md transition-all ${
-            p === currentPage
-              ? "bg-yellow-500 text-black font-semibold"
-              : "bg-gray-800 text-white hover:bg-gray-700"
-          }`}
-        >
-          {p}
-        </Link>
-      ))}
+        {items.map((it, idx) =>
+          it === "…" ? (
+            <span
+              key={`dots-${idx}`}
+              className="px-3 py-2 text-gray-400 select-none"
+            >
+              …
+            </span>
+          ) : (
+            <Link
+              key={`p-${it}`}
+              href={linkTo(it)}
+              className={`px-3 py-2 rounded-md transition ${
+                it === clampedCurrent
+                  ? "bg-yellow-500 text-black font-semibold"
+                  : "bg-gray-800 text-white hover:bg-gray-700"
+              }`}
+            >
+              {it}
+            </Link>
+          )
+        )}
 
-      {currentPage < totalPages && (
-        <Link
-          href={createLink(currentPage + 1)}
-          className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
+        {clampedCurrent < totalPages && (
+          <>
+            <Link
+              href={linkTo(clampedCurrent + 1)}
+              className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
+            >
+              Next ›
+            </Link>
+            <Link
+              href={linkTo(totalPages)}
+              className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
+            >
+              Last »
+            </Link>
+          </>
+        )}
+      </div>
+
+      <form
+        onSubmit={submitJump}
+        className="flex items-center gap-2 text-sm text-white"
+      >
+        <label htmlFor="jump" className="text-white/70">
+          Go to page:
+        </label>
+        <input
+          id="jump"
+          type="number"
+          min={1}
+          max={totalPages}
+          value={jump}
+          onChange={(e) => setJump(e.target.value)}
+          className="w-16 bg-gray-900 text-center border border-gray-600 rounded-md px-2 py-1 text-white focus:border-cyan-400 focus:outline-none"
+        />
+        <button
+          type="submit"
+          className="px-3 py-1 rounded-md bg-cyan-600 hover:bg-cyan-500 text-white"
         >
-          Next ›
-        </Link>
-      )}
+          Go
+        </button>
+        <span className="text-white/50">/ {totalPages}</span>
+      </form>
     </div>
   );
 }

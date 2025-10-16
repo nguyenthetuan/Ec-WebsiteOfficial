@@ -5,7 +5,6 @@ import { useState } from "react";
 
 const MainSearchInput = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
 
   const router = useRouter();
 
