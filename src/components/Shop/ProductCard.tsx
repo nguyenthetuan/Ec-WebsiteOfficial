@@ -7,7 +7,7 @@ import Skeleton from "../UI/Skeleton";
 import Link from "next/link";
 import { getMarketStyle } from "@/utils";
 
-export const ProductCard = ({ item }: { item: Product }) => {
+const ProductCard = ({ item }: { item: Product }) => {
   const [loaded, setLoaded] = useState(false);
 
   const style = getMarketStyle(item.Market);
@@ -114,3 +114,5 @@ export const ProductCard = ({ item }: { item: Product }) => {
     </Link>
   );
 };
+
+export default ProductCard;

@@ -11,6 +11,7 @@ import { Product } from "@/types/product";
 import { useRouter } from "next/navigation";
 import Alert from "../UI/Alert";
 import { getMarketStyle } from "@/utils";
+import AddToCartButton from "../Cart/AddToCartButton";
 
 interface LinkBtn {
   color: string;
@@ -200,13 +201,7 @@ const ShopDetails = ({ id }: { id: string }) => {
                 ) : (
                   product && (
                     <>
-                      <button
-                        disabled={!product.Stock}
-                        className="hover-lift press focus-glow ring-0 bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-6 py-3 rounded-lg hover:from-cyan-400 hover:to-blue-400 transition-all pixel-button font-medium flex items-center justify-center space-x-1"
-                        onClick={handleAddToCart}
-                      >
-                        ADD TO CART
-                      </button>
+                      <AddToCartButton productId={product.ID} />
                       <a
                         href={product.Link}
                         target="_blank"

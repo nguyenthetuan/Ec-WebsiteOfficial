@@ -6,13 +6,8 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 
-import { QuickViewModalProvider } from "../context/QuickViewModalContext";
 import { CartModalProvider } from "../context/CartSidebarModalContext";
-import { ReduxProvider } from "@/redux/provider";
-import QuickViewModal from "@/components/Common/QuickViewModal";
-import CartSidebarModal from "@/components/Common/CartSidebarModal";
-import { PreviewSliderProvider } from "../context/PreviewSliderContext";
-import PreviewSliderModal from "@/components/Common/PreviewSlider";
+import ReduxProvider from "@/redux/provider";
 import { ModalProvider } from "../context/ModalContext";
 import { NextIntlClientProvider } from "next-intl";
 import { usePathname } from "next/navigation";
@@ -42,16 +37,7 @@ export default function RootLayout({
           <QueryClientProvider client={queryClient}>
             <ReduxProvider>
               <ModalProvider>
-                <CartModalProvider>
-                  <QuickViewModalProvider>
-                    <PreviewSliderProvider>
-                      {children}
-                      <QuickViewModal />
-                      <CartSidebarModal />
-                      <PreviewSliderModal />
-                    </PreviewSliderProvider>
-                  </QuickViewModalProvider>
-                </CartModalProvider>
+                <CartModalProvider>{children}</CartModalProvider>
               </ModalProvider>
             </ReduxProvider>
             <ScrollToTop />
