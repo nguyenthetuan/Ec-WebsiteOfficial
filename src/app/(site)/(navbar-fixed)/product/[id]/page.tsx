@@ -21,7 +21,7 @@ export async function generateMetadata(
   const paramsObj = "then" in props.params ? await props.params : props.params;
   const id = paramsObj.id;
 
-  const product = (await getProductDetail(Number(id))).Data;
+  const product = (await getProductDetail(id)).Data;
   if (!product) {
     return {
       title: "Product not found | Pakku",
@@ -67,7 +67,7 @@ export default async function ProductDetailPage(
   // Handle async params for Next 15
   // @ts-ignore
   const paramsObj = "then" in props.params ? await props.params : props.params;
-  const id = Number(paramsObj.id);
+  const id = paramsObj.id;
 
   // Fetch product
   const product: Product = (await getProductDetail(id)).Data;

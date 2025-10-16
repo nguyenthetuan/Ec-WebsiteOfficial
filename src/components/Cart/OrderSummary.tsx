@@ -4,6 +4,8 @@ import { useCreateOrder } from "@/hooks/order/useCreateOrder";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Loading from "../UI/Loading";
+import { clearCart } from "@/lib/store/cartSlice";
+import { useDispatch } from "react-redux";
 
 interface Props {
   number: number;
@@ -33,6 +35,8 @@ const paymentOptions = [
 
 const OrderSummary = ({ number, deliType }: Props) => {
   const router = useRouter();
+  const dispatch = useDispatch();
+
   const createOrderMutation = useCreateOrder({
     onSuccess: (data) => {
       const orderId = data?.OrderId;
@@ -42,13 +46,25 @@ const OrderSummary = ({ number, deliType }: Props) => {
 
   const [selectedPayment, setSelectedPayment] = useState("credit");
 
-  const handleCreateOrder = () => {
-    console.log("mutate");
-    createOrderMutation.mutate({
-      userId: 1,
-      shippingAddressId: 1,
-      paymentMethod: selectedPayment,
+  const handleCreateOrder = async () => {
+    const res = await fetch("/api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: 1,
+        shippingAddressId: 1,
+        paymentMethod: selectedPayment,
+      }),
     });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      alert("Failed to place order: " + data.message);
+      return;
+    }
+
+    dispatch(clearCart());
   };
 
   return (
