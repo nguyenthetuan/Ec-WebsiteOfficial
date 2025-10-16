@@ -1,19 +1,19 @@
-// src/redux/provider.tsx
 "use client";
 
 import { Provider } from "react-redux";
-import { makeStore } from "@/lib/store";
-import { useRef } from "react";
+import { PersistGate } from "redux-persist/integration/react";
+import { store, persistor } from "@/lib/store";
 
 export default function ReduxProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const storeRef = useRef<any>(null);
-  if (!storeRef.current) {
-    storeRef.current = makeStore();
-  }
-
-  return <Provider store={storeRef.current}>{children}</Provider>;
+  return (
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        {children}
+      </PersistGate>
+    </Provider>
+  );
 }

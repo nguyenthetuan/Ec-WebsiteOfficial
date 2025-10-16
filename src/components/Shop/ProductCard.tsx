@@ -2,13 +2,16 @@
 
 import type { Product } from "@/types/product";
 import Image from "next/image";
-import { useState } from "react";
-import Skeleton from "../UI/Skeleton";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getMarketStyle } from "@/utils";
 
 const ProductCard = ({ item }: { item: Product }) => {
   const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false); // reset shimmer for new images
+  }, [item.ImageUrl]);
 
   const style = getMarketStyle(item.Market);
 

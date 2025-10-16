@@ -21,7 +21,7 @@ const Home = () => {
         <div className="bg-gradient-to-br from-gray-900 via-blue-900 to-black w-full">
           <div className="max-w-[1150px] px-6 py-12 mx-auto">
             {markets?.map((name, index) => {
-              return <Market searchParams={{ name }} key={`${index}-market`} />;
+              return <Market market={name} key={`${index}-market`} />;
             })}
           </div>
         </div>

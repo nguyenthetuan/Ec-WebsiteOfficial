@@ -1,15 +1,28 @@
-// src/lib/store/store.ts
-import { configureStore } from "@reduxjs/toolkit";
+import { configureStore, combineReducers } from "@reduxjs/toolkit";
+import storage from "redux-persist/lib/storage"; // defaults to localStorage
+import { persistReducer, persistStore } from "redux-persist";
 import cartReducer from "./cartSlice";
 
-export const makeStore = () =>
-  configureStore({
-    reducer: {
-      cart: cartReducer,
-    },
-  });
+const persistConfig = {
+  key: "root",
+  storage,
+  whitelist: ["cart"], // only persist cart slice
+};
 
-// Types for dispatch and state
-export type AppStore = ReturnType<typeof makeStore>;
-export type RootState = ReturnType<AppStore["getState"]>;
-export type AppDispatch = AppStore["dispatch"];
+const rootReducer = combineReducers({
+  cart: cartReducer,
+});
+
+const persistedReducer = persistReducer(persistConfig, rootReducer);
+
+export const store = configureStore({
+  reducer: persistedReducer,
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
+      serializableCheck: false, // required for redux-persist
+    }),
+});
+
+export const persistor = persistStore(store);
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;

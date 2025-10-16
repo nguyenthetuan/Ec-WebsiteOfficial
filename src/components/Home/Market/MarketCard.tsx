@@ -5,7 +5,7 @@ import type { Product } from "@/types/product";
 import { getMarketStyle } from "@/utils";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const MarketCard = ({ item }: { item: Product }) => {
   const [loaded, setLoaded] = useState(false);

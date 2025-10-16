@@ -26,3 +26,11 @@ export async function getAllProducts(params: SearchParams) {
 
   return await handleApiResponse(res);
 }
+
+export async function getProductDetail(id: number) {
+  const res = await fetch(`${BASE_URL}/getProductDetail?id=${id}`, {
+    next: { revalidate: 60 },
+  });
+
+  return await handleApiResponse(res);
+}
