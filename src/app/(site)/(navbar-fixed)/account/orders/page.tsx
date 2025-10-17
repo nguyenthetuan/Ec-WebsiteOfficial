@@ -1,5 +1,4 @@
 import Oders from "@/components/Account/Oders";
-import { getOrdersByUserId } from "@/lib/api/order";
 
 import { Metadata } from "next";
 
@@ -11,10 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default async function OrdersPage() {
-  const orders = await getOrdersByUserId(1);
   return (
     <main>
-      <Oders data={orders} />
+      <Oders />
     </main>
   );
 }

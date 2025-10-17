@@ -9,7 +9,10 @@ export async function POST(req: Request) {
     // call your backend to process payment
     const result = await createOrder(orderDetail);
 
-    return NextResponse.json({ success: true, data: result });
+    return NextResponse.json({
+      success: true,
+      data: result.Data,
+    });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, message: error.message },

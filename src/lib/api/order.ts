@@ -1,38 +1,53 @@
-import { handleApiResponse } from "./helpers";
+import request from "@/service/request";
+import { ApiResponse } from "@/types/api";
+// import { OrderData } from "@/types/order";
 
-const BASE_URL = `${process.env.NEXT_PUBLIC_BASE_URL}api/Order`;
-
+// Define your data types
 export interface OrderDetail {
   userId: number;
   shippingAddressId: number;
   paymentMethod: string;
+  [key: string]: any; // allow flexibility for optional fields (like coupon, note, etc.)
 }
 
+export interface OrderData {
+  OrderId: string;
+  Status: string;
+  CreatedAt: string;
+  TotalAmount: number;
+  Items: any[];
+}
+
+const BASE_PATH = "/api/Order";
+
+/**
+ * 🧩 Get a single order detail by ID
+ * Uses ISR (revalidate every 60s) via Next.js caching-friendly request
+ */
 export async function getOrderDetail(id: string) {
-  const res = await fetch(`${BASE_URL}/getOrderDetail?orderId=${id}`, {
-    next: { revalidate: 60 },
-    cache: "force-cache",
-  });
-
-  return await handleApiResponse(res);
+  // For SSG/ISR data, we can still use request.getWithRevalidate
+  return await request.get<OrderData>(
+    `${BASE_PATH}/getOrderDetail?orderId=${id}`,
+    60
+  );
 }
 
+/**
+ * 🧾 Get all orders for a specific user
+ * Cached for 2 minutes (120 seconds)
+ */
 export async function getOrdersByUserId(userId: number) {
-  const res = await fetch(`${BASE_URL}/getOrdersByUser?userId=${userId}`, {
-    next: { revalidate: 120 },
-    cache: "force-cache",
-  });
-
-  return await handleApiResponse(res);
+  return await request.get<OrderData[]>(
+    `${BASE_PATH}/getOrdersByUser?userId=${userId}`,
+    120
+  );
 }
 
 export async function createOrder(orderDetail: OrderDetail) {
   const formData = new FormData();
 
-  // Convert object fields to FormData
   Object.entries(orderDetail).forEach(([key, value]) => {
     if (value === undefined || value === null) return;
-
     if (value instanceof File) {
       formData.append(key, value);
     } else if (Array.isArray(value)) {
@@ -44,11 +59,8 @@ export async function createOrder(orderDetail: OrderDetail) {
     }
   });
 
-  // ✅ DO NOT manually set Content-Type
-  const res = await fetch(`${BASE_URL}/createOrder`, {
-    method: "POST",
-    body: formData,
-  });
-
-  return await handleApiResponse(res);
+  return await request.post<ApiResponse<OrderData>>(
+    `${BASE_PATH}/createOrder`,
+    formData
+  );
 }

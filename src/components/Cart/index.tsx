@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchCart } from "@/lib/store/cartSlice";
+import { fetchCart, setCartFromCache } from "@/lib/store/cartSlice";
 import { RootState } from "@/lib/store";
 import OrderSummary from "./OrderSummary";
 import EmptyCart from "./EmptyCart";
@@ -11,20 +11,41 @@ import Loading from "../UI/Loading";
 
 const USER_ID = 1;
 
-export default function CartPage() {
+export default function Cart() {
   const dispatch = useDispatch<any>();
-  const { Products, TotalAmount, TotalItems, status } = useSelector(
+  const { Products, TotalItems, status } = useSelector(
     (state: RootState) => state.cart
   );
 
   const [deliType, setDeliType] = useState<"direct" | "store">("direct");
 
+  // ✅ 1. Load from localStorage immediately (no waiting)
   useEffect(() => {
-    if (status === "loading" || status === "succeeded") return;
-    dispatch(fetchCart(USER_ID));
-  }, [dispatch, status]);
+    const cachedCart = localStorage.getItem("pakku_cart");
+    if (cachedCart) {
+      try {
+        const parsed = JSON.parse(cachedCart);
+        dispatch(setCartFromCache(parsed));
+      } catch (err) {
+        console.warn("Failed to parse cached cart:", err);
+      }
+    }
 
-  if (status === "loading") {
+    // ✅ 2. Then fetch fresh data from server (background)
+    dispatch(fetchCart(USER_ID));
+  }, [dispatch]);
+
+  // ✅ 3. Save to localStorage whenever cart changes
+  useEffect(() => {
+    if (Products && Products.length > 0) {
+      localStorage.setItem(
+        "pakku_cart",
+        JSON.stringify({ Products, TotalItems })
+      );
+    }
+  }, [Products, TotalItems]);
+
+  if (status === "loading" && (!Products || Products.length === 0)) {
     return (
       <div className="flex items-center justify-center pt-20">
         <Loading />
@@ -105,12 +126,12 @@ export default function CartPage() {
                     key === "direct"
                       ? {
                           title: "Direct International Shipping",
-                          desc: "Ship directly from Japan to your destination. Select shipping method and pay now.",
+                          desc: "Ship directly from Japan to your destination.",
                           highlights: [],
                         }
                       : {
                           title: "Store at Warehouse",
-                          desc: "Store items in our Japan warehouse and consolidate multiple orders for international shipping later.",
+                          desc: "Store items in our Japan warehouse.",
                           highlights: [
                             "✓ 30 days free storage",
                             "✓ Combine multiple orders",
@@ -118,6 +139,7 @@ export default function CartPage() {
                             "• $1/day after 30 days • Auto-disposal after 90 days",
                           ],
                         };
+
                   const isActive = deliType === key;
 
                   return (

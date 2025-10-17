@@ -35,7 +35,7 @@ export async function ThanksPage({ searchParams }: Props) {
 
   const { orderId = "0" } = params;
 
-  const data = (await getOrderDetail(orderId)) as DataResponse;
+  const data: DataResponse = await getOrderDetail(orderId);
 
   const orderDetail = await data.Order;
   const products = await data.Products;
