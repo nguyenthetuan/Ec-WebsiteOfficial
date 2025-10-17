@@ -41,7 +41,7 @@ const OrderSummary = ({ number, deliType }: Props) => {
 
   const handleCreateOrder = async () => {
     try {
-      setLoading(true); // start loading
+      setLoading(true);
 
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -53,20 +53,42 @@ const OrderSummary = ({ number, deliType }: Props) => {
         }),
       });
 
-      const data = await res.json();
-
-      if (!data.success) {
-        alert("Failed to place order: " + data.message);
+      // ✅ handle non-OK responses safely
+      if (!res.ok) {
+        const text = await res.text();
+        let message = `Checkout failed (${res.status})`;
+        try {
+          const json = text ? JSON.parse(text) : null;
+          if (json?.message) message = json.message;
+        } catch {
+          /* ignore */
+        }
+        alert(message);
         return;
       }
 
-      // Clear cart + redirect
+      // ✅ handle successful but empty body safely
+      const text = await res.text();
+      if (!text) {
+        alert("Empty response from server. Please try again later.");
+        return;
+      }
+
+      const data = JSON.parse(text);
+
+      if (!data.success) {
+        alert(`Failed to place order: ${data.message || "Unknown error"}`);
+        return;
+      }
+
+      // ✅ Success — clear cart + redirect
       dispatch(clearCart());
-      router.push(`/thanks?orderId=${data.data.OrderId}`);
-    } catch (err) {
+      router.push(`/thanks?orderId=${data.data?.OrderId ?? ""}`);
+    } catch (err: any) {
       console.error("Checkout error:", err);
+      alert(err.message || "An unexpected error occurred during checkout.");
     } finally {
-      setLoading(false); // stop loading
+      setLoading(false);
     }
   };
 

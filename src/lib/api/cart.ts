@@ -1,24 +1,23 @@
-import { handleApiResponse } from "./helpers";
+import request from "@/service/request";
+import { CartData } from "@/types/cart";
 
-const BASE_URL = `${process.env.NEXT_PUBLIC_BASE_URL}api/Cart`;
+const BASE_PATH = "/api/Cart";
 
 export async function getCart(userId: number) {
-  const res = await fetch(`${BASE_URL}/getCartDetail?userId=${userId}`, {
-    cache: "no-store",
-  });
-
-  return await handleApiResponse(res);
+  return request.get<CartData>(`${BASE_PATH}/getCartDetail`, { userId });
 }
 
 export async function addProductToCart(userId: number, productId: number) {
-  const url = `${BASE_URL}/addProductToCart?userId=${userId}&productId=${productId}`;
+  return request.post<CartData>(
+    `${BASE_PATH}/addProductToCart`,
+    {},
+    { userId, productId }
+  );
+}
 
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+export async function removeProductFromCart(userId: number, productId: number) {
+  return request.delete<CartData>(`${BASE_PATH}/removeProductFromCart`, {
+    userId,
+    productId,
   });
-
-  return await handleApiResponse(res);
 }

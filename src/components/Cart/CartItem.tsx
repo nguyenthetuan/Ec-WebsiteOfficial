@@ -24,14 +24,14 @@ const CartItem = ({ item }: { item: Product }) => {
         </h3>
 
         <div className="space-y-2 mb-4">
-          <div className="flex items-center space-x-2">
+          {/* <div className="flex items-center space-x-2">
             <span className="text-sm text-white/60">Quantity</span>
             <QuantitySelector
               value={quantity}
               onChange={setQuantity}
               step={1}
             />
-          </div>
+          </div> */}
 
           <div className="text-sm text-white/70">
             <div>Price: ￥{item.Price?.toLocaleString()}</div>

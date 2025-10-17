@@ -1,10 +1,17 @@
 import Signin from "@/components/Auth/Signin";
 import React from "react";
 import { Metadata } from "next";
-export const metadata: Metadata = {
-  title: "Signin Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Signin Page for NextCommerce Template",
-  // other metadata
+
+export const metadata = {
+  title: "Sign In | Pakku",
+  description:
+    "Log in to your Pakku account to track orders, manage your cart, and continue shopping Japanese products with worldwide shipping.",
+  openGraph: {
+    title: "Sign In | Pakku",
+    description:
+      "Access your Pakku account to manage your shopping experience securely.",
+  },
+  robots: { index: false },
 };
 
 const SigninPage = () => {

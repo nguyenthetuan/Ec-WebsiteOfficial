@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState, useCallback } from "react";
 
 interface PaginationProps {
-  total: number; // total items
-  currentPage: number; // 1-based
-  pageSize: number; // items per page
+  total: number;
+  currentPage: number;
+  pageSize: number;
   searchParams: Record<string, string | undefined>;
 }
 
@@ -18,25 +17,26 @@ export default function Pagination({
   searchParams,
 }: PaginationProps) {
   const router = useRouter();
-
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const clampedCurrent = Math.min(Math.max(1, currentPage), totalPages);
 
   if (totalPages <= 1) return null;
 
-  // sanitize params
   const clean: Record<string, string> = {};
   for (const [k, v] of Object.entries(searchParams || {})) {
     if (typeof v === "string" && v.trim() !== "") clean[k] = v;
   }
 
-  const linkTo = (page: number) => {
-    const params = new URLSearchParams(clean);
-    params.set("pageIndex", String(page));
-    return `/search?${params.toString()}`;
-  };
+  const goTo = useCallback(
+    (page: number) => {
+      const params = new URLSearchParams(clean);
+      params.set("pageIndex", String(page));
+      router.push(`/search?${params.toString()}`);
+      window.scrollTo({ top: 0, behavior: "smooth" }); // optional: UX improvement
+    },
+    [clean, router]
+  );
 
-  // MUI-style pagination items (no duplicates)
   const getItems = (
     totalPages: number,
     page: number,
@@ -46,8 +46,7 @@ export default function Pagination({
     const range = (start: number, end: number) =>
       Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => start + i);
 
-    // when few pages, show all
-    const totalNumbers = boundaryCount * 2 + siblingCount * 2 + 3; // first,last,current + siblings
+    const totalNumbers = boundaryCount * 2 + siblingCount * 2 + 3;
     if (totalPages <= totalNumbers) return range(1, totalPages);
 
     const startPages = range(1, boundaryCount);
@@ -68,7 +67,6 @@ export default function Pagination({
 
     const items: (number | "…")[] = [...startPages];
 
-    // left dots / bridge
     if (siblingsStart > boundaryCount + 2) {
       items.push("…");
     } else if (siblingsStart === boundaryCount + 2) {
@@ -77,7 +75,6 @@ export default function Pagination({
 
     items.push(...range(siblingsStart, siblingsEnd));
 
-    // right dots / bridge
     if (siblingsEnd < totalPages - boundaryCount - 1) {
       items.push("…");
     } else if (siblingsEnd === totalPages - boundaryCount - 1) {
@@ -89,14 +86,13 @@ export default function Pagination({
   };
 
   const items = getItems(totalPages, clampedCurrent, 1, 1);
-
   const [jump, setJump] = useState("");
 
   const submitJump = (e: React.FormEvent) => {
     e.preventDefault();
     const n = Number(jump);
     if (Number.isFinite(n) && n >= 1 && n <= totalPages) {
-      router.push(linkTo(n));
+      goTo(n);
     }
   };
 
@@ -105,18 +101,18 @@ export default function Pagination({
       <div className="flex flex-wrap items-center justify-center gap-2">
         {clampedCurrent > 1 && (
           <>
-            <Link
-              href={linkTo(1)}
+            <button
+              onClick={() => goTo(1)}
               className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
             >
               « First
-            </Link>
-            <Link
-              href={linkTo(clampedCurrent - 1)}
+            </button>
+            <button
+              onClick={() => goTo(clampedCurrent - 1)}
               className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
             >
               ‹ Prev
-            </Link>
+            </button>
           </>
         )}
 
@@ -129,9 +125,9 @@ export default function Pagination({
               …
             </span>
           ) : (
-            <Link
+            <button
               key={`p-${it}`}
-              href={linkTo(it)}
+              onClick={() => goTo(it)}
               className={`px-3 py-2 rounded-md transition ${
                 it === clampedCurrent
                   ? "bg-yellow-500 text-black font-semibold"
@@ -139,24 +135,24 @@ export default function Pagination({
               }`}
             >
               {it}
-            </Link>
+            </button>
           )
         )}
 
         {clampedCurrent < totalPages && (
           <>
-            <Link
-              href={linkTo(clampedCurrent + 1)}
+            <button
+              onClick={() => goTo(clampedCurrent + 1)}
               className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
             >
               Next ›
-            </Link>
-            <Link
-              href={linkTo(totalPages)}
+            </button>
+            <button
+              onClick={() => goTo(totalPages)}
               className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
             >
               Last »
-            </Link>
+            </button>
           </>
         )}
       </div>

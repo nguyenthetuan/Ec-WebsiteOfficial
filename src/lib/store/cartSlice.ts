@@ -12,6 +12,9 @@ const initialState = {
   errorMessage: "",
 };
 
+//
+// 🔹 Fetch user's cart from backend
+//
 export const fetchCart = createAsyncThunk<CartData, number>(
   "cart/fetchCart",
   async (userId: number, { rejectWithValue }) => {
@@ -23,6 +26,9 @@ export const fetchCart = createAsyncThunk<CartData, number>(
   }
 );
 
+//
+// 🔹 Add product to cart (calls backend API)
+//
 export const addToCart = createAsyncThunk(
   "cart/addToCart",
   async (
@@ -39,10 +45,16 @@ export const addToCart = createAsyncThunk(
   }
 );
 
+//
+// 🧩 Slice definition
+//
 const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
+    //
+    // 🔹 Clear entire cart
+    //
     clearCart: (state) => {
       state.CartId = 0;
       state.UserId = 0;
@@ -51,10 +63,37 @@ const cartSlice = createSlice({
       state.TotalAmount = 0;
       state.status = "idle";
       state.errorMessage = "";
+      // clear from localStorage as well
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("pakku_cart");
+      }
+    },
+
+    //
+    // 🔹 Set cart from localStorage cache (for instant UI)
+    //
+    setCartFromCache: (
+      state,
+      action: PayloadAction<{
+        Products: CartData["Products"];
+        TotalItems: number;
+        TotalAmount?: number;
+      }>
+    ) => {
+      const cached = action.payload;
+      state.Products = cached.Products || [];
+      state.TotalItems = cached.TotalItems || 0;
+      state.TotalAmount = cached.TotalAmount || 0;
+      state.status = "idle";
     },
   },
+
+  //
+  // 🔹 Async reducers (server sync)
+  //
   extraReducers: (builder) => {
     builder
+      // 🟡 Fetch Cart
       .addCase(fetchCart.pending, (state) => {
         state.status = "loading";
       })
@@ -65,23 +104,44 @@ const cartSlice = createSlice({
         state.TotalItems = action.payload.TotalItems;
         state.TotalAmount = action.payload.TotalAmount;
         state.Products = action.payload.Products;
+
+        // ✅ Save fresh cart to localStorage for next session
+        if (typeof window !== "undefined") {
+          localStorage.setItem(
+            "pakku_cart",
+            JSON.stringify({
+              Products: state.Products,
+              TotalItems: state.TotalItems,
+              TotalAmount: state.TotalAmount,
+            })
+          );
+        }
       })
       .addCase(fetchCart.rejected, (state, action) => {
         state.status = "failed";
         state.errorMessage = action.payload as string;
       })
 
+      // 🟢 Add To Cart
       .addCase(addToCart.fulfilled, (state, action) => {
-        console.log("AddToCart payload:", action.payload);
-
-        // Since backend returns only totals, just update totals
+        // backend returns only totals — merge updates
         state.TotalItems = action.payload.TotalItems ?? state.TotalItems;
         state.TotalAmount = action.payload.TotalAmount ?? state.TotalAmount;
 
-        // Optional: don't touch Products, it will stay from last fetch
+        // cache updated totals (keep same products)
+        if (typeof window !== "undefined") {
+          localStorage.setItem(
+            "pakku_cart",
+            JSON.stringify({
+              Products: state.Products,
+              TotalItems: state.TotalItems,
+              TotalAmount: state.TotalAmount,
+            })
+          );
+        }
       });
   },
 });
 
-export const { clearCart } = cartSlice.actions;
+export const { clearCart, setCartFromCache } = cartSlice.actions;
 export default cartSlice.reducer;
