@@ -43,9 +43,11 @@ const Orders = () => {
   };
 
   return (
-    <main className="p-8 text-white text-center">
-      <h1 className="text-3xl font-bold mb-8">Purchase History</h1>
-      <div className="flex justify-center gap-3 mb-12">
+    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+      <h1 className="text-4xl font-bold text-white mb-8 pixel-font">
+        Purchase History
+      </h1>
+      <div className="flex  gap-3 mb-12">
         {tabs.map((tab) => (
           <button
             key={tab}
