@@ -2,13 +2,17 @@
 
 import type { Product } from "@/types/product";
 import Image from "next/image";
-import { useState } from "react";
-import Skeleton from "../UI/Skeleton";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getMarketStyle } from "@/utils";
+import AddToCartButton from "../Cart/AddToCartButton";
 
-export const ProductCard = ({ item }: { item: Product }) => {
+const ProductCard = ({ item }: { item: Product }) => {
   const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false); // reset shimmer for new images
+  }, [item.ImageUrl]);
 
   const style = getMarketStyle(item.Market);
 
@@ -86,15 +90,15 @@ export const ProductCard = ({ item }: { item: Product }) => {
             </div>
           </div>
           <div className="flex space-x-2">
-            <button className="hover-lift press focus-glow ring-0 flex-1 bg-white/10 text-white border border-white/20 hover:bg-white/20 hover:border-cyan-400/40 py-2 px-3 rounded text-sm font-medium transition-all pixel-button">
-              Add to Cart
-            </button>
+            <AddToCartButton productId={item.ID} className="text-sm" />
             <a
               href={item.Link}
               target="_blank"
+              onClick={(e) => {
+                e.stopPropagation(); // stop bubbling up to Link
+              }}
               className={`${style.color} hover-lift press focus-glow ring-0 text-black rounded text-sm font-medium transition-colors flex items-center space-x-1 pixel-button`}
             >
-              {/* <Link href={item.Url_Shop}> */}
               <div
                 className={`${style.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-15 h-10`}
               >
@@ -106,7 +110,6 @@ export const ProductCard = ({ item }: { item: Product }) => {
                   className="object-contain"
                 />
               </div>
-              {/* </Link> */}
             </a>
           </div>
         </div>
@@ -114,3 +117,5 @@ export const ProductCard = ({ item }: { item: Product }) => {
     </Link>
   );
 };
+
+export default ProductCard;

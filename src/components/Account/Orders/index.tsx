@@ -1,42 +1,87 @@
 "use client";
-import React, { useRef, useState } from "react";
+
+import React, { useState } from "react";
 import TabAll from "./Tab/All";
 import TabPaid from "./Tab/Paid";
 import TabProcessing from "./Tab/Processing";
 import TabShipped from "./Tab/Shipped";
-import TabCompeted from "./Tab/Completed";
-import ModalDetailOrder from "./Components/ModalDetail";
-import { useOder } from "@/hooks/oders/useOders";
+import TabCompleted from "./Tab/Completed";
+import useSWR from "swr";
+import Loading from "@/components/UI/Loading";
+
+const fetcher = async (url: string) => {
+  const res = await fetch(url);
+  const text = await res.text();
+
+  if (!res.ok) {
+    let message = "Request failed";
+    try {
+      if (text) {
+        const json = JSON.parse(text);
+        message = json.message || json.error || message;
+      }
+    } catch {
+      // ignore parse errors
+    }
+    throw new Error(message);
+  }
+
+  if (!text) {
+    // Handle empty success response
+    return { data: [] };
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    console.warn("⚠️ Invalid JSON response:", text);
+    return { data: [] };
+  }
+};
 
 const Orders = () => {
   const tabs = ["All", "Paid", "Processing", "Shipped", "Completed"];
   const [activeTab, setActiveTab] = useState("All");
-  const { data } = useOder({ userId: 1 });
 
-  const RenderEmpty = () => {
+  const { data, isLoading, error } = useSWR("/api/account/orders", fetcher);
+
+  if (isLoading)
     return (
-      <div className="bg-[#0a1448]/60 rounded-xl w-[80%] py-20 px-8 flex flex-col items-center gap-3">
-        <div className="text-6xl mb-3">📦</div>
-        <h3 className="text-lg font-semibold">No orders found</h3>
-        <p className="text-gray-400 text-sm">
-          No orders with status "{activeTab}".
-        </p>
+      <div className="flex justify-center items-center mt-20">
+        <Loading />
       </div>
     );
-  };
 
-  const renderTab = (type) => {
+  if (error) throw new Error();
+
+  const orders = data?.data || []; // ✅ Safe extraction
+
+  const RenderEmpty = () => (
+    <div className="bg-[#0a1448]/60 rounded-xl w-[80%] py-20 px-8 flex flex-col items-center gap-3">
+      <div className="text-6xl mb-3">📦</div>
+      <h3 className="text-lg font-semibold">No orders found</h3>
+      <p className="text-gray-400 text-sm">
+        No orders with status "{activeTab}".
+      </p>
+    </div>
+  );
+
+  const renderTab = (type: string) => {
+    if (!orders.length) return <RenderEmpty />;
+
     switch (type) {
       case "All":
-        return <TabAll data={data} />;
+        return <TabAll data={orders} />;
       case "Processing":
-        return <TabProcessing data={data.filter((elm) => elm.Status === 0)} />;
+        return (
+          <TabProcessing data={orders.filter((elm) => elm.Status === 0)} />
+        );
       case "Shipped":
-        return <TabShipped data={data.filter((elm) => elm.Status === 1)} />;
+        return <TabShipped data={orders.filter((elm) => elm.Status === 1)} />;
       case "Completed":
-        return <TabCompeted data={data.filter((elm) => elm.Status === 2)} />;
+        return <TabCompleted data={orders.filter((elm) => elm.Status === 2)} />;
       case "Paid":
-        return <TabPaid data={data.filter((elm) => elm.Status === 3)} />;
+        return <TabPaid data={orders.filter((elm) => elm.Status === 3)} />;
       default:
         return <RenderEmpty />;
     }

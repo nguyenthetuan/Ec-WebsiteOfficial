@@ -1,3 +1,5 @@
+"use client";
+
 import { Bars } from "react-loader-spinner";
 
 interface Props {

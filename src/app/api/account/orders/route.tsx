@@ -1,0 +1,20 @@
+import { getOrdersByUserId } from "@/lib/api/order";
+import { NextResponse } from "next/server";
+
+export async function GET() {
+  try {
+    const userId = 1;
+    const result = await getOrdersByUserId(userId);
+
+    // If getOrdersByUserId returns nothing or undefined
+    const safeResult = result || [];
+
+    return NextResponse.json({ success: true, data: safeResult });
+  } catch (error: any) {
+    console.error("Error fetching orders:", error);
+    return NextResponse.json(
+      { success: false, message: error.message || "Failed to fetch orders" },
+      { status: 500 }
+    );
+  }
+}

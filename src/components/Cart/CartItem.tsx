@@ -8,7 +8,7 @@ import { useState } from "react";
 const CartItem = ({ item }: { item: Product }) => {
   const [quantity, setQuantity] = useState(1);
   return (
-    <div className="flex items-start space-x-6 pb-6 border-b border-white/20 last:border-b-0">
+    <div className="flex items-start space-x-6 py-6 border-b border-white/20 last:border-b-0">
       <div className="w-32 h-32 flex items-center justify-center bg-gray-800 rounded-md overflow-hidden">
         <Image
           src={item.ImageUrl}
@@ -24,17 +24,17 @@ const CartItem = ({ item }: { item: Product }) => {
         </h3>
 
         <div className="space-y-2 mb-4">
-          <div className="flex items-center space-x-2">
+          {/* <div className="flex items-center space-x-2">
             <span className="text-sm text-white/60">Quantity</span>
             <QuantitySelector
               value={quantity}
               onChange={setQuantity}
               step={1}
             />
-          </div>
+          </div> */}
 
           <div className="text-sm text-white/70">
-            <div>Price: ￥{item.Price.toLocaleString()}</div>
+            <div>Price: ￥{item.Price?.toLocaleString()}</div>
           </div>
 
           <div className="flex items-center space-x-2">
@@ -91,7 +91,7 @@ const CartItem = ({ item }: { item: Product }) => {
       <div className="text-right">
         <div className="text-sm text-white/60 mb-1">Subtotal:</div>
         <div className="text-2xl font-bold neo-gradient pixel-font">
-          ￥{item.Price.toLocaleString()}
+          ￥{item.Price?.toLocaleString()}
         </div>
       </div>
     </div>

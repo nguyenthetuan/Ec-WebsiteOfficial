@@ -1,64 +1,111 @@
-import axios from "axios";
+import axios, { AxiosError, AxiosRequestConfig } from "axios";
 import { toast } from "react-toastify";
 
-// export const BASE_URL = "https://server-up.sintecha.site";
-// export const BASE_URL = "http://localhost:8000";
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
-console.log("BASE_URL", BASE_URL); // ✅ sẽ ra đúng URL
+// 🌐 Base URL (must end with slash)
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "";
+console.log("BASE_URL:", BASE_URL);
 
 const instance = axios.create({
   baseURL: BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
+  headers: { "Content-Type": "application/json" },
+  withCredentials: false, // set to true if your .NET backend uses cookies/sessions
+  timeout: 15000, // optional: 15s timeout to avoid hanging requests
 });
 
-// Thêm token vào header mỗi lần request
+// ✅ Attach token to every request
 instance.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("token");
+      if (token) {
+        config.headers = config.headers || {};
+        config.headers.Authorization = `Bearer ${token}`;
+      }
     }
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// Bắt lỗi token hết hạn
+// ✅ Global response interceptor
 instance.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response && error.response.status === 401) {
-      localStorage.removeItem("token");
-      window.location.href = "/"; // redirect về login
+  (error: AxiosError<any>) => {
+    // Token expired → redirect
+    if (error.response?.status === 401) {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("token");
+        window.location.href = "/";
+      }
     }
-    if (error.response && error.response.data && error.response.data.error) {
-      toast.error(error?.response.data.error);
-    }
+
+    // Backend error message
+    const msg =
+      error.response?.data?.error ||
+      error.response?.data?.Message ||
+      error.message ||
+      "An error occurred";
+
+    console.error("API Error:", msg);
+
     return Promise.reject(error);
   }
 );
 
-const handleError = (error) => {
-  console.error("API Error:", error);
+// ✅ Shared error handler
+const handleError = (error: unknown) => {
+  if (axios.isAxiosError(error)) {
+    console.error("Axios Error:", error.message);
+  } else {
+    console.error("Unknown Error:", error);
+  }
   throw error;
 };
 
+// ✅ Reusable request methods
 const request = {
-  get: async (url, params = {}, config = {}) => {
+  // GET -------------------------------------------------------------------
+  get: async <T,>(
+    url: string,
+    params?: any,
+    config?: AxiosRequestConfig
+  ): Promise<T> => {
     try {
-      const res = await instance.get(url, { params, ...config });
-      return res.data;
+      const safeParams =
+        typeof params === "object" && params !== null ? params : {};
+      const safeConfig =
+        typeof config === "object" && config !== null ? config : {};
+
+      const res = await instance.get(url, {
+        params: safeParams,
+        ...safeConfig,
+      });
+      return res.data?.Data ?? (res.data as T);
     } catch (error) {
+      console.error("🚨 request.get ERROR:", error);
       handleError(error);
+      throw error;
     }
   },
 
-  post: async (url, data = {}, params = {}, config = {}) => {
+  // POST ------------------------------------------------------------------
+  post: async <T,>(
+    url: string,
+    data: any = {},
+    params: any = {},
+    config: AxiosRequestConfig = {}
+  ): Promise<T> => {
     try {
-      // Detect FormData
       const isFormData = data instanceof FormData;
+
+      console.log("🚀 request.post called:");
+      console.log("   URL:", url);
+      console.log("   isFormData:", isFormData);
+      if (isFormData) {
+        for (const [k, v] of data.entries()) console.log(`   ${k}:`, v);
+      } else {
+        console.log("   JSON body:", data);
+      }
 
       const res = await instance.post(url, data, {
         params,
@@ -71,53 +118,104 @@ const request = {
         },
       });
 
-      return res.data;
+      console.log("✅ POST success:", res.status, res.data);
+      return res.data as T;
     } catch (error) {
+      console.error("❌ POST error caught in request.ts:", error);
       handleError(error);
+      throw error;
     }
   },
 
-  put: async (url, data = {}, config = {}) => {
+  // PUT -------------------------------------------------------------------
+  put: async <T,>(
+    url: string,
+    data: any = {},
+    config: AxiosRequestConfig = {}
+  ): Promise<T> => {
     try {
       const res = await instance.put(url, data, config);
-      return res.data;
+      return res.data as T;
     } catch (error) {
       handleError(error);
+      throw error;
     }
   },
 
-  delete: async (url, config = {}) => {
+  // DELETE ----------------------------------------------------------------
+  delete: async <T,>(
+    url: string,
+    params: any = {},
+    config: AxiosRequestConfig = {}
+  ): Promise<T> => {
     try {
-      const res = await instance.delete(url, config);
-      return res.data;
+      const res = await instance.delete(url, { params, ...config });
+      return res.data as T;
     } catch (error) {
       handleError(error);
+      throw error;
     }
   },
-  // SSG + ISR
-  getWithRevalidate: async (url: string, revalidate: number) => {
+
+  // SSG / ISR Support -----------------------------------------------------
+  getWithRevalidate: async <T,>(
+    url: string,
+    revalidate: number
+  ): Promise<T> => {
     try {
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("token") || ""
+          : "";
+
       const res = await fetch(`${BASE_URL}${url}`, {
         next: { revalidate },
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage?.getItem("token") || ""}`,
+          Authorization: `Bearer ${token}`,
         },
       });
 
       if (!res.ok) {
-        if (res.status === 401) {
-          localStorage.removeItem("token");
-          window.location.href = "/";
+        let message = `Request failed (${res.status} ${res.statusText})`;
+        try {
+          const text = await res.text();
+          if (text) {
+            const json = JSON.parse(text);
+            message = json.error || json.Message || json.message || message;
+          }
+        } catch {
+          // ignore parse errors
         }
-        const err = await res.json();
-        toast.error(err.error || "Có lỗi xảy ra");
-        throw new Error(err.error || "Request failed");
+
+        console.error("❌ getWithRevalidate failed:", {
+          url,
+          status: res.status,
+          statusText: res.statusText,
+        });
+
+        // Instead of throwing (which breaks the entire component)
+        // Return a safe fallback object
+        return { Success: false, Data: [] } as T;
       }
 
-      return res.json();
+      // ✅ handle successful but empty responses
+      const text = await res.text();
+      if (!text) {
+        // Return default structure safely (depends on your endpoint)
+        return [] as T; // Orders endpoint returns array
+      }
+
+      // ✅ safely parse JSON
+      try {
+        return JSON.parse(text) as T;
+      } catch (e) {
+        console.warn("⚠️ Invalid JSON response:", text);
+        return [] as T;
+      }
     } catch (error) {
-      handleError(error);
+      console.error("getWithRevalidate error:", error);
+      throw error;
     }
   },
 };

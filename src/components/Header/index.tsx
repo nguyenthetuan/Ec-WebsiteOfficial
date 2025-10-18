@@ -2,17 +2,17 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useCartDetail } from "@/hooks/cart/useCartDetail";
 import Link from "next/link";
+import { useSelector } from "react-redux";
+import { RootState } from "@/lib/store";
 
 const Header = () => {
-  const { data, isLoading } = useCartDetail(1);
-  const [total, setTotal] = useState(0);
   const [showMenu, setShowMenu] = useState(false);
-
-  const router = useRouter();
-
   const [searchQuery, setSearchQuery] = useState("");
+
+  const cart = useSelector((state: RootState) => state.cart);
+  const router = useRouter();
+  const isLoggedIn = useSelector((state: any) => state.auth.user);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,12 +20,6 @@ const Header = () => {
 
     router.push(`/search?nameSearch=${encodeURIComponent(searchQuery)}`);
   };
-
-  useEffect(() => {
-    if (data) {
-      setTotal(data.TotalItems);
-    }
-  }, [data]);
 
   return (
     <header className="bg-black/90 backdrop-blur-sm border-b border-cyan-500/30 sticky top-0 z-50 transition-all duration-300">
@@ -162,7 +156,7 @@ const Header = () => {
                 <circle cx="19" cy="21" r="1"></circle>
                 <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
               </svg>
-              <span className="font-medium">{!isLoading && total}</span>
+              <span className="font-medium">{cart.TotalItems}</span>
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-500"></div>
             </button>
 
@@ -212,13 +206,25 @@ const Header = () => {
             </div>
 
             {/* Auth buttons */}
+
             <div className="hidden md:flex items-center space-x-3">
-              <button className="hover-lift press focus-glow ring-0 text-white/80 hover:text-cyan-400 font-medium transition-all duration-200 px-4 py-2">
-                Sign In
-              </button>
-              <button className="uppercase font-orbitron inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button">
-                Register
-              </button>
+              {isLoggedIn ? (
+                <button className="uppercase font-orbitron inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-red-500 text-black border-red-400/30 hover:bg-red-400 px-6 py-3 text-sm pixel-button">
+                  Sign out
+                </button>
+              ) : (
+                <>
+                  <button
+                    onClick={() => router.push("/signin")}
+                    className="hover-lift press focus-glow ring-0 text-white/80 hover:text-cyan-400 font-medium transition-all duration-200 px-4 py-2"
+                  >
+                    Sign In
+                  </button>
+                  <button className="uppercase font-orbitron inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button">
+                    Register
+                  </button>
+                </>
+              )}
             </div>
 
             {/* Mobile Menu */}
