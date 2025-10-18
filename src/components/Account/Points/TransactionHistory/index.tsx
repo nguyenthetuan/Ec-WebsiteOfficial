@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import {
   Settings,
   Search,
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 const TransactionHistory = () => {
+  const [page, setPage] = useState(0);
   return (
     <div className="mt-8">
       {/* Header */}
@@ -51,7 +52,7 @@ const TransactionHistory = () => {
             <div className="flex items-center justify-between bg-gray-900 px-4 py-3">
               <div className="flex items-center space-x-4">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-white" />
                   <input
                     placeholder="Search transactions..."
                     className="pl-10 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
@@ -61,18 +62,18 @@ const TransactionHistory = () => {
 
               <div className="flex items-center space-x-2">
                 <button className="flex items-center space-x-2 px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors">
-                  <Columns2 className="w-4 h-4" />
-                  <span>Columns</span>
+                  <Columns2 className="w-4 h-4 text-white" />
+                  <span className="text-white">Columns</span>
                 </button>
 
                 <div className="flex space-x-1">
                   <button className="flex items-center space-x-2 px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors">
-                    <Download className="w-4 h-4" />
-                    <span>CSV</span>
+                    <Download className="w-4 h-4 text-white" />
+                    <span className="text-white">CSV</span>
                   </button>
                   <button className="flex items-center space-x-2 px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors">
-                    <Download className="w-4 h-4" />
-                    <span>JSON</span>
+                    <Download className="w-4 h-4 text-white" />
+                    <span className="text-white">JSON</span>
                   </button>
                 </div>
               </div>
@@ -96,7 +97,14 @@ const TransactionHistory = () => {
                 </svg>
               </div>
 
-              <div className="overflow-x-auto w-full pb-2">
+              <div
+                className="overflow-x-auto w-full pb-2 bg-gray-800
+                  [&::-webkit-scrollbar]:h-2
+                  [&::-webkit-scrollbar-track]:bg-gray-800
+                  [&::-webkit-scrollbar-thumb]:bg-gray-600
+                  [&::-webkit-scrollbar-thumb:hover]:bg-gray-500
+                  "
+              >
                 <table className="w-full min-w-[1200px]">
                   <thead className="bg-gray-700">
                     <tr>
