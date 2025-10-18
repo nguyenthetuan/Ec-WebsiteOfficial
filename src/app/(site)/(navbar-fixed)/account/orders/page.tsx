@@ -1,4 +1,4 @@
-import Oders from "@/components/Account/Oders";
+import Oders from "@/components/Account/Orders";
 
 import { Metadata } from "next";
 
