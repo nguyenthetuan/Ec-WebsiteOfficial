@@ -6,6 +6,7 @@ import useSWR from "swr";
 import ProductCard from "@/components/Shop/ProductCard";
 import Pagination from "@/components/Common/Pagination";
 import Loading from "@/components/UI/Loading";
+import { Span } from "next/dist/trace";
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
@@ -66,7 +67,7 @@ export default function ProductSearchClient() {
           </h2>
         ) : (
           <h2 className="text-2xl font-bold text-white mb-2 pixel-font">
-            All Products
+            All Products {market && <span>from "{market}"</span>}
           </h2>
         )}
         <p className="text-white/70 pixel-text">

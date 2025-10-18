@@ -7,7 +7,7 @@ import authReducer from "./authSlice";
 const persistConfig = {
   key: "root",
   storage,
-  whitelist: ["cart"],
+  whitelist: ["cart", "auth"], // ✅ persist auth too
 };
 
 const rootReducer = combineReducers({
