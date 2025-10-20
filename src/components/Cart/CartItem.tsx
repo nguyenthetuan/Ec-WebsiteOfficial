@@ -2,11 +2,16 @@
 
 import Image from "next/image";
 import type { Product } from "@/types/product";
-import QuantitySelector from "../UI/QuanitySelector";
 import { useState } from "react";
 
-const CartItem = ({ item }: { item: Product }) => {
+interface CartItemProps {
+  item: Product;
+  onDelete?: () => void; // ✅ optional callback from parent
+}
+
+const CartItem = ({ item, onDelete }: CartItemProps) => {
   const [quantity, setQuantity] = useState(1);
+
   return (
     <div className="flex items-start space-x-6 py-6 border-b border-white/20 last:border-b-0">
       <div className="w-32 h-32 flex items-center justify-center bg-gray-800 rounded-md overflow-hidden">
@@ -18,21 +23,13 @@ const CartItem = ({ item }: { item: Product }) => {
           className="object-contain"
         />
       </div>
+
       <div className="flex-1">
         <h3 className="text-xl font-bold text-white mb-2 pixel-font line-clamp-2">
           {item.Name}
         </h3>
 
         <div className="space-y-2 mb-4">
-          {/* <div className="flex items-center space-x-2">
-            <span className="text-sm text-white/60">Quantity</span>
-            <QuantitySelector
-              value={quantity}
-              onChange={setQuantity}
-              step={1}
-            />
-          </div> */}
-
           <div className="text-sm text-white/70">
             <div>Price: ￥{item.Price?.toLocaleString()}</div>
           </div>
@@ -48,6 +45,7 @@ const CartItem = ({ item }: { item: Product }) => {
         </div>
 
         <div className="flex items-center space-x-4">
+          {/* ❤️ Add to wishlist */}
           <button className="hover-lift press focus-glow ring-0 p-2 text-white/40 hover:text-pink-400 transition-colors">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -65,7 +63,11 @@ const CartItem = ({ item }: { item: Product }) => {
             </svg>
           </button>
 
-          <button className="hover-lift press focus-glow ring-0 p-2 text-white/40 hover:text-pink-400 transition-colors">
+          {/* 🗑️ Delete */}
+          <button
+            onClick={onDelete}
+            className="hover-lift press focus-glow ring-0 p-2 text-white/40 hover:text-red-400 transition-colors"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="24"

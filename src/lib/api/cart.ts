@@ -15,9 +15,15 @@ export async function addProductToCart(userId: number, productId: number) {
   );
 }
 
-export async function removeProductFromCart(userId: number, productId: number) {
-  return request.delete<CartData>(`${BASE_PATH}/removeProductFromCart`, {
-    userId,
-    productId,
-  });
+export async function removeProductFromCart(
+  userId: number,
+  productIds: number[]
+) {
+  return request.post<CartData>(
+    `${BASE_PATH}/removeProductsFromCart`,
+    productIds,
+    {
+      userId,
+    }
+  );
 }
