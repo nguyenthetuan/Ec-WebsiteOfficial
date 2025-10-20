@@ -3,8 +3,9 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useSelector } from "react-redux";
-import { RootState } from "@/lib/store";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/lib/store";
+import { logoutUser } from "@/lib/store/authSlice";
 
 const Header = () => {
   const [showMenu, setShowMenu] = useState(false);
@@ -14,11 +15,22 @@ const Header = () => {
   const router = useRouter();
   const isLoggedIn = useSelector((state: any) => state.auth.user);
 
+  const dispatch = useDispatch<AppDispatch>();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
 
     router.push(`/search?nameSearch=${encodeURIComponent(searchQuery)}`);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await dispatch(logoutUser()).unwrap();
+      window.location.href = "/";
+    } catch (err) {
+      console.error("Logout failed:", err);
+    }
   };
 
   return (
@@ -209,7 +221,10 @@ const Header = () => {
 
             <div className="hidden md:flex items-center space-x-3">
               {isLoggedIn ? (
-                <button className="uppercase font-orbitron inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-red-500 text-black border-red-400/30 hover:bg-red-400 px-6 py-3 text-sm pixel-button">
+                <button
+                  onClick={handleLogout}
+                  className="uppercase font-orbitron inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-red-500 text-black border-red-400/30 hover:bg-red-400 px-6 py-3 text-sm pixel-button"
+                >
                   Sign out
                 </button>
               ) : (

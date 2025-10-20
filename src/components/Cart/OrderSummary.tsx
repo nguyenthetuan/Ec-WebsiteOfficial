@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import useSWRMutation from "swr/mutation";
+import axios from "axios";
 import Loading from "../UI/Loading";
 import { clearCart } from "@/lib/store/cartSlice";
 import { useDispatch } from "react-redux";
@@ -10,6 +12,18 @@ interface Props {
   number: number;
   deliType: "direct" | "store";
 }
+
+type CheckoutPayload = {
+  userId: number;
+  shippingAddressId: number;
+  paymentMethod: string;
+};
+
+type CheckoutResponse = {
+  success: boolean;
+  message?: string;
+  data?: { OrderId?: string | number };
+};
 
 const paymentOptions = [
   {
@@ -32,63 +46,38 @@ const paymentOptions = [
   },
 ];
 
+async function checkoutRequest(url: string, { arg }: { arg: CheckoutPayload }) {
+  const res = await axios.post<CheckoutResponse>(url, arg);
+  return res.data;
+}
+
 const OrderSummary = ({ number, deliType }: Props) => {
   const router = useRouter();
   const dispatch = useDispatch();
-
   const [selectedPayment, setSelectedPayment] = useState("credit");
-  const [loading, setLoading] = useState(false);
+
+  const { trigger, isMutating } = useSWRMutation(
+    "/api/checkout",
+    checkoutRequest
+  );
 
   const handleCreateOrder = async () => {
     try {
-      setLoading(true);
-
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: 1,
-          shippingAddressId: 1,
-          paymentMethod: selectedPayment,
-        }),
+      const data = await trigger({
+        userId: 1,
+        shippingAddressId: 1,
+        paymentMethod: selectedPayment,
       });
 
-      // ✅ handle non-OK responses safely
-      if (!res.ok) {
-        const text = await res.text();
-        let message = `Checkout failed (${res.status})`;
-        try {
-          const json = text ? JSON.parse(text) : null;
-          if (json?.message) message = json.message;
-        } catch {
-          /* ignore */
-        }
-        alert(message);
+      if (!data?.success) {
+        alert(`Failed to place order: ${data?.message || "Unknown error"}`);
         return;
       }
 
-      // ✅ handle successful but empty body safely
-      const text = await res.text();
-      if (!text) {
-        alert("Empty response from server. Please try again later.");
-        return;
-      }
-
-      const data = JSON.parse(text);
-
-      if (!data.success) {
-        alert(`Failed to place order: ${data.message || "Unknown error"}`);
-        return;
-      }
-
-      // ✅ Success — clear cart + redirect
       dispatch(clearCart());
       router.push(`/thanks?orderId=${data.data?.OrderId ?? ""}`);
     } catch (err: any) {
-      console.error("Checkout error:", err);
-      alert(err.message || "An unexpected error occurred during checkout.");
-    } finally {
-      setLoading(false);
+      alert(err?.response?.data?.message || err?.message || "Checkout failed.");
     }
   };
 
@@ -167,36 +156,34 @@ const OrderSummary = ({ number, deliType }: Props) => {
                   type="text"
                   placeholder="Address Line 1"
                   className="input-neo focus-glow ring-0 w-full"
-                  value="`123"
+                  defaultValue="123"
                 />
-
                 <div className="flex space-x-3">
                   <input
                     type="text"
                     placeholder="City"
                     className="input-neo focus-glow ring-0 w-1/2"
-                    value="`12"
+                    defaultValue="12"
                   />
                   <input
                     type="text"
                     placeholder="State"
                     className="input-neo focus-glow ring-0 w-1/2"
-                    value="123"
+                    defaultValue="123"
                   />
                 </div>
-
                 <div className="flex space-x-3">
                   <input
                     type="text"
                     placeholder="ZIP"
                     className="input-neo focus-glow ring-0 w-1/2"
-                    value="123"
+                    defaultValue="123"
                   />
                   <input
                     type="text"
                     placeholder="Country (e.g., US)"
                     className="input-neo focus-glow ring-0 w-1/2"
-                    value="123"
+                    defaultValue="US"
                   />
                 </div>
               </div>
@@ -265,19 +252,16 @@ const OrderSummary = ({ number, deliType }: Props) => {
         <div className="grid gap-3 md:grid-cols-3">
           {paymentOptions.map(({ key, icon, title, description }) => {
             const isActive = selectedPayment === key;
-
             return (
               <button
                 key={key}
                 type="button"
                 onClick={() => setSelectedPayment(key)}
-                className={`rounded-xl border px-4 py-3 text-left transition-all 
-              hover:border-cyan-400/60 hover:bg-white/10 
-              ${
-                isActive
-                  ? "border-cyan-400 bg-cyan-500/10 text-white"
-                  : "border-white/15 bg-white/5 text-white/80"
-              }`}
+                className={`rounded-xl border px-4 py-3 text-left transition-all hover:border-cyan-400/60 hover:bg-white/10 ${
+                  isActive
+                    ? "border-cyan-400 bg-cyan-500/10 text-white"
+                    : "border-white/15 bg-white/5 text-white/80"
+                }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-lg">{icon}</span>
@@ -301,7 +285,6 @@ const OrderSummary = ({ number, deliType }: Props) => {
             Online payments support 3D Secure. Enter the one-time code on the
             next screen to confirm your payment.
           </div>
-
           <input
             type="text"
             placeholder="Cardholder Name"
@@ -358,10 +341,10 @@ const OrderSummary = ({ number, deliType }: Props) => {
       <div className="space-y-4">
         <button
           onClick={handleCreateOrder}
-          disabled={loading}
+          disabled={isMutating}
           className="hover-lift press focus-glow ring-0 w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {loading ? (
+          {isMutating ? (
             <div className="flex items-center gap-x-2 pixel-font">
               <Loading height={30} color="#000" />
               <span>PROCESSING...</span>

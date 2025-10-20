@@ -1,7 +1,6 @@
 // utils/marketUtils.js
 
 export function getMarketStyle(market) {
-  console.log(market);
   switch (market) {
     case "Rakuten":
       return {

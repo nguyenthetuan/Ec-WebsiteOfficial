@@ -7,6 +7,7 @@ import {
   Settings,
   TrendingUp,
 } from "lucide-react";
+import TableHistory from "./compoents/TableHistory";
 
 const HistoryPage = () => {
   return (
@@ -248,6 +249,7 @@ const HistoryPage = () => {
           </div>
         </div>
       </div>
+      <TableHistory />
     </div>
   );
 };
