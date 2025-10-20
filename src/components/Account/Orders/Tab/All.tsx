@@ -32,7 +32,7 @@ const TabAll = (props) => {
   console.log("props", props);
 
   return (
-    <div className="flex flex-col items-center gap-8 w-[80%] mx-auto">
+    <div className="flex flex-col items-center gap-8 w-full mx-auto">
       {props?.data?.length
         ? props?.data?.map((order) => (
             <div
@@ -43,7 +43,7 @@ const TabAll = (props) => {
               <div className="flex flex-col gap-3">
                 {/* Order ID + Copy */}
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-lg">
+                  <span className="font-semibold text-lg text-white">
                     {order.OrderCode}
                   </span>
                   <button
@@ -57,13 +57,43 @@ const TabAll = (props) => {
 
                 {/* Date */}
                 <div className="flex items-center gap-2 text-gray-300 text-sm">
-                  <Calendar size={14} />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    className="lucide lucide-calendar w-5 h-5 text-cyan-400"
+                  >
+                    <path d="M8 2v4"></path>
+                    <path d="M16 2v4"></path>
+                    <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                    <path d="M3 10h18"></path>
+                  </svg>
                   <span>{moment(order.CreatedDate).format("DD/MM/YYYY")}</span>
                 </div>
 
                 {/* Tracking info */}
                 <div className="flex items-center gap-2 text-gray-300 text-sm">
-                  <MapPin size={14} />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    className="lucide lucide-map-pin w-4 h-4 text-cyan-300"
+                  >
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
                   <span>
                     Tracking: {order.tracking} • {order.shipping}
                   </span>
@@ -71,12 +101,12 @@ const TabAll = (props) => {
 
                 {/* Action buttons */}
                 <div className="flex gap-3 mt-2">
-                  <button className="bg-cyan-500 hover:bg-cyan-600 px-4 py-1.5 rounded-md text-sm font-medium transition">
+                  <button className="rounded-lg border border-cyan-400/40 px-3 py-2 font-semibold text-cyan-200 hover:bg-cyan-500/10">
                     Order again
                   </button>
                   <button
                     onClick={() => showModal(order?.ID)}
-                    className="bg-white/10 hover:bg-white/20 px-4 py-1.5 rounded-md text-sm font-medium transition"
+                    className="rounded-lg border border-white/20 px-3 py-2 font-semibold text-white/70 hover:border-cyan-400/40 hover:text-cyan-200"
                   >
                     View details
                   </button>
