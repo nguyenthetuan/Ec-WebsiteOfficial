@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { addProductToCart, getCart } from "../api/cart";
+import { addProductToCart, getCart, removeProductFromCart } from "../api/cart";
 import { CartData } from "@/types/cart";
 
 const initialState = {
@@ -13,11 +13,11 @@ const initialState = {
 };
 
 //
-// 🔹 Fetch user's cart from backend
+// 🔹 Fetch user's cart
 //
 export const fetchCart = createAsyncThunk<CartData, number>(
   "cart/fetchCart",
-  async (userId: number, { rejectWithValue }) => {
+  async (userId, { rejectWithValue }) => {
     try {
       return await getCart(userId);
     } catch (error: any) {
@@ -27,7 +27,7 @@ export const fetchCart = createAsyncThunk<CartData, number>(
 );
 
 //
-// 🔹 Add product to cart (calls backend API)
+// 🔹 Add product to cart
 //
 export const addToCart = createAsyncThunk(
   "cart/addToCart",
@@ -36,9 +36,7 @@ export const addToCart = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
-      const data = await addProductToCart(userId, productId);
-      console.log("Data:", data);
-      return data;
+      return await addProductToCart(userId, productId);
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to add to cart");
     }
@@ -46,15 +44,38 @@ export const addToCart = createAsyncThunk(
 );
 
 //
-// 🧩 Slice definition
+// 🔹 Remove products from cart (optimistic)
+//
+export const removeFromCart = createAsyncThunk(
+  "cart/removeFromCart",
+  async (
+    { userId, productIds }: { userId: number; productIds: number[] },
+    { rejectWithValue }
+  ) => {
+    try {
+      // 🔸 Call backend
+      const data = await removeProductFromCart(userId, productIds);
+      return { data, productIds };
+    } catch (error: any) {
+      return rejectWithValue(error.message || "Failed to remove from cart");
+    }
+  },
+  {
+    condition: ({ productIds }, { getState }: any) => {
+      const { cart } = getState();
+      if (cart.status === "loading" || !productIds?.length) return false;
+      return true;
+    },
+  }
+);
+
+//
+// 🧩 Slice
 //
 const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
-    //
-    // 🔹 Clear entire cart
-    //
     clearCart: (state) => {
       state.CartId = 0;
       state.UserId = 0;
@@ -63,15 +84,12 @@ const cartSlice = createSlice({
       state.TotalAmount = 0;
       state.status = "idle";
       state.errorMessage = "";
-      // clear from localStorage as well
+
       if (typeof window !== "undefined") {
         localStorage.removeItem("pakku_cart");
       }
     },
 
-    //
-    // 🔹 Set cart from localStorage cache (for instant UI)
-    //
     setCartFromCache: (
       state,
       action: PayloadAction<{
@@ -84,13 +102,9 @@ const cartSlice = createSlice({
       state.Products = cached.Products || [];
       state.TotalItems = cached.TotalItems || 0;
       state.TotalAmount = cached.TotalAmount || 0;
-      state.status = "idle";
     },
   },
 
-  //
-  // 🔹 Async reducers (server sync)
-  //
   extraReducers: (builder) => {
     builder
       // 🟡 Fetch Cart
@@ -99,22 +113,10 @@ const cartSlice = createSlice({
       })
       .addCase(fetchCart.fulfilled, (state, action) => {
         state.status = "succeeded";
-        state.CartId = action.payload.CartId;
-        state.UserId = action.payload.UserId;
-        state.TotalItems = action.payload.TotalItems;
-        state.TotalAmount = action.payload.TotalAmount;
-        state.Products = action.payload.Products;
+        Object.assign(state, action.payload);
 
-        // ✅ Save fresh cart to localStorage for next session
         if (typeof window !== "undefined") {
-          localStorage.setItem(
-            "pakku_cart",
-            JSON.stringify({
-              Products: state.Products,
-              TotalItems: state.TotalItems,
-              TotalAmount: state.TotalAmount,
-            })
-          );
+          localStorage.setItem("pakku_cart", JSON.stringify(action.payload));
         }
       })
       .addCase(fetchCart.rejected, (state, action) => {
@@ -124,11 +126,9 @@ const cartSlice = createSlice({
 
       // 🟢 Add To Cart
       .addCase(addToCart.fulfilled, (state, action) => {
-        // backend returns only totals — merge updates
         state.TotalItems = action.payload.TotalItems ?? state.TotalItems;
         state.TotalAmount = action.payload.TotalAmount ?? state.TotalAmount;
 
-        // cache updated totals (keep same products)
         if (typeof window !== "undefined") {
           localStorage.setItem(
             "pakku_cart",
@@ -139,6 +139,45 @@ const cartSlice = createSlice({
             })
           );
         }
+      })
+
+      // 🔴 Optimistic Remove From Cart
+      .addCase(removeFromCart.pending, (state, action) => {
+        const { productIds } = action.meta.arg;
+
+        // 🧩 Handle both nested and flat product structures safely
+        state.Products = state.Products.filter((p) => {
+          const id = p.ProductId ?? p.Product?.ID;
+          return !productIds.includes(id);
+        });
+
+        // 🧮 Update totals immediately
+        state.TotalItems = state.Products.length;
+        state.TotalAmount = state.Products.reduce(
+          (sum, p) => sum + (p.TotalPrice || 0),
+          0
+        );
+
+        if (typeof window !== "undefined") {
+          localStorage.setItem(
+            "pakku_cart",
+            JSON.stringify({
+              Products: state.Products,
+              TotalItems: state.TotalItems,
+              TotalAmount: state.TotalAmount,
+            })
+          );
+        }
+      })
+      .addCase(removeFromCart.fulfilled, (state, action) => {
+        // Sync with server totals if response includes them
+        const updated = action.payload.data;
+        state.TotalItems = updated.TotalItems ?? state.TotalItems;
+        state.TotalAmount = updated.TotalAmount ?? state.TotalAmount;
+      })
+      .addCase(removeFromCart.rejected, (state, action) => {
+        state.errorMessage = action.payload as string;
+        // Optional: trigger a UI toast saying "Failed to remove item"
       });
   },
 });
