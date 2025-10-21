@@ -1,21 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@/lib/store";
-import { logoutUser } from "@/lib/store/authSlice";
+import { useSelector } from "react-redux";
+import { RootState } from "@/lib/store";
+import AccountDropdown from "./AccountDropdown";
 
 const Header = () => {
   const [showMenu, setShowMenu] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const cart = useSelector((state: RootState) => state.cart);
   const router = useRouter();
-  const isLoggedIn = useSelector((state: any) => state.auth.user);
+  const userState = useSelector((state: any) => state.auth.user);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const dispatch = useDispatch<AppDispatch>();
+  const user = userState?.user;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,14 +27,31 @@ const Header = () => {
     router.push(`/search?nameSearch=${encodeURIComponent(searchQuery)}`);
   };
 
-  const handleLogout = async () => {
-    try {
-      await dispatch(logoutUser()).unwrap();
-      window.location.href = "/";
-    } catch (err) {
-      console.error("Logout failed:", err);
-    }
+  const toggleMenu = () => {
+    setShowMenu(!showMenu);
   };
+
+  const toggleDropdown = () => {
+    setShowDropdown((prev) => !prev);
+  };
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node) &&
+        buttonRef.current &&
+        !buttonRef.current.contains(event.target as Node)
+      ) {
+        setShowDropdown(false);
+      }
+    }
+
+    document.addEventListener("click", handleClickOutside);
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, []);
 
   return (
     <header className="bg-black/90 backdrop-blur-sm border-b border-cyan-500/30 sticky top-0 z-50 transition-all duration-300">
@@ -173,7 +193,7 @@ const Header = () => {
             </button>
 
             {/* For Business */}
-            <div className="relative">
+            <div className="relative" ref={dropdownRef}>
               <button className="hover-lift press focus-glow ring-0 hidden md:flex items-center space-x-2 p-2 hover:bg-white/10 rounded-lg transition-all duration-200">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -220,13 +240,56 @@ const Header = () => {
             {/* Auth buttons */}
 
             <div className="hidden md:flex items-center space-x-3">
-              {isLoggedIn ? (
-                <button
-                  onClick={handleLogout}
-                  className="uppercase font-orbitron inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-red-500 text-black border-red-400/30 hover:bg-red-400 px-6 py-3 text-sm pixel-button"
-                >
-                  Sign out
-                </button>
+              {user ? (
+                <div className="relative">
+                  <button
+                    onClick={toggleDropdown}
+                    ref={buttonRef}
+                    className="hover-lift press focus-glow ring-0 hidden md:flex items-center space-x-2 p-2 hover:bg-white/10 rounded-lg transition-all duration-200"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      className="lucide lucide-user w-5 h-5 text-white/80"
+                    >
+                      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span className="text-white/80 text-sm">{user.Email}</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      className={`lucide lucide-chevron-down w-4 h-4 text-white/60 transition-transform ${
+                        showDropdown && "rotate-180"
+                      }`}
+                    >
+                      <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                  </button>
+                  {showDropdown && (
+                    <div
+                      ref={dropdownRef}
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute right-0 mt-2"
+                    >
+                      <AccountDropdown />
+                    </div>
+                  )}
+                </div>
               ) : (
                 <>
                   <button
@@ -244,26 +307,44 @@ const Header = () => {
 
             {/* Mobile Menu */}
             <button
-              onClick={() => setShowMenu(true)}
+              onClick={toggleMenu}
               className="hover-lift press focus-glow ring-0 md:hidden p-2 hover:bg-white/10 rounded-lg transition-all duration-200"
               aria-label="Toggle mobile menu"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-menu w-6 h-6 text-white/80"
-              >
-                <line x1="4" x2="20" y1="12" y2="12"></line>
-                <line x1="4" x2="20" y1="6" y2="6"></line>
-                <line x1="4" x2="20" y1="18" y2="18"></line>
-              </svg>
+              {showMenu ? (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  className="lucide lucide-x w-6 h-6 text-white/80"
+                >
+                  <path d="M18 6 6 18"></path>
+                  <path d="m6 6 12 12"></path>
+                </svg>
+              ) : (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="lucide lucide-menu w-6 h-6 text-white/80"
+                >
+                  <line x1="4" x2="20" y1="12" y2="12"></line>
+                  <line x1="4" x2="20" y1="6" y2="6"></line>
+                  <line x1="4" x2="20" y1="18" y2="18"></line>
+                </svg>
+              )}
             </button>
           </div>
         </div>
@@ -276,7 +357,10 @@ const Header = () => {
               </button>
 
               {/* 🛒 Cart */}
-              <button className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button w-full">
+              <button
+                onClick={() => router.push("/cart")}
+                className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button w-full"
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -338,7 +422,10 @@ const Header = () => {
 
               {/* Auth Section */}
               <div className="border-t border-cyan-500/30 pt-4 space-y-3">
-                <button className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2">
+                <button
+                  onClick={() => router.push("/signin")}
+                  className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2"
+                >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="24"
@@ -357,7 +444,10 @@ const Header = () => {
                   <span>Sign In</span>
                 </button>
 
-                <button className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button w-full">
+                <button
+                  onClick={() => router.push("/register")}
+                  className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button w-full"
+                >
                   Register
                 </button>
               </div>

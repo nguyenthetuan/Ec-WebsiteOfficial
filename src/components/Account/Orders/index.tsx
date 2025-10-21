@@ -8,36 +8,9 @@ import TabShipped from "./Tab/Shipped";
 import TabCompleted from "./Tab/Completed";
 import useSWR from "swr";
 import Loading from "@/components/UI/Loading";
+import axios from "axios";
 
-const fetcher = async (url: string) => {
-  const res = await fetch(url);
-  const text = await res.text();
-
-  if (!res.ok) {
-    let message = "Request failed";
-    try {
-      if (text) {
-        const json = JSON.parse(text);
-        message = json.message || json.error || message;
-      }
-    } catch {
-      // ignore parse errors
-    }
-    throw new Error(message);
-  }
-
-  if (!text) {
-    // Handle empty success response
-    return { data: [] };
-  }
-
-  try {
-    return JSON.parse(text);
-  } catch {
-    console.warn("⚠️ Invalid JSON response:", text);
-    return { data: [] };
-  }
-};
+const fetcher = (url) => axios.get(url).then((res) => res.data);
 
 const Orders = () => {
   const tabs = ["All", "Paid", "Processing", "Shipped", "Completed"];
@@ -52,7 +25,12 @@ const Orders = () => {
       </div>
     );
 
-  if (error) throw new Error();
+  if (error)
+    return (
+      <div className="flex justify-center items-center mt-20 text-red-400">
+        Failed to load orders: {error.message}
+      </div>
+    );
 
   const orders = data?.data || []; // ✅ Safe extraction
 

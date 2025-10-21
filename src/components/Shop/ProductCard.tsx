@@ -4,7 +4,7 @@ import type { Product } from "@/types/product";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getMarketStyle } from "@/utils";
+import { generateSlug, getMarketStyle } from "@/utils";
 import AddToCartButton from "../Cart/AddToCartButton";
 
 const ProductCard = ({ item }: { item: Product }) => {
@@ -17,7 +17,7 @@ const ProductCard = ({ item }: { item: Product }) => {
   const style = getMarketStyle(item.Market);
 
   return (
-    <Link href={`/product/${item.ID}`}>
+    <Link href={`/${generateSlug(item.Name_EN)}/dp/${item.ID}`}>
       <div className="rounded-2xl transition-all bg-black/30 border border-white/10 backdrop-blur-sm hover-lift focus-glow ring-0  overflow-hidden cursor-pointer hover:border-cyan-400/40 hover:shadow-lg hover:shadow-cyan-400/20 group">
         <div className="relative aspect-[4/3] overflow-hidden group">
           {/* Placeholder shimmer */}

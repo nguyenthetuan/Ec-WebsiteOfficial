@@ -49,3 +49,31 @@ export function formatDateTime(isoString: string): string {
 
   return `${day}/${month}/${year}, ${hours}:${minutes}:${seconds} ${ampm}`;
 }
+
+export function generateSlug(productName) {
+  if (!productName) return "";
+
+  // Step 1: Remove tags like [Free Shipping], [Hot Sale], etc.
+  let cleaned = productName.replace(/\[.*?\]/g, "").trim();
+
+  // Step 2: Normalize
+  cleaned = cleaned
+    .toLowerCase()
+    // Replace all non-alphanumeric characters (except spaces) with nothing
+    .replace(/[^a-z0-9\s-]/g, "")
+    // Replace multiple spaces or hyphens with a single space
+    .replace(/[\s_-]+/g, " ")
+    // Trim leading/trailing spaces
+    .trim();
+
+  // Step 3: Replace spaces with hyphens
+  let slug = cleaned.replace(/\s+/g, "-");
+
+  // Step 4: Limit to 80 characters (for SEO & readability)
+  if (slug.length > 80) slug = slug.slice(0, 80).replace(/-+$/, "");
+
+  // Step 5: Ensure no double hyphens and remove trailing hyphen
+  slug = slug.replace(/--+/g, "-").replace(/-$/, "");
+
+  return slug;
+}
