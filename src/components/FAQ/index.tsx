@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 const faqs = [
@@ -135,12 +136,16 @@ export default function FAQPage() {
         </div>
 
         <div className="mt-12 text-center">
-          <button className="hover-lift press focus-glow ring-0 bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-8 py-4 rounded-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-all pixel-button mr-4">
-            About PAKKU
-          </button>
-          <button className="hover-lift press focus-glow ring-0 bg-white/10 text-white px-8 py-4 rounded-lg font-bold hover:bg-white/20 transition-all pixel-button">
-            Start Shopping
-          </button>
+          <Link href="/about">
+            <button className="hover-lift press focus-glow ring-0 bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-8 py-4 rounded-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-all pixel-button mr-4">
+              About PAKKU
+            </button>
+          </Link>
+          <Link href="/">
+            <button className="hover-lift press focus-glow ring-0 bg-white/10 text-white px-8 py-4 rounded-lg font-bold hover:bg-white/20 transition-all pixel-button">
+              Start Shopping
+            </button>
+          </Link>
         </div>
       </div>
     </div>

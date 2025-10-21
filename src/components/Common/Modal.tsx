@@ -36,8 +36,8 @@ const Modal: React.FC<ModalProps> = ({
   return (
     <div
       className={`${
-        isOpen ? "z-99999" : "hidden"
-      } fixed inset-0 flex items-center justify-center bg-dark/30 sm:px-8 px-4`}
+        isOpen ? "flex" : "hidden"
+      } fixed inset-0 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm z-99999`}
     >
       <div
         className={`max-w-[1100px] rounded-xl shadow-3 p-7.5 relative modal-content ${className}`}
