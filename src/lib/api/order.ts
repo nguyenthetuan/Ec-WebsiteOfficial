@@ -1,32 +1,68 @@
 import request from "@/service/request";
 import { ApiResponse } from "@/types/api";
-// import { OrderData } from "@/types/order";
 
-// Define your data types
 export interface OrderDetail {
   userId: number;
   shippingAddressId: number;
   paymentMethod: string;
-  [key: string]: any; // allow flexibility for optional fields (like coupon, note, etc.)
+  [key: string]: any;
 }
 
 export interface OrderData {
-  OrderId: string;
-  Status: string;
-  CreatedAt: string;
+  OrderId: number;
+  OrderCode: string;
   TotalAmount: number;
-  Items: any[];
+  ShippingFee: number;
+  GrandTotal: number;
+  PaymentMethod: string;
+}
+
+export interface OrderListItem {
+  ID: number;
+  OrderCode: string;
+  Status: number;
+  PaymentStatus: number;
+  PaymentMethod: string;
+  TotalAmount: number;
+  ShippingFee: number;
+  GrandTotal: number;
+  CreatedDate: string;
+}
+
+export interface OrderDetailResponse {
+  Order: {
+    ID: number;
+    OrderCode: string;
+    UserId: number;
+    Status: number;
+    PaymentStatus: number;
+    PaymentMethod: string;
+    TotalAmount: number;
+    ShippingFee: number;
+    GrandTotal: number;
+    Currency: string;
+    ShippingAddressId: number;
+    ShippingMethod: string;
+    CreatedDate: string;
+    ModifiedDate: string;
+  };
+  Products: Array<{
+    ID: number;
+    OrderId: number;
+    ProductId: number;
+    Quantity: number;
+    UnitPrice: number;
+    TotalPrice: number;
+    ProductName: string;
+    ProductImage: string;
+    CreatedDate: string;
+  }>;
 }
 
 const BASE_PATH = "/api/Order";
 
-/**
- * 🧩 Get a single order detail by ID
- * Uses ISR (revalidate every 60s) via Next.js caching-friendly request
- */
 export async function getOrderDetail(id: string) {
-  // For SSG/ISR data, we can still use request.getWithRevalidate
-  return await request.get<OrderData>(
+  return await request.get<OrderDetailResponse>(
     `${BASE_PATH}/getOrderDetail?orderId=${id}`,
     60
   );
@@ -37,7 +73,7 @@ export async function getOrderDetail(id: string) {
  * Cached for 2 minutes (120 seconds)
  */
 export async function getOrdersByUserId(userId: number) {
-  return await request.get<OrderData[]>(
+  return await request.get<OrderListItem[]>(
     `${BASE_PATH}/getOrdersByUser?userId=${userId}`,
     120
   );
