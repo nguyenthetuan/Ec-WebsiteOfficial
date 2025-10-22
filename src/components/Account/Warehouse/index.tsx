@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import EmptyWarehouse from "./EmptyWarehouse";
 import NotFoundWarehouse from "./NotFoundWarehouse";
 import axios from "axios";
@@ -14,6 +14,10 @@ const fetcher = (url) => axios.get(url).then((res) => res.data);
 export default function WarehouseInventory() {
   const [activeTab, setActiveTab] = useState("All");
   const [search, setSearch] = useState("");
+  const [pageIndex, setPageIndex] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [searchText, setSearchText] = useState("");
+  const [debouncedText, setDebouncedText] = useState("");
 
   const tabs = [
     "All",
@@ -23,20 +27,30 @@ export default function WarehouseInventory() {
     "Shipped",
   ];
 
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedText(searchText.trim());
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [searchText]);
+
+  const query = useMemo(() => {
+    const q = new URLSearchParams({
+      nameSearch: debouncedText,
+      status: activeTab,
+      pageIndex: pageIndex.toString(),
+      pageSize: pageSize.toString(),
+    }).toString();
+    return `/api/account/warehouse?${q}`;
+  }, [debouncedText, activeTab, pageIndex, pageSize]);
+
   const { data, error, isLoading, mutate } = useSWR<WarehouseItem[]>(
-    "/api/account/warehouse", // ✅ Your own API route
+    query, // ✅ Your own API route
     fetcher,
     {
       revalidateOnFocus: true,
     }
   );
-
-  if (isLoading)
-    return (
-      <div className="flex justify-center items-center mt-20">
-        <Loading />
-      </div>
-    );
 
   if (error)
     return (
@@ -51,7 +65,7 @@ export default function WarehouseInventory() {
       </div>
     );
 
-  const items = data.data || [];
+  const items = data?.data || [];
   const filteredItems = items.filter((item) => {
     const matchesSearch =
       item.ProductName.toLowerCase().includes(search.toLowerCase()) ||
@@ -113,7 +127,8 @@ export default function WarehouseInventory() {
           type="text"
           placeholder="Search by product name, order ID, or SKU..."
           className="flex-1 px-4 py-3 bg-black/30 border border-white/20 rounded-lg text-white placeholder-white/50 focus:border-cyan-400 focus:outline-none"
-          value=""
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
         />
         <div className="flex flex-wrap gap-2">
           {tabs.map((tab) => (
@@ -136,7 +151,13 @@ export default function WarehouseInventory() {
       {/* {filteredItems.length === 0 &&
         (activeTab === "All" ? <EmptyWarehouse /> : <NotFoundWarehouse />)} */}
 
-      <WarehouseTable items={filteredItems} />
+      {isLoading ? (
+        <div className="flex items-center justify-center py-10">
+          <Loading />
+        </div>
+      ) : (
+        <WarehouseTable items={filteredItems} />
+      )}
     </div>
   );
 }

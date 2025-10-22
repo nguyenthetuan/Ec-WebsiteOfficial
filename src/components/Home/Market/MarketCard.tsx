@@ -3,6 +3,7 @@
 import AddToCartButton from "@/components/Cart/AddToCartButton";
 import Skeleton from "@/components/UI/Skeleton";
 import type { Product } from "@/types/product";
+import { generateSlug } from "@/utils";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -44,7 +45,7 @@ export default function MarketCard({ item }: { item: Product }) {
   const style = MARKET_STYLES[item.Market] || MARKET_STYLES.default;
 
   return (
-    <Link href={`/product/${item.ID}`}>
+    <Link href={`/${generateSlug(item.Name_EN)}/dp/${item.ID}`}>
       <div
         className="hover-lift press focus-glow ring-0 bg-black/30 border border-white/10 backdrop-blur-sm rounded-xl overflow-hidden hover:shadow-lg hover:border-cyan-400/40 transition-all group cursor-pointer flex-shrink-0 md:w-auto snap-center"
         tabIndex={0}

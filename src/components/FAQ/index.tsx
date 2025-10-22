@@ -1,57 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-
-const faqs = [
-  {
-    q: "1. Who can use Pakku?",
-    a: "Anyone can use Pakku — from casual buyers to international resellers. Whether you’re shopping from Japan or overseas, Pakku helps you consolidate and ship your orders easily.",
-  },
-  {
-    q: "2. What payment methods are available?",
-    a: "We accept major credit cards (Visa, Mastercard, American Express), PayPal, and other international-friendly payment methods. All transactions are processed securely with full buyer protection.",
-  },
-  {
-    q: "3. How does eBay integration work?",
-    a: "Pakku allows you to connect your eBay account so that your purchased listings can be automatically imported for storage, consolidation, and international shipping.",
-  },
-  {
-    q: "4. What is Bulk Purchase?",
-    a: "Bulk Purchase lets you combine multiple items from different Japanese sellers into one shipment, reducing international shipping costs and customs fees.",
-  },
-  {
-    q: "5. Can I cancel or return an order?",
-    a: "Yes, you can cancel or return your order depending on its processing stage and the seller’s policy. Please contact Pakku support for assistance.",
-  },
-  {
-    q: "6. Can I use Pakku from outside Japan?",
-    a: "Absolutely! Pakku is designed for global users who want access to Japanese marketplaces and products with international delivery support.",
-  },
-  {
-    q: "7. Is registration required?",
-    a: "Yes. You’ll need a free Pakku account to manage your orders, consolidate packages, and track international deliveries.",
-  },
-  {
-    q: "8. Are products authentic?",
-    a: "Yes. All products listed on Pakku come from verified Japanese sellers and official marketplaces. We take authenticity seriously to ensure safe transactions.",
-  },
-  {
-    q: "9. How does price comparison work?",
-    a: "Our platform compares prices across multiple Japanese marketplaces and sellers to help you find the most cost-effective option available.",
-  },
-  {
-    q: "10. Is Pakku safe for international buyers?",
-    a: "Yes, absolutely. Pakku uses encrypted payment gateways and trusted logistics partners to protect buyers and ensure reliable deliveries worldwide.",
-  },
-];
+import faqs from "@/data/faq-data.json";
 
 export default function FAQPage() {
-  const [openIndex, setOpenIndex] = useState<number | null>(1);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const router = useRouter();
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <button className="hover-lift press focus-glow ring-0 mb-8 flex items-center space-x-2 transition-colors text-white/80 hover:text-cyan-400">
+      <button
+        onClick={() => router.push("/")}
+        className="hover-lift press focus-glow ring-0 mb-8 flex items-center space-x-2 transition-colors text-white/80 hover:text-cyan-400"
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="24"

@@ -22,3 +22,25 @@ export interface WarehouseItem {
   ModifiedDate: string;
   ModifiedBy: number;
 }
+
+export interface WarehouseItemDetail {
+  ID: number;
+  OrderId: number;
+  OrderCode: string;
+  ProductImage: string;
+  ProductName: string;
+  SKU: string;
+  Status: string;
+  Weight: number;
+  ChargeableWeight: number;
+  Dimensions: string;
+  StorageLocation: string | null;
+  ArrivalDate: string;
+  CreatedDate: string;
+  DaysStored: number;
+  DaysCharged: number;
+  FreeDaysLeft: number;
+  StorageFees: number;
+  PaymentAmount: number;
+  PaymentStatus: string;
+}
