@@ -17,3 +17,15 @@ export interface OrderData {
   updatedAt?: string;
   items: OrderItem[];
 }
+
+export interface Order {
+  ID: number;
+  OrderCode: string;
+  Status: number;
+  PaymentStatus: number;
+  PaymentMethod: string;
+  TotalAmount: number;
+  ShippingFee: number;
+  GrandTotal: number;
+  CreatedDate: Date;
+}
