@@ -142,14 +142,16 @@ const OrderSummary = ({ number, deliType }: Props) => {
     }
 
     try {
-      const shippingCost = selectedRate ? selectedRate.totalPrice.amount : 0;
+      const shippingCost = selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0] 
+        ? parseFloat(selectedRate.totalPrice[0].price) 
+        : 0;
       const totalWithShipping = (TotalAmount || 0) + shippingCost;
 
       const data = await trigger({
         userId: 1,
         shippingAddressId: 1,
         paymentMethod: selectedPayment,
-        shippingMethod: selectedRate ? selectedRate.productName : "N/A",
+        shippingMethod: selectedRate ? (selectedRate.productName || selectedRate.localProductCode || 'DHL Service') : "N/A",
         shippingCost,
         totalAmount: totalWithShipping,
       });
@@ -191,7 +193,7 @@ const OrderSummary = ({ number, deliType }: Props) => {
                   {loading ? (
                     <span className="text-cyan-400 animate-pulse">Loading DHL rates...</span>
                   ) : selectedRate ? (
-                    <span className="text-white">{selectedRate.productName}</span>
+                    <span className="text-white">{selectedRate.productName || selectedRate.localProductCode || 'DHL Service'}</span>
                   ) : rates.length > 0 ? (
                     <span className="text-yellow-400">Please select shipping</span>
                   ) : (
@@ -200,7 +202,9 @@ const OrderSummary = ({ number, deliType }: Props) => {
                 </span>
               </div>
               <span className="font-bold text-white">
-                {selectedRate ? `$${selectedRate.totalPrice.amount}` : "$0.00"}
+                {selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0] 
+                  ? `${selectedRate.totalPrice[0].priceCurrency} ${selectedRate.totalPrice[0].price.toFixed(2)}`
+                  : "$0.00"}
               </span>
             </div>
 
@@ -226,33 +230,56 @@ const OrderSummary = ({ number, deliType }: Props) => {
                 <p className="font-semibold text-white mb-2 flex items-center gap-2">
                   Available DHL Express Services:
                 </p>
-                {rates.map((r) => (
-                  <button
-                    key={r.productCode}
-                    type="button"
-                    onClick={() => setSelectedRate(r)}
-                    className={`w-full flex justify-between p-3 rounded-lg border transition-all ${
-                      selectedRate?.productCode === r.productCode
-                        ? "border-cyan-400 bg-cyan-500/10 ring-2 ring-cyan-400/20"
-                        : "border-white/20 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
-                    }`}
-                  >
-                    <div className="text-left">
-                      <p className="font-semibold text-white">{r.productName}</p>
-                      <p className="text-xs text-white/60">
-                       Delivery in {r.deliveryTime}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-cyan-300">
-                        {r.totalPrice.currency} ${r.totalPrice.amount}
-                      </p>
-                      {selectedRate?.productCode === r.productCode && (
-                        <p className="text-xs text-cyan-400 mt-1">✓ Selected</p>
-                      )}
-                    </div>
-                  </button>
-                ))}
+                {rates.map((r) => {
+                  // 🔧 Parse DHL response format
+                  const productName = r.productName  || 'DHL Service';
+                  const productCode = r.productCode ;
+                  
+                  // 🔧 Get price from totalPrice array
+                  const priceInfo = r.totalPrice && r.totalPrice[0] 
+                    ? r.totalPrice[0] 
+                    : { priceCurrency: 'USD', price: 0 };
+                  
+                  // 🔧 Get delivery time from deliveryCapabilities
+                  const deliveryTime = r.deliveryCapabilities?.estimatedDeliveryDateAndTime 
+                    ? new Date(r.deliveryCapabilities.estimatedDeliveryDateAndTime).toLocaleDateString()
+                    : r.deliveryCapabilities?.totalTransitDays 
+                    ? `${r.deliveryCapabilities.totalTransitDays} days`
+                    : 'Standard delivery';
+
+                  return (
+                    <button
+                      key={productCode}
+                      type="button"
+                      onClick={() => setSelectedRate(r)}
+                      className={`w-full flex justify-between p-3 rounded-lg border transition-all ${
+                        selectedRate?.productCode === productCode
+                          ? "border-cyan-400 bg-cyan-500/10 ring-2 ring-cyan-400/20"
+                          : "border-white/20 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
+                      }`}
+                    >
+                      <div className="text-left">
+                        <p className="font-semibold text-white">{productName}</p>
+                        <p className="text-xs text-white/60">
+                          Delivery: {deliveryTime}
+                        </p>
+                        {r.deliveryCapabilities?.deliveryTypeCode && (
+                          <p className="text-xs text-white/50">
+                            Type: {r.deliveryCapabilities.deliveryTypeCode}
+                          </p>
+                        )}
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-cyan-300">
+                          {priceInfo.priceCurrency} {priceInfo.price.toFixed(2)}
+                        </p>
+                        {selectedRate?.productCode === productCode && (
+                          <p className="text-xs text-cyan-400 mt-1">✓ Selected</p>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
 
@@ -365,7 +392,9 @@ const OrderSummary = ({ number, deliType }: Props) => {
             <div className="flex justify-between items-center text-sm mb-2">
               <span className="text-white/70">Shipping Cost</span>
               <span className="font-semibold text-cyan-300">
-                +${selectedRate.totalPrice.amount}
+                +{selectedRate.totalPrice && selectedRate.totalPrice[0] 
+                  ? `${selectedRate.totalPrice[0].priceCurrency} ${selectedRate.totalPrice[0].price.toFixed(2)}`
+                  : "$0.00"}
               </span>
             </div>
           )}
@@ -374,7 +403,9 @@ const OrderSummary = ({ number, deliType }: Props) => {
             <span className="neo-gradient pixel-font">
               ${(
                 (TotalAmount || 0) + 
-                (selectedRate && deliType === "direct" ? parseFloat(selectedRate.totalPrice.amount) : 0)
+                (selectedRate && deliType === "direct" && selectedRate.totalPrice && selectedRate.totalPrice[0] 
+                  ? parseFloat(selectedRate.totalPrice[0].price) 
+                  : 0)
               ).toFixed(2)}
             </span>
           </div>
