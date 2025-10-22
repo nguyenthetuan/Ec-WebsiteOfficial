@@ -1,11 +1,23 @@
-import { getOrdersByUserId } from "@/lib/api/order";
 import { getWarehouseInventory } from "@/lib/api/warehouse";
 import { NextResponse } from "next/server";
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const userId = 1;
-    const result = await getWarehouseInventory(userId);
+    const userId = "1";
+    const { searchParams } = new URL(req.url);
+
+    const status = searchParams.get("category") || "0";
+    const nameSearch = searchParams.get("nameSearch") || "";
+    const pageIndex = searchParams.get("pageIndex") || "1";
+    const pageSize = searchParams.get("pageSize") || "10";
+
+    const result = await getWarehouseInventory({
+      id: userId,
+      status,
+      nameSearch,
+      pageIndex,
+      pageSize,
+    });
 
     // If getOrdersByUserId returns nothing or undefined
     const safeResult = result || [];

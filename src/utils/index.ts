@@ -50,6 +50,15 @@ export function formatDateTime(isoString: string): string {
   return `${day}/${month}/${year}, ${hours}:${minutes}:${seconds} ${ampm}`;
 }
 
+export function formatDate(dateString) {
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
 export function generateSlug(productName) {
   if (!productName) return "";
 
@@ -76,4 +85,11 @@ export function generateSlug(productName) {
   slug = slug.replace(/--+/g, "-").replace(/-$/, "");
 
   return slug;
+}
+
+export function formatStatus(text) {
+  return text
+    .split("_") // split by underscores
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()) // capitalize each word
+    .join(" "); // join with spaces
 }

@@ -18,12 +18,10 @@ export const metadata: Metadata = {
   ],
 };
 
-const ContactPage = () => {
+export default function FAQPage() {
   return (
     <main>
       <FAQ />
     </main>
   );
-};
-
-export default ContactPage;
+}

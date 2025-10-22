@@ -17,12 +17,10 @@ export const metadata: Metadata = {
   ],
 };
 
-const AboutPage = () => {
+export default function AboutPage() {
   return (
     <main>
       <About />
     </main>
   );
-};
-
-export default AboutPage;
+}

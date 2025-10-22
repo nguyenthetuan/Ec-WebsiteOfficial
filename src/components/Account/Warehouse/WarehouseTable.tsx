@@ -9,6 +9,12 @@ interface WarehouseTableProps {
 
 export default function WarehouseTable({ items }: WarehouseTableProps) {
   const [showDetail, setShowDetail] = useState(false);
+  const [wId, setWId] = useState<number | null>(null);
+
+  const openDetail = (id: number) => {
+    setWId(id);
+    setShowDetail(true);
+  };
 
   if (!items || items.length === 0) {
     return (
@@ -43,6 +49,7 @@ export default function WarehouseTable({ items }: WarehouseTableProps) {
   return (
     <>
       <WarehouseItemDetail
+        wId={wId}
         isOpen={showDetail}
         onClose={() => setShowDetail(false)}
       />
@@ -209,7 +216,7 @@ export default function WarehouseTable({ items }: WarehouseTableProps) {
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => setShowDetail(true)}
+                        onClick={() => openDetail(item.ID)}
                         className="px-3 py-1.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 border border-cyan-500/30 text-xs font-bold rounded transition-all flex items-center gap-1"
                         title="View details"
                       >

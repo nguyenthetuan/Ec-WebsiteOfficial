@@ -1,6 +1,51 @@
 import Modal from "@/components/Common/Modal";
+import Loading from "@/components/UI/Loading";
+import { WarehouseItemDetail } from "@/types/warehouse";
+import { formatDate, formatStatus } from "@/utils";
+import axios from "axios";
+import Image from "next/image";
+import useSWR from "swr";
 
-const WarehouseItemDetail = ({ isOpen, onClose }) => {
+interface Props {
+  wId: number;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+const fetcher = (url) => axios.get(url).then((res) => res.data);
+
+const WarehouseItemDetail = ({ wId, isOpen, onClose }: Props) => {
+  if (!wId) return null;
+
+  const { data, isLoading, error, mutate } = useSWR(
+    `/api/account/warehouse/${wId}`,
+    fetcher
+  );
+
+  if (isLoading)
+    return (
+      <Modal isOpen={isLoading}>
+        <div className="flex justify-center items-center mt-20">
+          <Loading />
+        </div>
+      </Modal>
+    );
+
+  if (error)
+    return (
+      <div className="text-center py-16 bg-black/30 border border-white/10 rounded-2xl">
+        <p className="text-red-400 font-semibold">⚠️ Failed to load data.</p>
+        <button
+          onClick={() => mutate()}
+          className="mt-4 px-4 py-2 bg-cyan-500 text-black rounded-lg"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  console.log(data.data);
+  const item: WarehouseItemDetail = data.data.data;
+
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <div className="w-full max-w-3xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-white/10 rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -25,7 +70,10 @@ const WarehouseItemDetail = ({ isOpen, onClose }) => {
             </svg>
             Item Details
           </h2>
-          <button className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
+          <button
+            onClick={onClose}
+            className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="24"
@@ -46,43 +94,47 @@ const WarehouseItemDetail = ({ isOpen, onClose }) => {
 
         <div className="p-6 space-y-6">
           <div className="flex flex-col md:flex-row gap-6">
-            <img
-              src="https://images.pexels.com/photos/90946/pexels-photo-90946.jpeg?auto=compress&cs=tinysrgb&w=300"
-              alt="Panasonic LUMIX DC-FZ85D-K [Black] Digital Camera"
-              className="w-full md:w-48 h-48 object-cover rounded-lg border border-white/10"
-            />
+            <div className="w-48 h-48 overflow-hidden flex items-center justify-center bg-white/5 rounded-lg">
+              <Image
+                src={item.ProductImage}
+                alt={item.ProductName}
+                width={200}
+                height={200}
+                className="object-contain max-w-full max-h-full"
+              />
+            </div>
+
             <div className="flex-1 space-y-4">
               <div>
                 <h3 className="text-2xl font-bold text-white mb-2">
-                  Panasonic LUMIX DC-FZ85D-K [Black] Digital Camera
+                  {item.ProductName}
                 </h3>
                 <div className="flex flex-wrap gap-2 mb-3">
                   <span className="px-3 py-1 rounded-lg text-sm font-semibold border text-blue-400 bg-blue-500/20 border-blue-500/30">
-                    Awaiting Arrival
+                    {formatStatus(item.Status)}
                   </span>
-                  <span className="px-3 py-1 bg-purple-500/20 text-purple-400 border border-purple-500/30 rounded-lg text-sm font-semibold">
+                  {/* <span className="px-3 py-1 bg-purple-500/20 text-purple-400 border border-purple-500/30 rounded-lg text-sm font-semibold">
                     Store at Warehouse
-                  </span>
+                  </span> */}
                 </div>
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center gap-2 text-white/70">
                     <span className="font-semibold text-white/90">SKU:</span>
-                    <span className="font-mono text-cyan-400">
-                      panasonic-lumix-fz85d-k
-                    </span>
+                    <span className="font-mono text-cyan-400">{item.SKU}</span>
                   </div>
                   <div className="flex items-center gap-2 text-white/70">
                     <span className="font-semibold text-white/90">
-                      Order ID:
+                      Order Code:
                     </span>
-                    <span className="font-mono text-cyan-400">ORD-225987</span>
+                    <span className="font-mono text-cyan-400">
+                      {item.OrderCode}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2 text-white/70">
+                  {/* <div className="flex items-center gap-2 text-white/70">
                     <span className="font-semibold text-white/90">
                       Quantity:
                     </span>
-                    <span>2</span>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>
@@ -113,16 +165,20 @@ const WarehouseItemDetail = ({ isOpen, onClose }) => {
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-white/70">Actual Weight:</span>
-                  <span className="text-white font-semibold">0.50 kg</span>
+                  <span className="text-white font-semibold">
+                    {item.Weight} kg
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-white/70">Chargeable Weight:</span>
-                  <span className="text-cyan-400 font-semibold">0.60 kg</span>
+                  <span className="text-cyan-400 font-semibold">
+                    {item.ChargeableWeight} kg
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-white/70">Dimensions:</span>
                   <span className="text-white font-semibold">
-                    20 × 15 × 10 cm
+                    {item.Dimensions}
                   </span>
                 </div>
               </div>
@@ -152,7 +208,9 @@ const WarehouseItemDetail = ({ isOpen, onClose }) => {
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-white/70">Created:</span>
-                  <span className="text-white font-semibold">Oct 21, 2025</span>
+                  <span className="text-white font-semibold">
+                    {formatDate(item.CreatedDate)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -183,18 +241,30 @@ const WarehouseItemDetail = ({ isOpen, onClose }) => {
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between pt-2 border-t border-white/10">
                   <span className="text-white/70">Payment Status:</span>
-                  <span className="font-semibold text-white/50">Unpaid</span>
+                  <span className="font-semibold text-white/50">
+                    {item.PaymentStatus}
+                  </span>
+                </div>
+                <div className="flex justify-between pt-2 border-t border-white/10">
+                  {item.PaymentStatus !== "Unpaid" && (
+                    <>
+                      <span className="text-white/70">Payment Amount:</span>
+                      <span className="font-semibold text-white/50">
+                        {item.PaymentStatus}
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="sticky bottom-0 bg-gray-900/95 backdrop-blur-sm border-t border-white/10 px-6 py-4">
+        {/* <div className="sticky bottom-0 bg-gray-900/95 backdrop-blur-sm border-t border-white/10 px-6 py-4">
           <button className="w-full px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-bold rounded-lg hover:from-cyan-400 hover:to-blue-400 transition-colors">
             Close
           </button>
-        </div>
+        </div> */}
       </div>
     </Modal>
   );
