@@ -18,12 +18,12 @@ interface Props {
 type CheckoutPayload = {
   userId: number;
   shippingAddressId: number;
+  deliveryMethod: number;
   paymentMethod: string;
   shippingMethod?: string;
   shippingCost?: number;
   totalAmount?: number;
 };
-
 
 type CheckoutResponse = {
   success: boolean;
@@ -63,9 +63,10 @@ const OrderSummary = ({ number, deliType }: Props) => {
   const { rates, loading, error, fetchRates } = useShippingRates();
   const [selectedRate, setSelectedRate] = useState<any>(null);
   const [selectedPayment, setSelectedPayment] = useState("COD");
-  const { Products, TotalAmount } = useSelector((state: RootState) => state.cart);
+  const { Products, TotalAmount } = useSelector(
+    (state: RootState) => state.cart
+  );
 
-  
   const [shippingAddress, setShippingAddress] = useState({
     addressLine1: "",
     city: "Ho Chi Minh City", // Default city
@@ -73,7 +74,7 @@ const OrderSummary = ({ number, deliType }: Props) => {
     zip: "700000", // Default ZIP Vietnam
     country: "VN", // Default country
   });
-  // hàm load rates khi vào trang cart 
+  // hàm load rates khi vào trang cart
   useEffect(() => {
     if (deliType === "direct" && Products.length > 0) {
       const totalWeight = Products.reduce(
@@ -83,11 +84,11 @@ const OrderSummary = ({ number, deliType }: Props) => {
 
       const today = new Date();
       const futureDate = new Date(today);
-      futureDate.setDate(today.getDate() + 2); 
-      const plannedShippingDate = futureDate.toISOString().split('T')[0];
+      futureDate.setDate(today.getDate() + 2);
+      const plannedShippingDate = futureDate.toISOString().split("T")[0];
       // đang hardcode vì chưa có API để lấy origin city name
       fetchRates({
-        originPostalCode: "1000001", 
+        originPostalCode: "1000001",
         originCityName: "Tokyo",
         destinationPostalCode: shippingAddress.zip,
         destinationCityName: shippingAddress.city || "Ho Chi Minh City",
@@ -120,7 +121,6 @@ const OrderSummary = ({ number, deliType }: Props) => {
       0
     );
 
-
     await fetchRates({
       originPostalCode: "1000001",
       destinationPostalCode: shippingAddress.zip,
@@ -142,16 +142,22 @@ const OrderSummary = ({ number, deliType }: Props) => {
     }
 
     try {
-      const shippingCost = selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0] 
-        ? parseFloat(selectedRate.totalPrice[0].price) 
-        : 0;
+      const shippingCost =
+        selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0]
+          ? parseFloat(selectedRate.totalPrice[0].price)
+          : 0;
       const totalWithShipping = (TotalAmount || 0) + shippingCost;
 
       const data = await trigger({
         userId: 1,
         shippingAddressId: 1,
+        deliveryMethod: 1,
         paymentMethod: selectedPayment,
-        shippingMethod: selectedRate ? (selectedRate.productName || selectedRate.localProductCode || 'DHL Service') : "N/A",
+        shippingMethod: selectedRate
+          ? selectedRate.productName ||
+            selectedRate.localProductCode ||
+            "DHL Service"
+          : "N/A",
         shippingCost,
         totalAmount: totalWithShipping,
       });
@@ -162,14 +168,15 @@ const OrderSummary = ({ number, deliType }: Props) => {
 
       dispatch(clearCart());
       router.push(
-        `/thanks?orderId=${data.data?.OrderId ?? ""}&orderCode=${data.data?.OrderCode ?? ""}`
+        `/thanks?orderId=${data.data?.OrderId ?? ""}&orderCode=${
+          data.data?.OrderCode ?? ""
+        }`
       );
     } catch (err: any) {
       console.error("Checkout error:", err);
       alert(err?.response?.data?.message || err?.message || "Checkout failed.");
     }
   };
-
 
   return (
     <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-2xl shadow-lg p-8 sticky top-8">
@@ -191,19 +198,31 @@ const OrderSummary = ({ number, deliType }: Props) => {
               <div className="flex items-center space-x-2">
                 <span className="text-white/70">
                   {loading ? (
-                    <span className="text-cyan-400 animate-pulse">Loading DHL rates...</span>
+                    <span className="text-cyan-400 animate-pulse">
+                      Loading DHL rates...
+                    </span>
                   ) : selectedRate ? (
-                    <span className="text-white">{selectedRate.productName || selectedRate.localProductCode || 'DHL Service'}</span>
+                    <span className="text-white">
+                      {selectedRate.productName ||
+                        selectedRate.localProductCode ||
+                        "DHL Service"}
+                    </span>
                   ) : rates.length > 0 ? (
-                    <span className="text-yellow-400">Please select shipping</span>
+                    <span className="text-yellow-400">
+                      Please select shipping
+                    </span>
                   ) : (
                     <span className="text-white/50">No shipping available</span>
                   )}
                 </span>
               </div>
               <span className="font-bold text-white">
-                {selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0] 
-                  ? `${selectedRate.totalPrice[0].priceCurrency} ${selectedRate.totalPrice[0].price.toFixed(2)}`
+                {selectedRate &&
+                selectedRate.totalPrice &&
+                selectedRate.totalPrice[0]
+                  ? `${
+                      selectedRate.totalPrice[0].priceCurrency
+                    } ${selectedRate.totalPrice[0].price.toFixed(2)}`
                   : "$0.00"}
               </span>
             </div>
@@ -211,7 +230,7 @@ const OrderSummary = ({ number, deliType }: Props) => {
             {error && (
               <div className="mt-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
                 <p className="text-red-400 text-sm">
-                Failed to load DHL rates: {error}
+                  Failed to load DHL rates: {error}
                 </p>
               </div>
             )}
@@ -220,7 +239,9 @@ const OrderSummary = ({ number, deliType }: Props) => {
               <div className="mt-4 p-4 bg-cyan-500/10 border border-cyan-500/30 rounded-lg">
                 <div className="flex items-center space-x-3">
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-cyan-400"></div>
-                  <p className="text-sm text-cyan-300">Fetching shipping rates from DHL Express...</p>
+                  <p className="text-sm text-cyan-300">
+                    Fetching shipping rates from DHL Express...
+                  </p>
                 </div>
               </div>
             )}
@@ -232,20 +253,24 @@ const OrderSummary = ({ number, deliType }: Props) => {
                 </p>
                 {rates.map((r) => {
                   // 🔧 Parse DHL response format
-                  const productName = r.productName  || 'DHL Service';
-                  const productCode = r.productCode ;
-                  
+                  const productName = r.productName || "DHL Service";
+                  const productCode = r.productCode;
+
                   // 🔧 Get price from totalPrice array
-                  const priceInfo = r.totalPrice && r.totalPrice[0] 
-                    ? r.totalPrice[0] 
-                    : { priceCurrency: 'USD', price: 0 };
-                  
+                  const priceInfo =
+                    r.totalPrice && r.totalPrice[0]
+                      ? r.totalPrice[0]
+                      : { priceCurrency: "USD", price: 0 };
+
                   // 🔧 Get delivery time from deliveryCapabilities
-                  const deliveryTime = r.deliveryCapabilities?.estimatedDeliveryDateAndTime 
-                    ? new Date(r.deliveryCapabilities.estimatedDeliveryDateAndTime).toLocaleDateString()
-                    : r.deliveryCapabilities?.totalTransitDays 
+                  const deliveryTime = r.deliveryCapabilities
+                    ?.estimatedDeliveryDateAndTime
+                    ? new Date(
+                        r.deliveryCapabilities.estimatedDeliveryDateAndTime
+                      ).toLocaleDateString()
+                    : r.deliveryCapabilities?.totalTransitDays
                     ? `${r.deliveryCapabilities.totalTransitDays} days`
-                    : 'Standard delivery';
+                    : "Standard delivery";
 
                   return (
                     <button
@@ -259,7 +284,9 @@ const OrderSummary = ({ number, deliType }: Props) => {
                       }`}
                     >
                       <div className="text-left">
-                        <p className="font-semibold text-white">{productName}</p>
+                        <p className="font-semibold text-white">
+                          {productName}
+                        </p>
                         <p className="text-xs text-white/60">
                           Delivery: {deliveryTime}
                         </p>
@@ -274,7 +301,9 @@ const OrderSummary = ({ number, deliType }: Props) => {
                           {priceInfo.priceCurrency} {priceInfo.price.toFixed(2)}
                         </p>
                         {selectedRate?.productCode === productCode && (
-                          <p className="text-xs text-cyan-400 mt-1">✓ Selected</p>
+                          <p className="text-xs text-cyan-400 mt-1">
+                            ✓ Selected
+                          </p>
                         )}
                       </div>
                     </button>
@@ -282,7 +311,6 @@ const OrderSummary = ({ number, deliType }: Props) => {
                 })}
               </div>
             )}
-
           </>
         ) : (
           <>
@@ -314,7 +342,12 @@ const OrderSummary = ({ number, deliType }: Props) => {
                   placeholder="Address Line 1"
                   className="input-neo focus-glow ring-0 w-full"
                   value={shippingAddress.addressLine1}
-                  onChange={(e) => setShippingAddress({ ...shippingAddress, addressLine1: e.target.value })}
+                  onChange={(e) =>
+                    setShippingAddress({
+                      ...shippingAddress,
+                      addressLine1: e.target.value,
+                    })
+                  }
                 />
                 <div className="flex space-x-3">
                   <input
@@ -322,14 +355,24 @@ const OrderSummary = ({ number, deliType }: Props) => {
                     placeholder="City"
                     className="input-neo focus-glow ring-0 w-1/2"
                     value={shippingAddress.city}
-                    onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
+                    onChange={(e) =>
+                      setShippingAddress({
+                        ...shippingAddress,
+                        city: e.target.value,
+                      })
+                    }
                   />
                   <input
                     type="text"
                     placeholder="State"
                     className="input-neo focus-glow ring-0 w-1/2"
                     value={shippingAddress.state}
-                    onChange={(e) => setShippingAddress({ ...shippingAddress, state: e.target.value })}
+                    onChange={(e) =>
+                      setShippingAddress({
+                        ...shippingAddress,
+                        state: e.target.value,
+                      })
+                    }
                   />
                 </div>
                 <div className="flex space-x-3">
@@ -338,14 +381,24 @@ const OrderSummary = ({ number, deliType }: Props) => {
                     placeholder="ZIP"
                     className="input-neo focus-glow ring-0 w-1/2"
                     value={shippingAddress.zip}
-                    onChange={(e) => setShippingAddress({ ...shippingAddress, zip: e.target.value })}
+                    onChange={(e) =>
+                      setShippingAddress({
+                        ...shippingAddress,
+                        zip: e.target.value,
+                      })
+                    }
                   />
                   <input
                     type="text"
                     placeholder="Country (e.g., US)"
                     className="input-neo focus-glow ring-0 w-1/2"
                     value={shippingAddress.country}
-                    onChange={(e) => setShippingAddress({ ...shippingAddress, country: e.target.value })}
+                    onChange={(e) =>
+                      setShippingAddress({
+                        ...shippingAddress,
+                        country: e.target.value,
+                      })
+                    }
                   />
                 </div>
               </div>
@@ -392,8 +445,11 @@ const OrderSummary = ({ number, deliType }: Props) => {
             <div className="flex justify-between items-center text-sm mb-2">
               <span className="text-white/70">Shipping Cost</span>
               <span className="font-semibold text-cyan-300">
-                +{selectedRate.totalPrice && selectedRate.totalPrice[0] 
-                  ? `${selectedRate.totalPrice[0].priceCurrency} ${selectedRate.totalPrice[0].price.toFixed(2)}`
+                +
+                {selectedRate.totalPrice && selectedRate.totalPrice[0]
+                  ? `${
+                      selectedRate.totalPrice[0].priceCurrency
+                    } ${selectedRate.totalPrice[0].price.toFixed(2)}`
                   : "$0.00"}
               </span>
             </div>
@@ -401,10 +457,14 @@ const OrderSummary = ({ number, deliType }: Props) => {
           <div className="flex justify-between items-center text-xl font-bold">
             <span className="text-white">Total</span>
             <span className="neo-gradient pixel-font">
-              ${(
-                (TotalAmount || 0) + 
-                (selectedRate && deliType === "direct" && selectedRate.totalPrice && selectedRate.totalPrice[0] 
-                  ? parseFloat(selectedRate.totalPrice[0].price) 
+              $
+              {(
+                (TotalAmount || 0) +
+                (selectedRate &&
+                deliType === "direct" &&
+                selectedRate.totalPrice &&
+                selectedRate.totalPrice[0]
+                  ? parseFloat(selectedRate.totalPrice[0].price)
                   : 0)
               ).toFixed(2)}
             </span>
@@ -436,10 +496,11 @@ const OrderSummary = ({ number, deliType }: Props) => {
                 key={key}
                 type="button"
                 onClick={() => setSelectedPayment(key)}
-                className={`rounded-xl border px-4 py-3 text-left transition-all hover:border-cyan-400/60 hover:bg-white/10 ${isActive
+                className={`rounded-xl border px-4 py-3 text-left transition-all hover:border-cyan-400/60 hover:bg-white/10 ${
+                  isActive
                     ? "border-cyan-400 bg-cyan-500/10 text-white"
                     : "border-white/15 bg-white/5 text-white/80"
-                  }`}
+                }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-lg">{icon}</span>
@@ -497,14 +558,21 @@ const OrderSummary = ({ number, deliType }: Props) => {
           placeholder="Address Line 1"
           className="input-neo focus-glow ring-0 w-full"
           value={billingAddress.addressLine1}
-          onChange={(e) => setBillingAddress({ ...billingAddress, addressLine1: e.target.value })}
+          onChange={(e) =>
+            setBillingAddress({
+              ...billingAddress,
+              addressLine1: e.target.value,
+            })
+          }
         />
         <input
           type="text"
           placeholder="City"
           className="input-neo focus-glow ring-0 w-full"
           value={billingAddress.city}
-          onChange={(e) => setBillingAddress({ ...billingAddress, city: e.target.value })}
+          onChange={(e) =>
+            setBillingAddress({ ...billingAddress, city: e.target.value })
+          }
         />
         <div className="flex space-x-4">
           <input
@@ -512,14 +580,18 @@ const OrderSummary = ({ number, deliType }: Props) => {
             placeholder="ZIP / Postal Code"
             className="input-neo focus-glow ring-0 w-1/2"
             value={billingAddress.zip}
-            onChange={(e) => setBillingAddress({ ...billingAddress, zip: e.target.value })}
+            onChange={(e) =>
+              setBillingAddress({ ...billingAddress, zip: e.target.value })
+            }
           />
           <input
             type="text"
             placeholder="Country"
             className="input-neo focus-glow ring-0 w-1/2"
             value={billingAddress.country}
-            onChange={(e) => setBillingAddress({ ...billingAddress, country: e.target.value })}
+            onChange={(e) =>
+              setBillingAddress({ ...billingAddress, country: e.target.value })
+            }
           />
         </div>
       </div>
@@ -555,4 +627,3 @@ const OrderSummary = ({ number, deliType }: Props) => {
 };
 
 export default OrderSummary;
-

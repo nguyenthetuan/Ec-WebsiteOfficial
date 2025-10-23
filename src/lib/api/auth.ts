@@ -5,11 +5,5 @@ export async function loginUserApi(username: string, password: string) {
 }
 
 export async function getUserProfileApi(token: string) {
-  return await request.get(
-    "/api/Auth/Profile",
-    {},
-    {
-      headers: { Authorization: `Bearer ${token}` },
-    }
-  );
+  return await request.get("/api/Auth/Profile");
 }
