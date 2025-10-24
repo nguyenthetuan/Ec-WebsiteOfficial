@@ -4,6 +4,18 @@ import { ApiResponse } from "@/types/api";
 export interface PayPalOrderRequest {
   amount: string;
   referenceId?: string;
+  userId?: number;
+  shippingAddress?: any;
+  billingAddress?: any;
+  products?: Array<{
+    productId: number;
+    quantity: number;
+    unitPrice: number;
+    totalPrice: number;
+  }>;
+  shippingMethod?: string;
+  shippingCost?: number;
+  paymentMethod?: string;
 }
 
 export interface PayPalOrderResponse {
