@@ -9,10 +9,12 @@ import { clearCart } from "@/lib/store/cartSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import { useShippingRates } from "@/hooks/useShippingRates";
+import PayPalButton from "../PayPal/PayPalButton";
+import PayPalProvider from "../PayPal/PayPalProvider";
 
 interface Props {
   number: number;
-  deliType: "direct" | "store";
+  deliType: "direct" | "store" | "PayPal";
 }
 
 type CheckoutPayload = {
@@ -45,10 +47,10 @@ const paymentOptions = [
     description: "Visa / MasterCard / Amex",
   },
   {
-    key: "VNPay",
+    key: "Paypal",
     icon: "🏦",
-    title: "VNPay",
-    description: "Vietnam online payment",
+    title: "Paypal",
+    description: "Paypal online payment",
   },
 ];
 
@@ -135,8 +137,57 @@ const OrderSummary = ({ number, deliType }: Props) => {
       alert("Please enter your shipping destination address.");
       return;
     }
-
-    if (deliType === "direct" && !selectedRate) {
+    
+    if (deliType === "PayPal") {
+      try {
+        const shippingCost = selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0] 
+          ? parseFloat(selectedRate.totalPrice[0].price) 
+          : 0;
+        const total = TotalAmount + shippingCost;
+        
+        // Generate unique order ID
+        const internalOrderId = `ORDER_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        
+        const res = await axios.post(
+          `/api/paypal/create-order`,
+          {
+            amount: total.toFixed(2),
+            referenceId: internalOrderId
+          }
+        );
+        
+        if (res.data.orderId && res.data.links) {
+          const approveUrl = res.data.links.find((l: any) => l.rel === "approve")?.href;
+          if (approveUrl) {
+            // Store order info in localStorage for later use
+            localStorage.setItem('pendingPayPalOrder', JSON.stringify({
+              orderId: res.data.orderId,
+              internalOrderId,
+              total,
+              shippingCost,
+              shippingMethod: selectedRate ? (selectedRate.productName || selectedRate.localProductCode || 'DHL Service') : "N/A",
+              paymentMethod: selectedPayment,
+              shippingAddress,
+              billingAddress
+            }));
+            
+            // Redirect to PayPal
+            window.location.href = approveUrl;
+          } else {
+            alert("Failed to get PayPal approval URL");
+          }
+        } else {
+          alert("Failed to create PayPal order");
+        }
+      } catch (error: any) {
+        console.error("PayPal order creation error:", error);
+        alert(error?.response?.data?.error || "Failed to create PayPal order");
+      }
+      return;
+    }
+    
+    
+    if (deliType === "direct" || deliType === "PayPal" && !selectedRate) {
       alert("Please select a DHL shipping option before checkout.");
       return;
     }
@@ -184,6 +235,14 @@ const OrderSummary = ({ number, deliType }: Props) => {
             ${TotalAmount?.toFixed(2) || "0.00"}
           </span>
         </div>
+        {deliType === "PayPal" && (
+          <div className="flex justify-between items-center">
+            <span className="text-white/70">Paypal</span>
+            <span className="font-bold text-white">
+              ${TotalAmount?.toFixed(2) || "0.00"}
+            </span>
+          </div>
+        )}
 
         {deliType === "direct" ? (
           <>
@@ -231,16 +290,13 @@ const OrderSummary = ({ number, deliType }: Props) => {
                   Available DHL Express Services:
                 </p>
                 {rates.map((r) => {
-                  // 🔧 Parse DHL response format
                   const productName = r.productName  || 'DHL Service';
                   const productCode = r.productCode ;
                   
-                  // 🔧 Get price from totalPrice array
                   const priceInfo = r.totalPrice && r.totalPrice[0] 
                     ? r.totalPrice[0] 
                     : { priceCurrency: 'USD', price: 0 };
                   
-                  // 🔧 Get delivery time from deliveryCapabilities
                   const deliveryTime = r.deliveryCapabilities?.estimatedDeliveryDateAndTime 
                     ? new Date(r.deliveryCapabilities.estimatedDeliveryDateAndTime).toLocaleDateString()
                     : r.deliveryCapabilities?.totalTransitDays 
@@ -458,34 +514,57 @@ const OrderSummary = ({ number, deliType }: Props) => {
           })}
         </div>
 
-        <div className="space-y-3">
-          <div className="rounded-lg border border-cyan-400/40 bg-cyan-500/10 p-3 text-sm text-white/80">
-            Online payments support 3D Secure. Enter the one-time code on the
-            next screen to confirm your payment.
+        {selectedPayment === "Paypal" ? (
+          <div className="space-y-3">
+            <div className="rounded-lg border border-yellow-400/40 bg-yellow-500/10 p-3 text-sm text-white/80">
+              Secure payment with PayPal. You'll be redirected to PayPal to complete your payment.
+            </div>
+            <PayPalProvider>
+              <PayPalButton
+                amount={TotalAmount + (selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0] 
+                  ? parseFloat(selectedRate.totalPrice[0].price) 
+                  : 0)}
+                onSuccess={(orderId) => {
+                  console.log("PayPal payment successful:", orderId);
+                }}
+                onError={(error) => {
+                  console.error("PayPal payment error:", error);
+                  alert("PayPal payment failed: " + error);
+                }}
+                className="w-full"
+              />
+            </PayPalProvider>
           </div>
-          <input
-            type="text"
-            placeholder="Cardholder Name"
-            className="input-neo focus-glow ring-0 w-full"
-          />
-          <input
-            type="text"
-            placeholder="Card Number"
-            className="input-neo focus-glow ring-0 w-full"
-          />
-          <div className="flex space-x-4">
+        ) : (
+          <div className="space-y-3">
+            <div className="rounded-lg border border-cyan-400/40 bg-cyan-500/10 p-3 text-sm text-white/80">
+              Online payments support 3D Secure. Enter the one-time code on the
+              next screen to confirm your payment.
+            </div>
             <input
               type="text"
-              placeholder="MM/YY"
-              className="input-neo focus-glow ring-0 w-1/2"
+              placeholder="Cardholder Name"
+              className="input-neo focus-glow ring-0 w-full"
             />
             <input
               type="text"
-              placeholder="CVC"
-              className="input-neo focus-glow ring-0 w-1/2"
+              placeholder="Card Number"
+              className="input-neo focus-glow ring-0 w-full"
             />
+            <div className="flex space-x-4">
+              <input
+                type="text"
+                placeholder="MM/YY"
+                className="input-neo focus-glow ring-0 w-1/2"
+              />
+              <input
+                type="text"
+                placeholder="CVC"
+                className="input-neo focus-glow ring-0 w-1/2"
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="space-y-4 mb-6">
