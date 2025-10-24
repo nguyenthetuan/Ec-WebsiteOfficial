@@ -152,7 +152,19 @@ const OrderSummary = ({ number, deliType }: Props) => {
           `/api/paypal/create-order`,
           {
             amount: total.toFixed(2),
-            referenceId: internalOrderId
+            referenceId: internalOrderId,
+            userId: 1,
+            shippingAddress,
+            billingAddress,
+            products: Products.map(p => ({
+              productId: p.Product.ID,
+              quantity: p.Quantity,
+              unitPrice: p.Product.Price,
+              totalPrice: (p.Product.Price * p.Quantity)
+            })),
+            shippingMethod: selectedRate ? (selectedRate.productName || selectedRate.localProductCode || 'DHL Service') : "N/A",
+            shippingCost,
+            paymentMethod: selectedPayment
           }
         );
         
@@ -187,7 +199,7 @@ const OrderSummary = ({ number, deliType }: Props) => {
     }
     
     
-    if (deliType === "direct" || deliType === "PayPal" && !selectedRate) {
+    if (deliType === "direct" && !selectedRate) {
       alert("Please select a DHL shipping option before checkout.");
       return;
     }
@@ -524,6 +536,20 @@ const OrderSummary = ({ number, deliType }: Props) => {
                 amount={TotalAmount + (selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0] 
                   ? parseFloat(selectedRate.totalPrice[0].price) 
                   : 0)}
+                userId={1}
+                products={Products.map(p => ({
+                  productId: p.Product.ID,
+                  quantity: p.Quantity,
+                  unitPrice: p.Product.Price,
+                  totalPrice: (p.Product.Price * p.Quantity)
+                }))}
+                shippingAddress={shippingAddress}
+                billingAddress={billingAddress}
+                shippingMethod={selectedRate ? (selectedRate.productName || selectedRate.localProductCode || 'DHL Service') : "N/A"}
+                shippingCost={selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0] 
+                  ? parseFloat(selectedRate.totalPrice[0].price) 
+                  : 0}
+                paymentMethod={selectedPayment}
                 onSuccess={(orderId) => {
                   console.log("PayPal payment successful:", orderId);
                 }}

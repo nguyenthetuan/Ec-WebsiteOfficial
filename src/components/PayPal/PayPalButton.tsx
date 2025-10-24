@@ -10,6 +10,19 @@ interface PayPalButtonProps {
   onError?: (error: string) => void;
   disabled?: boolean;
   className?: string;
+  // Order information
+  userId?: number;
+  products?: Array<{
+    productId: number;
+    quantity: number;
+    unitPrice: number;
+    totalPrice: number;
+  }>;
+  shippingAddress?: any;
+  billingAddress?: any;
+  shippingMethod?: string;
+  shippingCost?: number;
+  paymentMethod?: string;
 }
 
 export default function PayPalButton({ 
@@ -17,7 +30,14 @@ export default function PayPalButton({
   onSuccess, 
   onError, 
   disabled = false,
-  className = ""
+  className = "",
+  userId = 1,
+  products = [],
+  shippingAddress = {},
+  billingAddress = {},
+  shippingMethod = "N/A",
+  shippingCost = 0,
+  paymentMethod = "PayPal"
 }: PayPalButtonProps) {
   const [{ isPending }] = usePayPalScriptReducer();
   const [isLoading, setIsLoading] = useState(false);
@@ -28,7 +48,14 @@ export default function PayPalButton({
       const internalOrderId = `ORDER_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       const result = await createPayPalOrder({
         amount: amount.toFixed(2),
-        referenceId: internalOrderId
+        referenceId: internalOrderId,
+        userId,
+        shippingAddress,
+        billingAddress,
+        products,
+        shippingMethod,
+        shippingCost,
+        paymentMethod
       });
 
       if (result.orderId) {
@@ -53,23 +80,20 @@ export default function PayPalButton({
 
   const onApprove = async (data: any, actions: any) => {
     try {
-      setIsLoading(true);
+      console.log("PayPal onApprove called with orderID:", data.orderID);
       
-      // Capture the PayPal order first
-      const result = await capturePayPalOrder(data.orderID);
-
-      if (result.success) {
-        onSuccess?.(data.orderID);
-        // Redirect directly to thanks page
-        window.location.href = `/thanks?orderId=PAYPAL_${data.orderID}&orderCode=PAYPAL_${data.orderID}`;
-      } else {
-        onError?.(result.error || "Payment capture failed");
-      }
+      // Don't capture here - let PayPal redirect to success page
+      // The success page will handle the capture
+      console.log("PayPal approved, redirecting to success page");
+      
+      // Redirect to success page manually if PayPal doesn't redirect
+      setTimeout(() => {
+        window.location.href = `/paypal/success?token=${data.orderID}&PayerID=${data.payerID || 'PAYER123'}`;
+      }, 1000);
+      
     } catch (error: any) {
-      console.error("PayPal capture error:", error);
-      onError?.(error?.message || "Payment capture failed");
-    } finally {
-      setIsLoading(false);
+      console.error("PayPal onApprove error:", error);
+      onError?.(error?.message || "PayPal approval failed");
     }
   };
 
