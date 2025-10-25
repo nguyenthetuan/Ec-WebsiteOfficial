@@ -3,13 +3,19 @@ import { useState } from "react";
 interface DHLRate {
   productCode: string;
   productName: string;
-  totalPrice: {
-    currency: string;
-    amount: number;
+  localProductCode?: string;
+  totalPrice?: {
+    priceCurrency: string;
+    price: number;
+  }[];
+  deliveryTime?: string;
+  pickupCutoffTime?: string;
+  networkTypeCode?: string;
+  deliveryCapabilities?: {
+    estimatedDeliveryDateAndTime?: string;
+    totalTransitDays?: number;
+    deliveryTypeCode?: string;
   };
-  deliveryTime: string;
-  pickupCutoffTime: string;
-  networkTypeCode: string;
 }
 
 interface FetchRateParams {
