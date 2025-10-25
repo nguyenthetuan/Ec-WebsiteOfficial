@@ -5,6 +5,7 @@ export interface OrderDetail {
   userId: number;
   shippingAddressId: number;
   paymentMethod: string;
+  deliveryMethod: number;
   [key: string]: any;
 }
 
