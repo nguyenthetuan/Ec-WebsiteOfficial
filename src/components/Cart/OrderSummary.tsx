@@ -228,13 +228,13 @@ const OrderSummary = ({ number, deliType }: Props) => {
         shippingAddressId: 1,
         deliveryMethod: 1,
         paymentMethod: selectedPayment,
-        shippingMethod: selectedRate
-          ? selectedRate.productName ||
-            selectedRate.localProductCode ||
-            "DHL Service"
-          : "N/A",
-        shippingCost,
-        totalAmount: totalWithShipping,
+        // shippingMethod: selectedRate
+        //   ? selectedRate.productName ||
+        //     selectedRate.localProductCode ||
+        //     "DHL Service"
+        //   : "N/A",
+        // shippingCost,
+        // totalAmount: totalWithShipping,
       });
 
       if (!data?.success) {

@@ -1,5 +1,4 @@
 import request from "@/service/request";
-import { ApiResponse } from "@/types/api";
 
 export interface PayPalOrderRequest {
   amount: string;

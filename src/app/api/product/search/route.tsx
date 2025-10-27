@@ -21,7 +21,6 @@ export async function GET(req: Request) {
 
     return NextResponse.json(data, {
       headers: {
-        // ✅ Cache optimization
         "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
       },
     });
