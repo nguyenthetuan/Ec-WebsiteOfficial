@@ -11,27 +11,8 @@ import { RootState } from "@/lib/store";
 import { useShippingRates } from "@/hooks/useShippingRates";
 import PayPalButton from "../PayPal/PayPalButton";
 import PayPalProvider from "../PayPal/PayPalProvider";
+import { CheckoutPayload, CheckoutResponse, OrderSummaryProps } from "@/types/order";
 
-interface Props {
-  number: number;
-  deliType: "direct" | "store" | "PayPal";
-}
-
-type CheckoutPayload = {
-  userId: number;
-  shippingAddressId: number;
-  paymentMethod: string;
-  shippingMethod?: string;
-  shippingCost?: number;
-  totalAmount?: number;
-};
-
-
-type CheckoutResponse = {
-  success: boolean;
-  message?: string;
-  data?: { OrderId?: string | number; OrderCode?: string };
-};
 
 const paymentOptions = [
   {
@@ -59,7 +40,7 @@ async function checkoutRequest(url: string, { arg }: { arg: CheckoutPayload }) {
   return res.data;
 }
 
-const OrderSummary = ({ number, deliType }: Props) => {
+const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const { rates, loading, error, fetchRates } = useShippingRates();
@@ -69,13 +50,15 @@ const OrderSummary = ({ number, deliType }: Props) => {
 
   
   const [shippingAddress, setShippingAddress] = useState({
+    fullName: "",
     addressLine1: "",
-    city: "Ho Chi Minh City", // Default city
+    city: "Ho Chi Minh City", 
     state: "",
-    zip: "700000", // Default ZIP Vietnam
-    country: "VN", // Default country
+    zip: "700000", 
+    country: "VN",
+    email: "",
+    phone: "",
   });
-  // hàm load rates khi vào trang cart 
   useEffect(() => {
     if (deliType === "direct" && Products.length > 0) {
       const totalWeight = Products.reduce(
@@ -144,10 +127,7 @@ const OrderSummary = ({ number, deliType }: Props) => {
           ? parseFloat(selectedRate.totalPrice[0].price) 
           : 0;
         const total = TotalAmount + shippingCost;
-        
-        // Generate unique order ID
         const internalOrderId = `ORDER_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        
         const res = await axios.post(
           `/api/paypal/create-order`,
           {
@@ -171,7 +151,6 @@ const OrderSummary = ({ number, deliType }: Props) => {
         if (res.data.orderId && res.data.links) {
           const approveUrl = res.data.links.find((l: any) => l.rel === "approve")?.href;
           if (approveUrl) {
-            // Store order info in localStorage for later use
             localStorage.setItem('pendingPayPalOrder', JSON.stringify({
               orderId: res.data.orderId,
               internalOrderId,
@@ -182,8 +161,6 @@ const OrderSummary = ({ number, deliType }: Props) => {
               shippingAddress,
               billingAddress
             }));
-            
-            // Redirect to PayPal
             window.location.href = approveUrl;
           } else {
             alert("Failed to get PayPal approval URL");
@@ -217,15 +194,38 @@ const OrderSummary = ({ number, deliType }: Props) => {
         shippingMethod: selectedRate ? (selectedRate.productName || selectedRate.localProductCode || 'DHL Service') : "N/A",
         shippingCost,
         totalAmount: totalWithShipping,
+        products: Products.map(p => ({
+          productName: p.Product.Name,
+          description: p.Product.Description || p.Product.Name,
+          quantity: p.Quantity,
+          unitPrice: p.Product.Price,
+          price: p.TotalPrice,
+          weight: p.Weight || 1,
+          length: p.Length || 30,
+          width: p.Width || 20,
+          height: p.Height || 10,
+        })),
+        shippingAddress: {
+          fullName: shippingAddress.fullName || "Customer",
+          addressLine1: shippingAddress.addressLine1 || "",
+          city: shippingAddress.city || "Ho Chi Minh City",
+          postalCode: shippingAddress.zip || "700000",
+          zip: shippingAddress.zip || "700000",
+          countryCode: shippingAddress.country || "VN",
+          country: shippingAddress.country || "VN",
+          email: shippingAddress.email || "",
+          phone: shippingAddress.phone || "",
+        },
       });
 
       if (!data?.success) {
         return;
       }
+      console.log(data.data);
 
       dispatch(clearCart());
       router.push(
-        `/thanks?orderId=${data.data?.OrderId ?? ""}&orderCode=${data.data?.OrderCode ?? ""}`
+        `/thanks?orderId=${data.data?.OrderId ?? ""}&orderCode=${data.data?.OrderCode ?? ""}&trackingNumber=${data.data?.TrackingNumber || ""}`
       );
     } catch (err: any) {
       console.error("Checkout error:", err);

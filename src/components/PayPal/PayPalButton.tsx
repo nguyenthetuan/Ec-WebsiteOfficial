@@ -80,13 +80,6 @@ export default function PayPalButton({
 
   const onApprove = async (data: any, actions: any) => {
     try {
-      console.log("PayPal onApprove called with orderID:", data.orderID);
-      
-      // Don't capture here - let PayPal redirect to success page
-      // The success page will handle the capture
-      console.log("PayPal approved, redirecting to success page");
-      
-      // Redirect to success page manually if PayPal doesn't redirect
       setTimeout(() => {
         window.location.href = `/paypal/success?token=${data.orderID}&PayerID=${data.payerID || 'PAYER123'}`;
       }, 1000);

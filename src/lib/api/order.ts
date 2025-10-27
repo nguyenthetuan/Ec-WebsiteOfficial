@@ -1,63 +1,6 @@
 import request from "@/service/request";
 import { ApiResponse } from "@/types/api";
-
-export interface OrderDetail {
-  userId: number;
-  shippingAddressId: number;
-  paymentMethod: string;
-  [key: string]: any;
-}
-
-export interface OrderData {
-  OrderId: number;
-  OrderCode: string;
-  TotalAmount: number;
-  ShippingFee: number;
-  GrandTotal: number;
-  PaymentMethod: string;
-}
-
-export interface OrderListItem {
-  ID: number;
-  OrderCode: string;
-  Status: number;
-  PaymentStatus: number;
-  PaymentMethod: string;
-  TotalAmount: number;
-  ShippingFee: number;
-  GrandTotal: number;
-  CreatedDate: string;
-}
-
-export interface OrderDetailResponse {
-  Order: {
-    ID: number;
-    OrderCode: string;
-    UserId: number;
-    Status: number;
-    PaymentStatus: number;
-    PaymentMethod: string;
-    TotalAmount: number;
-    ShippingFee: number;
-    GrandTotal: number;
-    Currency: string;
-    ShippingAddressId: number;
-    ShippingMethod: string;
-    CreatedDate: string;
-    ModifiedDate: string;
-  };
-  Products: Array<{
-    ID: number;
-    OrderId: number;
-    ProductId: number;
-    Quantity: number;
-    UnitPrice: number;
-    TotalPrice: number;
-    ProductName: string;
-    ProductImage: string;
-    CreatedDate: string;
-  }>;
-}
+import { OrderData, OrderDetail, OrderDetailResponse, OrderListItem } from "@/types/order";
 
 const BASE_PATH = "/api/Order";
 
@@ -68,10 +11,7 @@ export async function getOrderDetail(id: string) {
   );
 }
 
-/**
- * 🧾 Get all orders for a specific user
- * Cached for 2 minutes (120 seconds)
- */
+
 export async function getOrdersByUserId(userId: number) {
   return await request.get<OrderListItem[]>(
     `${BASE_PATH}/getOrdersByUser?userId=${userId}`,
