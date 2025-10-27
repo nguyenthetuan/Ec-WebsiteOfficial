@@ -8,6 +8,9 @@ export interface CartProduct {
   Weight: number;
   TotalPrice: number;
   TotalWeight: number;
+  Length: number;
+  Width: number;
+  Height: number;
 }
 
 export interface CartData {

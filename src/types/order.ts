@@ -1,31 +1,106 @@
-export interface OrderItem {
-  productId: number;
-  name: string;
-  price: number;
-  quantity: number;
-  thumbnail?: string;
+export interface OrderSummaryProps {
+  number: number;
+  deliType: "direct" | "store" | "PayPal";
 }
 
-export interface OrderData {
-  orderId: number;
+export interface CheckoutPayload {
   userId: number;
-  status: string; // or number if backend uses enum codes (0=processing, etc.)
-  totalAmount: number;
+  shippingAddressId: number;
   paymentMethod: string;
-  shippingAddressId?: number;
-  createdAt: string; // ISO date string
-  updatedAt?: string;
-  items: OrderItem[];
+  shippingMethod?: string;
+  shippingCost?: number;
+  totalAmount?: number;
+  products?: Array<{
+    productName: string;
+    description?: string;
+    quantity: number;
+    unitPrice: number;
+    price: number;
+    weight: number;
+    length: number;
+    width: number;
+    height: number;
+  }>;
+  shippingAddress?: {
+    fullName?: string;
+    name?: string;
+    addressLine1?: string;
+    address?: string;
+    city?: string;
+    postalCode?: string;
+    zip?: string;
+    countryCode?: string;
+    country?: string;
+    email?: string;
+    phone?: string;
+  };
 }
 
-export interface Order {
+export interface CheckoutResponse {
+  success: boolean;
+  message?: string;
+  data?: {
+    OrderId?: string | number;
+    OrderCode?: string;
+    TrackingNumber?: string;
+  };
+}
+export interface OrderData {
   ID: number;
   OrderCode: string;
-  Status: number;
-  PaymentStatus: number;
-  PaymentMethod: string;
-  TotalAmount: number;
-  ShippingFee: number;
-  GrandTotal: number;
-  CreatedDate: Date;
+  TrackingNumber?: string;
+  OrderDate?: string;
+  CreatedDate?: string;
+  OrderStatus?: string;
+  Status?: number;
+  OrderTotal?: number;
+  TotalAmount?: number;
+  GrandTotal?: number;
+  ShippingFee?: number;
+  ShippingMethod?: string;
+  PaymentMethod?: string;
+  PaymentStatus?: number;
+  CustomerNote?: string;
+  OrderItems?: Array<{
+    ID: number;
+    ProductName: string;
+  }>;
+  ShippingAddress?: {
+    FullName: string;
+    AddressLine1: string;
+    City: string;
+    PostalCode: string;
+    Country: string;
+  };
+}
+
+export interface OrderDetailResponse {
+  success: boolean;
+  message?: string;
+  data?: OrderData;
+}
+
+export interface OrderWithProductsResponse {
+  Order: OrderData;
+  Products: Array<{
+    ProductID: number;
+    ProductName: string;
+    Quantity: number;
+    UnitPrice: number;
+    TotalPrice: number;
+  }>;
+}
+
+export interface OrderListItem {
+  ID: number;
+  OrderCode: string;
+  OrderDate: string;
+  OrderStatus: string;
+  OrderTotal: number;
+}
+
+export interface OrderDetail {
+  ID: number;
+  OrderCode: string;
+  TrackingNumber: string;
 }
