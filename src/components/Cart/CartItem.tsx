@@ -26,7 +26,7 @@ const CartItem = ({ item, onDelete }: CartItemProps) => {
 
       <div className="flex-1">
         <h3 className="text-xl font-bold text-white mb-2 pixel-font line-clamp-2">
-          {item.Name}
+          {item.Name_EN}
         </h3>
 
         <div className="space-y-2 mb-4">

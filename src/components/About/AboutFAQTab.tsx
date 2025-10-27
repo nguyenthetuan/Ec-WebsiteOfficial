@@ -1,29 +1,47 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import faqs from "@/data/faq-data.json";
+import useSWR from "swr";
+import axios from "axios";
+import { FAQ } from "@/types/faq";
+
+const fetcher = (url: string) => axios.get(url).then((res) => res.data);
 
 export default function AboutFAQTab() {
   const [selected, setSelected] = useState("All Questions");
   const [query, setQuery] = useState("");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const [categories, setCategories] = useState([]);
 
-  const categories = [
-    { name: "All Questions", icon: "📋" },
-    { name: "General", icon: "❓" },
-    { name: "Features", icon: "⚡" },
-    { name: "Orders & Payments", icon: "💳" },
-    { name: "Account & Access", icon: "👤" },
-    { name: "Trust & Safety", icon: "🛡️" },
-  ];
+  const { data, isLoading } = useSWR<FAQ[]>(
+    "/api/faq?pageIndex=1&pageSize=100",
+    fetcher
+  );
+
+  useEffect(() => {
+    if (data && Array.isArray(data?.Data)) {
+      setFaqs(
+        data?.Data.map((f) => ({
+          ...f,
+          q: f.Title,
+          a: f.Body,
+          category: f.Tags || "General",
+        }))
+      );
+
+      const uniqueTags = [
+        "All Questions",
+        ...new Set(data?.Data.map((f) => (f.Tags ? f.Tags.trim() : "General"))),
+      ];
+
+      setCategories(uniqueTags.map((t) => ({ name: t })));
+    }
+  }, [data]);
 
   const normalize = (text: string) =>
-    text
-      .normalize("NFKD") // handles Unicode normalization
-      .toLowerCase()
-      .replace(/\s+/g, " ")
-      .trim();
+    text.normalize("NFKD").toLowerCase().replace(/\s+/g, " ").trim();
 
   const filteredFaqs = useMemo(() => {
     let filtered =
@@ -41,7 +59,7 @@ export default function AboutFAQTab() {
     }
 
     return filtered;
-  }, [selected, query]);
+  }, [selected, query, faqs]);
 
   return (
     <div className="space-y-6">
@@ -103,12 +121,14 @@ export default function AboutFAQTab() {
       </div>
 
       <div className="space-y-4">
-        {filteredFaqs.length > 0 ? (
+        {isLoading ? (
+          <p className="text-center text-white/60 italic py-8">Loading...</p>
+        ) : filteredFaqs.length > 0 ? (
           filteredFaqs.map((faq, i) => {
             const isOpen = openIndex === i;
             return (
               <div
-                key={faq.q}
+                key={faq.ID}
                 className="bg-white/5 border border-white/10 rounded-lg overflow-hidden hover:bg-white/10 transition-colors"
               >
                 <button

@@ -1,5 +1,9 @@
 import request from "@/service/request";
-import { PayPalCaptureResponse, PayPalOrderRequest, PayPalOrderResponse } from "@/types/paypal";
+import {
+  PayPalCaptureResponse,
+  PayPalOrderRequest,
+  PayPalOrderResponse,
+} from "@/types/paypal";
 
 const BASE_PATH = "/api/PayPal";
 
