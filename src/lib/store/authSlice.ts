@@ -1,13 +1,16 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import request from "../../service/request";
 
 interface AuthState {
-  user: any;
+  email: string | null;
+  token: string | null;
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
 }
 
 const initialState: AuthState = {
-  user: null,
+  email: typeof window !== 'undefined' ? localStorage.getItem("email") : null,
+  token: typeof window !== 'undefined' ? localStorage.getItem("token") : null,
   status: "idle",
   error: null,
 };
@@ -28,7 +31,9 @@ export const loginUser = createAsyncThunk(
 );
 
 export const logoutUser = createAsyncThunk("auth/logoutUser", async () => {
-  await fetch("/api/auth/logout", { method: "POST" });
+  // (Optional) API call to invalidate token if your backend supports it
+  localStorage.removeItem("email");
+  localStorage.removeItem("token");
 });
 
 const authSlice = createSlice({
@@ -36,26 +41,33 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     logout: (state) => {
-      state.user = null;
-      document.cookie =
-        "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      state.email = null;
+      state.token = null;
+      localStorage.removeItem("email");
+      localStorage.removeItem("token");
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(loginUser.pending, (state) => {
         state.status = "loading";
+        state.error = null;
       })
       .addCase(loginUser.fulfilled, (state, action) => {
+        console.log("Login fulfilled with payload: ", action.payload);
         state.status = "succeeded";
-        state.user = action.payload;
+        state.email = action.payload.email;
+        state.token = action.payload.token;
+        localStorage.setItem("email", action.payload.email);
+        localStorage.setItem("token", action.payload.token);
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.error.message || "Login failed";
+        state.error = (action.payload as string) || "Login failed";
       })
       .addCase(logoutUser.fulfilled, (state) => {
-        state.user = null;
+        state.email = null;
+        state.token = null;
       });
   },
 });

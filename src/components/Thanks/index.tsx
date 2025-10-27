@@ -17,9 +17,22 @@ const fetcher = async (url: string) => {
 export default function Thanks() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
+  const orderCode = searchParams.get("orderCode");
+  const trackingNumber = searchParams.get("trackingNumber");
+  const isPayPalOrder = searchParams.get("paypal") === "true";
+  
+  // Xác định API URL dựa trên loại thanh toán
+  let apiUrl = null;
+  if (isPayPalOrder && orderCode) {
+    // PayPal: dùng orderCode
+    apiUrl = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/Order/GetOrderByCode/${orderCode}`;
+  } else if (orderId) {
+    // Thanh toán thường: dùng orderId
+    apiUrl = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/Order/getOrderDetail?orderId=${orderId}`;
+  }
 
   const { data, error, isLoading } = useSWR(
-    orderId ? `/api/order/${orderId}` : null,
+    apiUrl,
     fetcher,
     { revalidateOnFocus: false, dedupingInterval: 30000 }
   );
@@ -31,8 +44,23 @@ export default function Thanks() {
       </div>
     );
 
-  const orderDetail = data.data.Order;
-  const products = data.data.Products;
+  if (error || !data || !data.Data) {
+    return (
+      <div className="flex items-center justify-center h-[50vh]">
+        <div className="text-center text-white">
+          <p className="text-xl mb-4">Failed to load order details</p>
+          <Link href="/">
+            <button className="bg-cyan-500 text-black px-6 py-3 rounded-lg">
+              Back to Home
+            </button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const orderDetail = data.Data.Order;
+  const products = data.Data.Products;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
@@ -117,6 +145,48 @@ export default function Thanks() {
                 {orderDetail.ShippingMethod}
               </span>
             </div>
+
+            {(trackingNumber || orderDetail.TrackingNumber) && (
+              <div className="flex items-center justify-between border-t border-white/10 pt-4">
+                <span className="text-white/60">DHL Tracking Number:</span>
+                <div className="flex items-center space-x-2">
+                  <span className="font-bold pixel-font text-cyan-400">
+                    {trackingNumber || orderDetail.TrackingNumber}
+                  </span>
+                  <button 
+                    onClick={() => {
+                      const tracking = trackingNumber || orderDetail.TrackingNumber;
+                      navigator.clipboard.writeText(tracking);
+                      alert('Tracking number copied!');
+                    }}
+                    className="text-white/60 hover:text-cyan-400"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="lucide lucide-copy w-4 h-4"
+                    >
+                      <rect
+                        width="14"
+                        height="14"
+                        x="8"
+                        y="8"
+                        rx="2"
+                        ry="2"
+                      ></rect>
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="flex items-center justify-center my-20">

@@ -13,13 +13,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const res = NextResponse.json({ success: true, user: data.Data.User });
-    res.cookies.set("auth_token", data.Data.Token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24,
+    const res = NextResponse.json({
+      success: true,
+      email: data.Data.Emailuser,
+      token: data.Data.Token,
     });
 
     return res;

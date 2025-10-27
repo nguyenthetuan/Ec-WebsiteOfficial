@@ -14,11 +14,11 @@ const Header = () => {
 
   const cart = useSelector((state: RootState) => state.cart);
   const router = useRouter();
-  const userState = useSelector((state: any) => state.auth.user);
+  const userState = useSelector((state: any) => state.auth);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const user = userState?.user;
+  const email = userState?.email;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,6 +52,10 @@ const Header = () => {
       document.removeEventListener("click", handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    console.log("User state in Header: ", userState);
+  }, [userState]);
 
   return (
     <header className="bg-black/90 backdrop-blur-sm border-b border-cyan-500/30 sticky top-0 z-50 transition-all duration-300">
@@ -240,7 +244,7 @@ const Header = () => {
             {/* Auth buttons */}
 
             <div className="hidden md:flex items-center space-x-3">
-              {user ? (
+              {email ? (
                 <div className="relative">
                   <button
                     onClick={toggleDropdown}
@@ -262,7 +266,7 @@ const Header = () => {
                       <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
                       <circle cx="12" cy="7" r="4"></circle>
                     </svg>
-                    <span className="text-white/80 text-sm">{user.Email}</span>
+                    <span className="text-white/80 text-sm">{email}</span>
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="24"

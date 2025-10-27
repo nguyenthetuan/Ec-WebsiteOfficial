@@ -27,16 +27,12 @@ export interface PayPalOrderRequest {
   }
   
   export interface PayPalCaptureResponse {
-    success: boolean;
-    status: string;
-    data: {
-      status: string;
-      id?: string;
-      purchase_units?: Array<{
-        reference_id?: string;
-        payments?: string;
-      }>;
+    Success: boolean;
+    Data?: {
+      OrderId: number;
+      OrderCode: string;
+      TrackingNumber?: string;
     };
-    error?: string;
+    Message?: string;
   }
   

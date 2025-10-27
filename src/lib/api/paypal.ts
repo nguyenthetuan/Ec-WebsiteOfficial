@@ -15,9 +15,3 @@ export async function capturePayPalOrder(orderId: string) {
     `${BASE_PATH}/capture-order/${orderId}`
   );
 }
-
-export async function getPayPalOrderDetails(orderId: string) {
-  return await request.get<PayPalCaptureResponse>(
-    `${BASE_PATH}/order-details/${orderId}`
-  );
-}

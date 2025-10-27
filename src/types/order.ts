@@ -1,38 +1,9 @@
-export interface OrderItem {
-  productId: number;
-  name: string;
-  price: number;
-  quantity: number;
-  thumbnail?: string;
+export interface OrderSummaryProps {
+  number: number;
+  deliType: "direct" | "store" | "PayPal";
 }
 
-export interface OrderData {
-  orderId: number;
-  userId: number;
-  status: string; // or number if backend uses enum codes (0=processing, etc.)
-  totalAmount: number;
-  paymentMethod: string;
-  shippingAddressId?: number;
-  createdAt: string; // ISO date string
-  updatedAt?: string;
-  items: OrderItem[];
-}
-
-export interface Order {
-  ID: number;
-  OrderCode: string;
-  Status: number;
-  PaymentStatus: number;
-  PaymentMethod: string;
-  TotalAmount: number;
-  ShippingFee: number;
-  GrandTotal: number;
-  CreatedDate: Date;
-}
-
-
-
-export type CheckoutPayload = {
+export interface CheckoutPayload {
   userId: number;
   shippingAddressId: number;
   paymentMethod: string;
@@ -63,79 +34,73 @@ export type CheckoutPayload = {
     email?: string;
     phone?: string;
   };
-};
+}
 
-
-export type CheckoutResponse = {
+export interface CheckoutResponse {
   success: boolean;
   message?: string;
-  data?: { 
-    OrderId?: string | number; 
+  data?: {
+    OrderId?: string | number;
     OrderCode?: string;
     TrackingNumber?: string;
   };
-};
-export interface OrderSummaryProps {
-  number: number;
-  deliType: "direct" | "store" | "PayPal";
 }
-
-
-
-export interface OrderDetail {
-  userId: number;
-  shippingAddressId: number;
-  paymentMethod: string;
-  [key: string]: any;
-}
-
 export interface OrderData {
-  OrderId: number;
+  ID: number;
   OrderCode: string;
-  TotalAmount: number;
-  ShippingFee: number;
-  GrandTotal: number;
-  PaymentMethod: string;
+  TrackingNumber?: string;
+  OrderDate?: string;
+  CreatedDate?: string;
+  OrderStatus?: string;
+  Status?: number;
+  OrderTotal?: number;
+  TotalAmount?: number;
+  GrandTotal?: number;
+  ShippingFee?: number;
+  ShippingMethod?: string;
+  PaymentMethod?: string;
+  PaymentStatus?: number;
+  CustomerNote?: string;
+  OrderItems?: Array<{
+    ID: number;
+    ProductName: string;
+  }>;
+  ShippingAddress?: {
+    FullName: string;
+    AddressLine1: string;
+    City: string;
+    PostalCode: string;
+    Country: string;
+  };
+}
+
+export interface OrderDetailResponse {
+  success: boolean;
+  message?: string;
+  data?: OrderData;
+}
+
+export interface OrderWithProductsResponse {
+  Order: OrderData;
+  Products: Array<{
+    ProductID: number;
+    ProductName: string;
+    Quantity: number;
+    UnitPrice: number;
+    TotalPrice: number;
+  }>;
 }
 
 export interface OrderListItem {
   ID: number;
   OrderCode: string;
-  Status: number;
-  PaymentStatus: number;
-  PaymentMethod: string;
-  TotalAmount: number;
-  ShippingFee: number;
-  GrandTotal: number;
-  CreatedDate: string;
+  OrderDate: string;
+  OrderStatus: string;
+  OrderTotal: number;
 }
 
-export interface OrderDetailResponse {
-  Order: {
-    ID: number;
-    OrderCode: string;
-    UserId: number;
-    Status: number;
-    PaymentStatus: number;
-    PaymentMethod: string;
-    TotalAmount: number;
-    ShippingFee: number;
-    GrandTotal: number;
-    Currency: string;
-    ShippingAddressId: number;
-    ShippingMethod: string;
-    CreatedDate: string;
-    ModifiedDate: string;
-  };
-  Products: Array<{
-    ID: number;
-    OrderId: number;
-    ProductId: number;
-    Quantity: number;
-    UnitPrice: number;
-    TotalPrice: number;
-    ProductName: string;
-    ProductImage: string;
-    CreatedDate: string;
-  }>;
+export interface OrderDetail {
+  ID: number;
+  OrderCode: string;
+  TrackingNumber: string;
 }

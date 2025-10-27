@@ -80,10 +80,8 @@ export default function PayPalButton({
 
   const onApprove = async (data: any, actions: any) => {
     try {
-      setTimeout(() => {
-        window.location.href = `/paypal/success?token=${data.orderID}&PayerID=${data.payerID || 'PAYER123'}`;
-      }, 1000);
-      
+      // Redirect trực tiếp đến capture-redirect để xử lý và chuyển đến trang thanks
+      window.location.href = `/api/paypal/capture-redirect?token=${data.orderID}&PayerID=${data.payerID || ''}`;
     } catch (error: any) {
       console.error("PayPal onApprove error:", error);
       onError?.(error?.message || "PayPal approval failed");
