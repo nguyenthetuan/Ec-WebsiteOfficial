@@ -9,8 +9,8 @@ interface AuthState {
 }
 
 const initialState: AuthState = {
-  email: localStorage.getItem("email"),
-  token: localStorage.getItem("token"),
+  email: typeof window !== 'undefined' ? localStorage.getItem("email") : null,
+  token: typeof window !== 'undefined' ? localStorage.getItem("token") : null,
   status: "idle",
   error: null,
 };

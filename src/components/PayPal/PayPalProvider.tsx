@@ -8,7 +8,7 @@ interface PayPalProviderProps {
 
 export default function PayPalProvider({ children }: PayPalProviderProps) {
   const initialOptions = {
-    clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || "AadR7dGydyu9UwWnjrvDaxvjzaAiuwySp2xKghSyP2diuyvraBBYPjg8PUJrcl25gesnxxG3Z0fPzJGr",
+    clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID ,
     currency: "USD",
     intent: "capture",
     components: "buttons",
