@@ -2,7 +2,7 @@ import Signin from "@/components/Auth/Signin";
 import React from "react";
 import { Metadata } from "next";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Sign In | Pakku",
   description:
     "Log in to your Pakku account to track orders, manage your cart, and continue shopping Japanese products with worldwide shipping.",
