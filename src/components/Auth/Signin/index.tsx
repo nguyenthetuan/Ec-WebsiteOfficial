@@ -10,12 +10,12 @@ const Signin = () => {
   const router = useRouter();
   const { status, error } = useSelector((state: any) => state.auth);
 
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const result = await dispatch(loginUser({ username, password }));
+    const result = await dispatch(loginUser({ email, password }));
 
     if (result.meta.requestStatus === "fulfilled") {
       router.push("/");
@@ -66,12 +66,12 @@ const Signin = () => {
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div>
               <input
-                type="text"
-                placeholder="Username"
+                type="email"
+                placeholder="Email"
                 className="input-neo focus-glow ring-0 text-lg w-full"
                 required
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
 
@@ -156,7 +156,10 @@ const Signin = () => {
           <div className="text-center">
             <p className="text-white/70">
               Don't have an account?{" "}
-              <button className="hover-lift press focus-glow ring-0 text-cyan-400 hover:text-cyan-300 font-medium underline">
+              <button
+                onClick={() => router.push("/register")}
+                className="hover-lift press focus-glow ring-0 text-cyan-400 hover:text-cyan-300 font-medium underline"
+              >
                 Register here
               </button>
             </p>
