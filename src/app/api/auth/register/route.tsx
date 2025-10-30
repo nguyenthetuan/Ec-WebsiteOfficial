@@ -3,20 +3,23 @@ import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   try {
-    const { FirstName, LastName, Email, Password } = await req.json();
+    const { firstName, lastName, email, password } = await req.json();
 
-    const data = await registerApi({ FirstName, LastName, Email, Password });
-    if (!data?.Data?.Token) {
+    const data = await registerApi({
+      FirstName: firstName,
+      LastName: lastName,
+      Email: email,
+      Password: password,
+    });
+    if (!data?.Success) {
       return NextResponse.json(
-        { success: false, message: "Invalid credentials" },
+        { success: false, message: data?.Message },
         { status: 401 }
       );
     }
 
     const res = NextResponse.json({
       success: true,
-      email: data.Data.Emailuser,
-      token: data.Data.Token,
     });
 
     return res;

@@ -3,9 +3,9 @@ import { loginUserApi } from "@/lib/api/auth";
 
 export async function POST(req: Request) {
   try {
-    const { username, password } = await req.json();
+    const { email, password } = await req.json();
 
-    const data = await loginUserApi(username, password);
+    const data = await loginUserApi(email, password);
     if (!data?.Data?.Token) {
       return NextResponse.json(
         { success: false, message: "Invalid credentials" },
@@ -15,8 +15,8 @@ export async function POST(req: Request) {
 
     const res = NextResponse.json({
       success: true,
-      email: data.Data.Emailuser,
-      token: data.Data.Token,
+      email: data?.Data?.Email,
+      message: data?.Data?.Message,
     });
 
     return res;
