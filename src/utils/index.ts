@@ -93,3 +93,18 @@ export function formatStatus(text) {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()) // capitalize each word
     .join(" "); // join with spaces
 }
+
+
+export function formatDHLDateTime(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}T10:00:00GMT+09:00`;
+}
+export function appendSearchParams(url: URL, params: Record<string, string | number | boolean | undefined>): void {
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      url.searchParams.append(key, String(value));
+    }
+  });
+}

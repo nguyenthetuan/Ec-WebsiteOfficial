@@ -46,6 +46,9 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
   const { rates, loading, error, fetchRates } = useShippingRates();
   const [selectedRate, setSelectedRate] = useState<any>(null);
   const [selectedPayment, setSelectedPayment] = useState("COD");
+  const [modalEstimateshipping, setModalEstimateShipping] = useState(false)
+
+
   const { Products, TotalAmount } = useSelector(
     (state: RootState) => state.cart
   );
@@ -72,6 +75,7 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
       const futureDate = new Date(today);
       futureDate.setDate(today.getDate() + 2);
       const plannedShippingDate = futureDate.toISOString().split("T")[0];
+
       // đang hardcode vì chưa có API để lấy origin city name
       fetchRates({
         originPostalCode: "1000001",
@@ -334,6 +338,11 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
                 </div>
               </div>
             )}
+            {deliType =="direct" ? {
+
+} :{
+  <>hahah<>
+}
 
             {!loading && rates.length > 0 && (
               <div className="mt-4 space-y-2 text-sm">
