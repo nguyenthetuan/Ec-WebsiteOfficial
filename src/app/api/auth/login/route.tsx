@@ -6,7 +6,7 @@ export async function POST(req: Request) {
     const { email, password } = await req.json();
 
     const data = await loginUserApi(email, password);
-    if (!data?.Data?.Token) {
+    if (!data?.Success) {
       return NextResponse.json(
         { success: false, message: "Invalid credentials" },
         { status: 401 }
@@ -15,8 +15,8 @@ export async function POST(req: Request) {
 
     const res = NextResponse.json({
       success: true,
-      email: data?.Data?.Email,
-      message: data?.Data?.Message,
+      email: data?.Data?.Emailuser,
+      message: data?.Message,
     });
 
     return res;

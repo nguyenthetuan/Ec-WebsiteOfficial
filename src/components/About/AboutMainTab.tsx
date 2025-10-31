@@ -12,10 +12,10 @@ const AboutMainTab = () => {
               authentic Japanese products worldwide. Unlike simple proxy buying
               services, Pakku offers intelligent multi-search capabilities,
               real-time price comparison across major Japanese stores, and
-              integrated B2B solutions for business buyers. Whether you're
+              integrated B2B solutions for business buyers. Whether you&apos;re
               shopping for personal use, planning cross-border resale, or
-              sourcing products at scale, Pakku connects you directly to Japan's
-              best products with transparency and ease.
+              sourcing products at scale, Pakku connects you directly to
+              Japan&apos;s best products with transparency and ease.
             </p>
           </div>
         </div>

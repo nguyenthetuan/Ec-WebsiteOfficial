@@ -6,9 +6,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 
-import { CartModalProvider } from "../context/CartSidebarModalContext";
 import ReduxProvider from "@/redux/provider";
-import { ModalProvider } from "../context/ModalContext";
 import { NextIntlClientProvider } from "next-intl";
 import { usePathname } from "next/navigation";
 import jpMessages from "@/locales/jp.json";
@@ -32,11 +30,7 @@ export default function RootLayout({
     <html lang={locale} suppressHydrationWarning={true}>
       <body>
         <NextIntlClientProvider messages={messagesMap[locale]} locale={locale}>
-          <ReduxProvider>
-            <ModalProvider>
-              <CartModalProvider>{children}</CartModalProvider>
-            </ModalProvider>
-          </ReduxProvider>
+          <ReduxProvider>{children}</ReduxProvider>
           <ScrollToTop />
         </NextIntlClientProvider>
       </body>
