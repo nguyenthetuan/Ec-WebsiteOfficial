@@ -11,8 +11,11 @@ import { RootState } from "@/lib/store";
 import { useShippingRates } from "@/hooks/useShippingRates";
 import PayPalButton from "../PayPal/PayPalButton";
 import PayPalProvider from "../PayPal/PayPalProvider";
-import { CheckoutPayload, CheckoutResponse, OrderSummaryProps } from "@/types/order";
-
+import {
+  CheckoutPayload,
+  CheckoutResponse,
+  OrderSummaryProps,
+} from "@/types/order";
 
 const paymentOptions = [
   {
@@ -56,9 +59,9 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
   const [shippingAddress, setShippingAddress] = useState({
     fullName: "",
     addressLine1: "",
-    city: "Ho Chi Minh City", 
+    city: "Ho Chi Minh City",
     state: "",
-    zip: "700000", 
+    zip: "700000",
     country: "VN",
     email: "",
     phone: "",
@@ -133,59 +136,68 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
             ? parseFloat(selectedRate.totalPrice[0].price)
             : 0;
         const total = TotalAmount + shippingCost;
-        const internalOrderId = `ORDER_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-         const res = await axios.post(
-           `/api/paypal/create-order`,
-           {
-             amount: total.toFixed(2),
-             referenceId: internalOrderId,
-             userId: 1,
-             shippingAddress: {
-               fullName: shippingAddress.fullName || "Customer",
-               addressLine1: shippingAddress.addressLine1 || "",
-               city: shippingAddress.city || "Ho Chi Minh City",
-               postalCode: shippingAddress.zip || "700000",
-               zip: shippingAddress.zip || "700000",
-               countryCode: shippingAddress.country || "VN",
-               country: shippingAddress.country || "VN",
-               email: shippingAddress.email || "",
-               phone: shippingAddress.phone || "",
-             },
-             billingAddress,
-             products: Products.map(p => ({
-               productId: p.Product.ID,
-               productName: p.Product.Name,
-               description: p.Product.Description || p.Product.Name,
-               quantity: p.Quantity,
-               unitPrice: p.Product.Price,
-               totalPrice: (p.Product.Price * p.Quantity),
-               weight: p.Weight || 1,
-               length: p.Length || 30,
-               width: p.Width || 20,
-               height: p.Height || 10,
-             })),
-             shippingMethod: selectedRate ? (selectedRate.productName || selectedRate.localProductCode || 'DHL Service') : "N/A",
-             shippingCost,
-             paymentMethod: selectedPayment
-           }
-         );
-        
+        const internalOrderId = `ORDER_${Date.now()}_${Math.random()
+          .toString(36)
+          .substr(2, 9)}`;
+        const res = await axios.post(`/api/paypal/create-order`, {
+          amount: total.toFixed(2),
+          referenceId: internalOrderId,
+          userId: 1,
+          shippingAddress: {
+            fullName: shippingAddress.fullName || "Customer",
+            addressLine1: shippingAddress.addressLine1 || "",
+            city: shippingAddress.city || "Ho Chi Minh City",
+            postalCode: shippingAddress.zip || "700000",
+            zip: shippingAddress.zip || "700000",
+            countryCode: shippingAddress.country || "VN",
+            country: shippingAddress.country || "VN",
+            email: shippingAddress.email || "",
+            phone: shippingAddress.phone || "",
+          },
+          billingAddress,
+          products: Products.map((p) => ({
+            productId: p.Product.ID,
+            productName: p.Product.Name,
+            description: p.Product.Description || p.Product.Name,
+            quantity: p.Quantity,
+            unitPrice: p.Product.Price,
+            totalPrice: p.Product.Price * p.Quantity,
+            weight: p.Weight || 1,
+            length: p.Length || 30,
+            width: p.Width || 20,
+            height: p.Height || 10,
+          })),
+          shippingMethod: selectedRate
+            ? selectedRate.productName ||
+              selectedRate.localProductCode ||
+              "DHL Service"
+            : "N/A",
+          shippingCost,
+          paymentMethod: selectedPayment,
+        });
 
         if (res.data.orderId && res.data.links) {
           const approveUrl = res.data.links.find(
             (l: any) => l.rel === "approve"
           )?.href;
           if (approveUrl) {
-            localStorage.setItem('pendingPayPalOrder', JSON.stringify({
-              orderId: res.data.orderId,
-              internalOrderId,
-              total,
-              shippingCost,
-              shippingMethod: selectedRate ? (selectedRate.productName || selectedRate.localProductCode || 'DHL Service') : "N/A",
-              paymentMethod: selectedPayment,
-              shippingAddress,
-              billingAddress
-            }));
+            localStorage.setItem(
+              "pendingPayPalOrder",
+              JSON.stringify({
+                orderId: res.data.orderId,
+                internalOrderId,
+                total,
+                shippingCost,
+                shippingMethod: selectedRate
+                  ? selectedRate.productName ||
+                    selectedRate.localProductCode ||
+                    "DHL Service"
+                  : "N/A",
+                paymentMethod: selectedPayment,
+                shippingAddress,
+                billingAddress,
+              })
+            );
             window.location.href = approveUrl;
           } else {
             alert("Failed to get PayPal approval URL");
@@ -223,7 +235,7 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
           : "N/A",
         shippingCost,
         totalAmount: totalWithShipping,
-        products: Products.map(p => ({
+        products: Products.map((p) => ({
           productName: p.Product.Name,
           description: p.Product.Description || p.Product.Name,
           quantity: p.Quantity,
@@ -254,8 +266,9 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
 
       dispatch(clearCart());
       router.push(
-        `/thanks?orderId=${data.data?.OrderId ?? ""}&orderCode=${data.data?.OrderCode ?? ""}&trackingNumber=${data.data?.TrackingNumber || ""}`
-
+        `/thanks?orderId=${data.data?.OrderId ?? ""}&orderCode=${
+          data.data?.OrderCode ?? ""
+        }&trackingNumber=${data.data?.TrackingNumber || ""}`
       );
     } catch (err: any) {
       console.error("Checkout error:", err);

@@ -7,6 +7,7 @@ import ProductCard from "@/components/Shop/ProductCard";
 import Pagination from "@/components/Common/Pagination";
 import Loading from "@/components/UI/Loading";
 import axios from "axios";
+import NotFoundResults from "../Common/NotFoundResults";
 
 const fetcher = (url) => axios.get(url).then((res) => res.data);
 
@@ -84,11 +85,7 @@ export default function ProductSearch() {
       </div>
 
       {/* Empty */}
-      {products.length === 0 && (
-        <div className="col-span-full py-20 text-center text-white text-3xl font-orbitron font-bold tracking-wider">
-          No Products Found
-        </div>
-      )}
+      {products.length === 0 && <NotFoundResults />}
 
       {/* Pagination */}
       <Pagination

@@ -1,9 +1,17 @@
-import { getProductDetail } from "@/lib/api/products";
+import { getAllProducts, getProductDetail } from "@/lib/api/products";
 import type { Metadata } from "next";
 import ProductDetail from "@/components/ProductDetail";
+import type { Product } from "@/types/product";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://pakku.example.com";
+const SITE_URL = process.env.SITE_URL ?? "https://pakku.example.com";
+
+export async function generateStaticParams() {
+  const res = await getAllProducts({ pageIndex: "1", pageSize: "100" });
+
+  return res?.Data?.map((p: any) => ({
+    id: p.ID.toString(),
+  }));
+}
 
 export async function generateMetadata(
   props: { params: Promise<{ id: string }> } | { params: { id: string } }
@@ -22,7 +30,7 @@ export async function generateMetadata(
 
   const title = product.Name_EN || product.Name || "Product";
   const desc =
-    product.Description_EN ||
+    product.Description ||
     product.Description?.slice(0, 160) ||
     `Buy ${title} on Pakku.`;
   const url = `${SITE_URL}/product/${id}`;
@@ -41,10 +49,15 @@ export async function generateMetadata(
   };
 }
 
-export default function ProductDetailPage({
+export default async function ProductDetailPage({
   params,
 }: {
   params: { id: string };
 }) {
-  return <ProductDetail id={params.id} />;
+  const { id } = params;
+
+  const data = await getProductDetail(id);
+  const product: Product = data?.Data;
+
+  return <ProductDetail product={product} />;
 }
