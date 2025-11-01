@@ -1,17 +1,16 @@
 // utils/marketUtils.js
 
 export function getMarketStyle(market) {
-  console.log(market);
-  switch (market.toLowerCase()) {
+  switch (market) {
     case "Rakuten":
       return {
-        color: "bg-gradient-to-r from-red-500 to-pink-500",
-        icon: "rakuten.svg",
+        color: "bg-gradient-to-r from-pink-200 to-white",
+        icon: "/images/markets/rakuten.svg",
       };
     case "Yahoo":
       return {
-        color: "bg-gradient-to-r from-purple-500 to-purple-700",
-        icon: "yahoo.svg",
+        color: "bg-gradient-to-r from-purple-200 to-white",
+        icon: "/images/markets/yahoo.svg",
       };
     case "amazon":
       return {
@@ -34,4 +33,63 @@ export function getMarketStyle(market) {
         icon: "🏬", // fallback
       };
   }
+}
+
+export function formatDateTime(isoString: string): string {
+  const date = new Date(isoString);
+  const day = date.getDate().toString().padStart(2, "0");
+  const month = (date.getMonth() + 1).toString().padStart(2, "0");
+  const year = date.getFullYear();
+
+  let hours = date.getHours();
+  const minutes = date.getMinutes().toString().padStart(2, "0");
+  const seconds = date.getSeconds().toString().padStart(2, "0");
+  const ampm = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12 || 12;
+
+  return `${day}/${month}/${year}, ${hours}:${minutes}:${seconds} ${ampm}`;
+}
+
+export function formatDate(dateString) {
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+export function generateSlug(productName) {
+  if (!productName) return "";
+
+  // Step 1: Remove tags like [Free Shipping], [Hot Sale], etc.
+  let cleaned = productName.replace(/\[.*?\]/g, "").trim();
+
+  // Step 2: Normalize
+  cleaned = cleaned
+    .toLowerCase()
+    // Replace all non-alphanumeric characters (except spaces) with nothing
+    .replace(/[^a-z0-9\s-]/g, "")
+    // Replace multiple spaces or hyphens with a single space
+    .replace(/[\s_-]+/g, " ")
+    // Trim leading/trailing spaces
+    .trim();
+
+  // Step 3: Replace spaces with hyphens
+  let slug = cleaned.replace(/\s+/g, "-");
+
+  // Step 4: Limit to 80 characters (for SEO & readability)
+  if (slug.length > 80) slug = slug.slice(0, 80).replace(/-+$/, "");
+
+  // Step 5: Ensure no double hyphens and remove trailing hyphen
+  slug = slug.replace(/--+/g, "-").replace(/-$/, "");
+
+  return slug;
+}
+
+export function formatStatus(text) {
+  return text
+    .split("_") // split by underscores
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()) // capitalize each word
+    .join(" "); // join with spaces
 }

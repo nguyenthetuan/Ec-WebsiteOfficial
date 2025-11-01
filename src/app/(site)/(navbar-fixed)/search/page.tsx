@@ -1,15 +1,39 @@
-import React from "react";
 import ProductSearch from "@/components/ProductSearch";
+import type { Metadata, ResolvingMetadata } from "next";
 
-import { Metadata } from "next";
-export const metadata: Metadata = {
-  title: "Shop Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Shop Page for NextCommerce Template",
-  // other metadata
-};
+interface Props {
+  searchParams: { nameSearch?: string };
+}
 
-const ProductSearchPage = () => {
-  return <ProductSearch />;
-};
+export async function generateMetadata(
+  { searchParams }: Props,
+  parent: ResolvingMetadata
+): Promise<Metadata> {
+  const query = searchParams?.nameSearch?.trim() || "";
 
-export default ProductSearchPage;
+  if (!query) {
+    return {
+      title: "All Products | Pakku",
+      description:
+        "Search authentic Japanese products across multiple stores with Pakku’s intelligent search engine.",
+      robots: { index: true, follow: true },
+    };
+  }
+
+  return {
+    title: `${query} | Product Search | Pakku`,
+    description: `Find the best deals and authentic Japanese products for "${query}" on Pakku.`,
+    robots: { index: true, follow: true },
+    alternates: {
+      canonical: `/search?nameSearch=${encodeURIComponent(query)}`,
+    },
+  };
+}
+
+export default function ProductSearchPage() {
+  return (
+    <main>
+      <ProductSearch />
+    </main>
+  );
+}

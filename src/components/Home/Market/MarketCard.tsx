@@ -1,58 +1,59 @@
 "use client";
 
+import AddToCartButton from "@/components/Cart/AddToCartButton";
 import Skeleton from "@/components/UI/Skeleton";
 import type { Product } from "@/types/product";
-import { getMarketStyle } from "@/utils";
+import { generateSlug } from "@/utils";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 
-const MarketCard = ({ item }: { item: Product }) => {
+const MARKET_STYLES: Record<string, { color: string; icon: string }> = {
+  Rakuten: {
+    color: "bg-gradient-to-r from-pink-200 to-white",
+    icon: "/images/markets/rakuten.svg",
+  },
+  Amazon: {
+    color: "bg-gradient-to-r from-yellow-400 to-orange-500",
+    icon: "/images/markets/amazon.svg",
+  },
+  Yahoo: {
+    color: "bg-gradient-to-r from-purple-200 to-white",
+    icon: "/images/markets/yahoo.svg",
+  },
+  ebay: {
+    color: "bg-gradient-to-r from-blue-500 to-green-500",
+    icon: "🛍️",
+  },
+  etsy: {
+    color: "bg-gradient-to-r from-orange-500 to-red-400",
+    icon: "🎨",
+  },
+  default: {
+    color: "bg-gradient-to-r from-gray-500 to-gray-700",
+    icon: "🏬",
+  },
+};
+
+export default function MarketCard({ item }: { item: Product }) {
   const [loaded, setLoaded] = useState(false);
 
-  const style: Record<string, { color: string; icon: string }> = {
-    Rakuten: {
-      color: "bg-gradient-to-r from-pink-200 to-white",
-      icon: "/images/markets/rakuten.svg",
-    },
-    Amazon: {
-      color: "bg-gradient-to-r from-yellow-400 to-orange-500",
-      icon: "/images/markets/amazon.svg",
-    },
-    ebay: {
-      color: "bg-gradient-to-r from-blue-500 to-green-500",
-      icon: "🛍️",
-    },
-    etsy: {
-      color: "bg-gradient-to-r from-orange-500 to-red-400",
-      icon: "🎨",
-    },
-    Yahoo: {
-      color: "bg-gradient-to-r from-purple-200 to-white",
-      icon: "/images/markets/yahoo.svg",
-    },
-    default: {
-      color: "bg-gradient-to-r from-gray-500 to-gray-700",
-      icon: "🏬",
-    },
-  };
-
   useEffect(() => {
-    console.log(style[item.Market]);
-  }, [item]);
+    setLoaded(false); // reset shimmer when image changes
+  }, [item.ImageUrl]);
+
+  const style = MARKET_STYLES[item.Market] || MARKET_STYLES.default;
 
   return (
-    <Link href={`/product/${item.ID}`}>
+    <Link href={`/${generateSlug(item.Name_EN)}/dp/${item.ID}`}>
       <div
-        className="hover-lift press focus-glow ring-0 bg-black/30 border border-white/10 backdrop-blur-sm rounded-xl overflow-hidden hover:shadow-lg hover:border-cyan-400/40 transition-all group cursor-pointer flex-shrink-0 w-[280px] md:w-auto snap-center"
-        data-evt="product_card_click"
-        data-props='{"shop":"rakuten","productId":"rak-001","productTitle":"Nintendo Switch OLED Model White"}'
+        className="hover-lift press focus-glow ring-0 bg-black/30 border border-white/10 backdrop-blur-sm rounded-xl overflow-hidden hover:shadow-lg hover:border-cyan-400/40 transition-all group cursor-pointer flex-shrink-0 md:w-auto snap-center"
         tabIndex={0}
         role="button"
-        aria-label="View Nintendo Switch OLED Model White details"
+        aria-label={`View ${item.Name_EN} details`}
       >
         <div className="relative aspect-[4/3] overflow-hidden">
-          {/* Skeleton while image loads */}
+          {/* 🩶 Skeleton while image loads */}
           {!loaded && (
             <Skeleton
               width={250}
@@ -60,63 +61,54 @@ const MarketCard = ({ item }: { item: Product }) => {
               className="absolute inset-0 w-full h-full rounded-sm"
             />
           )}
+
+          {/* 🖼 Product Image */}
           <Image
-            src={item.ImageUrl || "/image"}
-            alt={item.Name}
+            src={item.ImageUrl || "/placeholder.png"}
+            alt={item.Name_EN || "Product Image"}
             fill
             sizes="250px"
             className={`object-contain transition-opacity duration-300 ${
               loaded ? "opacity-100" : "opacity-0"
             }`}
-            onLoadingComplete={() => setLoaded(true)}
+            // ✅ Replaced deprecated prop
+            onLoad={() => setLoaded(true)}
           />
+
+          {/* 🔖 Discount tag */}
           <div className="absolute top-2 left-2">
             <span className="bg-red-500 text-white px-2 py-1 rounded text-xs font-bold pixel-badge">
               -10%
             </span>
           </div>
+
+          {/* 🏪 Market badge */}
           <div className="absolute top-2 right-2">
             <div
-              className={`${
-                style[item.Market]?.color
-              } text-white rounded pixel-badge shadow-lg flex items-center justify-center w-20 h-5`}
+              className={`${style.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-20 h-5`}
             >
-              <Image
-                src={style[item.Market]?.icon}
-                alt={item.Name}
-                width={50}
-                height={50}
-                className={`object-contain transition-opacity duration-300 ${
-                  loaded ? "opacity-100" : "opacity-0"
-                }`}
-              />
+              {style.icon.endsWith(".svg") ? (
+                <Image
+                  src={style.icon}
+                  alt={item.Market}
+                  width={50}
+                  height={50}
+                  className={`object-contain transition-opacity duration-300 ${
+                    loaded ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+              ) : (
+                <span className="text-xs">{style.icon}</span>
+              )}
             </div>
           </div>
         </div>
 
+        {/* 📦 Product info */}
         <div className="p-4">
           <h3 className="font-medium text-white mb-2 text-sm leading-tight pixel-font line-clamp-2">
-            {item.Name}
+            {item.Name_EN}
           </h3>
-
-          {/* <div className="flex items-center space-x-1 mb-2">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="lucide lucide-star w-3 h-3 text-yellow-400 fill-current"
-        >
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-        </svg>
-        <span className="text-xs text-white/70">4.8</span>
-        <span className="text-xs text-white/50">(1250)</span>
-      </div> */}
 
           <div className="mb-3">
             <div className="flex items-center space-x-2">
@@ -127,40 +119,14 @@ const MarketCard = ({ item }: { item: Product }) => {
                 })}
               </span>
               <span className="text-sm text-white/50 line-through">
-                ¥{item.Price}
+                ¥{item.Price.toLocaleString()}
               </span>
             </div>
-            {/* <div className="text-xs text-white/60">$253.20 USD</div> */}
           </div>
 
-          <button
-            className="btn-primary w-full text-center uppercase pixel-font"
-            data-evt="add_to_cart"
-            data-props='{"shop":"rakuten","productId":"rak-001","price":37980}'
-            aria-label="Add Nintendo Switch OLED Model White to cart"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-shopping-cart w-4 h-4"
-            >
-              <circle cx="8" cy="21" r="1"></circle>
-              <circle cx="19" cy="21" r="1"></circle>
-              <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
-            </svg>
-            <span>Add to Cart</span>
-          </button>
+          <AddToCartButton className="w-full" productId={item.ID} />
         </div>
       </div>
     </Link>
   );
-};
-
-export default MarketCard;
+}

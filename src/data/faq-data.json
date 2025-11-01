@@ -1,0 +1,52 @@
+[
+  {
+    "category": "General",
+    "q": "Who can use Pakku?",
+    "a": "Pakku is designed for both individual consumers and businesses worldwide. Anyone can browse and purchase products, while certain features like Bulk Purchase are available to verified business buyers who need wholesale quantities and pricing."
+  },
+  {
+    "category": "Orders & Payments",
+    "q": "What payment methods are available?",
+    "a": "We accept major credit cards (Visa, Mastercard, American Express), PayPal, and other international-friendly payment methods. All transactions are processed securely with full buyer protection."
+  },
+  {
+    "category": "Features",
+    "q": "How does eBay integration work?",
+    "a": "Our eBay integration allows sellers to list Japanese products directly to eBay with simplified workflows. You can manage inventory, set profit margins, track listings, and automate the process of bringing Japanese products to international markets through eBay's platform."
+  },
+  {
+    "category": "Features",
+    "q": "What is Bulk Purchase?",
+    "a": "Bulk Purchase allows verified buyers to purchase products by the box, case, or pallet at special wholesale rates. This feature is designed for businesses, distributors, and serious resellers who need larger quantities with better pricing and business-friendly terms."
+  },
+  {
+    "category": "Orders & Payments",
+    "q": "Can I cancel or return an order?",
+    "a": "Order cancellation depends on the individual store's policies and order status. We support returns where applicable according to each store's return policy. Our customer service team can help coordinate returns and refunds when possible."
+  },
+  {
+    "category": "Account & Access",
+    "q": "Can I use Pakku from outside Japan?",
+    "a": "Yes! Pakku is specifically designed for international buyers. We handle all the complexities of cross-border shopping, including currency conversion, international shipping coordination, and customs documentation."
+  },
+  {
+    "category": "Account & Access",
+    "q": "Is registration required?",
+    "a": "You can browse products and compare prices without creating an account. However, checkout, Bulk Purchase access, and eBay integration features require account registration to ensure secure transactions and personalized service."
+  },
+  {
+    "category": "Trust & Safety",
+    "q": "Are products authentic?",
+    "a": "Absolutely. All products are sourced directly from trusted Japanese stores and verified suppliers. We work only with legitimate retailers and manufacturers to ensure you receive genuine Japanese products."
+  },
+  {
+    "category": "Features",
+    "q": "How does price comparison work?",
+    "a": "Pakku automatically scans multiple Japanese stores in real-time to show you the best available prices for each product. You'll see price comparisons, store ratings, and availability all in one place, helping you make informed purchasing decisions."
+  },
+  {
+    "category": "Trust & Safety",
+    "q": "Is Pakku safe for international buyers?",
+    "a": "Yes, Pakku is built specifically for secure cross-border transactions. We use encrypted payment processing, work with trusted logistics partners, and provide full transaction tracking. Our platform is designed to make international shopping from Japan as safe and reliable as domestic purchases."
+  }
+]

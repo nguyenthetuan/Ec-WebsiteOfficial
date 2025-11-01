@@ -1,4 +1,9 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+
 const SearchPhoto = () => {
+  const router = useRouter();
   return (
     <div className="max-w-4xl mx-auto px-4 relative z-10">
       <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-3xl p-8 shadow-2xl">
@@ -16,10 +21,16 @@ const SearchPhoto = () => {
                 URL search.
               </p>
               <div className="flex flex-wrap gap-2">
-                <button className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-white/10 text-white border-white/20 hover:bg-white/20 hover:border-cyan-400/40 px-4 py-2 text-sm">
+                <button
+                  onClick={() => router.push("/search")}
+                  className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-white/10 text-white border-white/20 hover:bg-white/20 hover:border-cyan-400/40 px-4 py-2 text-sm"
+                >
                   🔍 Switch to keyword search
                 </button>
-                <button className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-transparent text-white/90 border-white/15 hover:text-cyan-400 hover:border-cyan-400/40 px-4 py-2 text-sm border border-white/20">
+                <button
+                  onClick={() => router.push("/search/url")}
+                  className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-transparent text-white/90 border-white/15 hover:text-cyan-400 hover:border-cyan-400/40 px-4 py-2 text-sm border border-white/20"
+                >
                   🔗 Search by product URL
                 </button>
               </div>

@@ -1,39 +1,77 @@
-"use client";
-
-import { Minus, Plus } from "lucide-react";
+import React from "react";
 
 interface QuantitySelectorProps {
-  quantity: number;
-  onIncrease: () => void;
-  onDecrease: () => void;
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  disabled?: boolean;
 }
 
 export default function QuantitySelector({
-  quantity,
-  onIncrease,
-  onDecrease,
+  value,
+  onChange,
+  min = 1,
+  max = 99,
+  step = 1,
+  disabled = false,
 }: QuantitySelectorProps) {
+  const clamp = (num: number) => Math.min(max, Math.max(min, num));
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = e.target.value.replace(/[^0-9]/g, ""); // only numbers
+    if (inputValue === "") {
+      onChange(min);
+      return;
+    }
+    const num = clamp(Number(inputValue));
+    onChange(num);
+  };
+
+  const decrement = () => {
+    if (disabled) return;
+    onChange(clamp(value - step));
+  };
+
+  const increment = () => {
+    if (disabled) return;
+    onChange(clamp(value + step));
+  };
+
   return (
-    <div className="flex items-center gap-2 rounded-full border border-gray-300 px-2 py-1 bg-white">
+    <div className="flex items-center rounded-xl overflow-hidden border border-white/20 bg-white/10 backdrop-blur-sm">
       <button
-        onClick={onDecrease}
-        aria-label="Decrease quantity"
-        className="flex items-center justify-center w-7 h-7 rounded-full text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-transparent transition"
-        disabled={quantity === 1}
+        type="button"
+        onClick={decrement}
+        disabled={disabled || value <= min}
+        className={`py-1 px-2 text-white text-lg font-bold transition-all hover:bg-white/20 active:scale-95 ${
+          disabled || value <= min ? "opacity-40 cursor-not-allowed" : ""
+        }`}
       >
-        <Minus className="w-3.5 h-3.5" />
+        –
       </button>
 
-      <span className="w-[40px] text-center font-bold text-gray-800">
-        {quantity}
-      </span>
+      <input
+        type="text"
+        inputMode="numeric"
+        value={value}
+        onChange={handleChange}
+        disabled={disabled}
+        className={`w-16 text-center text-white bg-transparent focus:outline-none focus-glow ring-0 font-semibold tracking-wide py-1 ${
+          disabled ? "opacity-60 cursor-not-allowed" : ""
+        }`}
+      />
 
       <button
-        onClick={onIncrease}
-        aria-label="Increase quantity"
-        className="flex items-center justify-center w-7 h-7 rounded-full text-gray-700 hover:bg-gray-100 transition"
+        type="button"
+        onClick={increment}
+        disabled={disabled || value >= max}
+        className={`py-1 px-2 text-white text-lg font-bold transition-all hover:bg-white/20 active:scale-95 ${
+          disabled || value >= max ? "opacity-40 cursor-not-allowed" : ""
+        }`}
       >
-        <Plus className="w-3.5 h-3.5" />
+        +
       </button>
     </div>
   );

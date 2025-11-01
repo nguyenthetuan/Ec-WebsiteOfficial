@@ -23,7 +23,7 @@ const config: Config = {
       },
     },
     screens: {
-      xsm: "375px",
+      xs: "375px",
       lsm: "425px",
       "3xl": "2000px",
       ...defaultTheme.screens,

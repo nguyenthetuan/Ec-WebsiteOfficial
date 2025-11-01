@@ -1,100 +1,186 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { useState, useCallback } from "react";
 
 interface PaginationProps {
+  total: number;
   currentPage: number;
-  totalPages: number;
+  pageSize: number;
+  searchParams: Record<string, string | undefined>;
 }
 
-const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages }) => {
+export default function Pagination({
+  total,
+  currentPage,
+  pageSize,
+  searchParams,
+}: PaginationProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const clampedCurrent = Math.min(Math.max(1, currentPage), totalPages);
 
-  const onPageChange = (page: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(page));
-    router.push(`?${params.toString()}`);
-  };
+  if (totalPages <= 1) return null;
 
-  const maxVisible = 5;
-  const pages: (number | string)[] = [];
-
-  if (totalPages <= maxVisible) {
-    for (let i = 1; i <= totalPages; i++) pages.push(i);
-  } else {
-    if (currentPage <= 3) {
-      pages.push(1, 2, 3, 4, "...", totalPages);
-    } else if (currentPage >= totalPages - 2) {
-      pages.push(
-        1,
-        "...",
-        totalPages - 3,
-        totalPages - 2,
-        totalPages - 1,
-        totalPages
-      );
-    } else {
-      pages.push(
-        1,
-        "...",
-        currentPage - 1,
-        currentPage,
-        currentPage + 1,
-        "...",
-        totalPages
-      );
-    }
+  const clean: Record<string, string> = {};
+  for (const [k, v] of Object.entries(searchParams || {})) {
+    if (typeof v === "string" && v.trim() !== "") clean[k] = v;
   }
 
+  const goTo = useCallback(
+    (page: number) => {
+      const params = new URLSearchParams(clean);
+      params.set("pageIndex", String(page));
+      router.push(`/search?${params.toString()}`);
+      window.scrollTo({ top: 0, behavior: "smooth" }); // optional: UX improvement
+    },
+    [clean, router]
+  );
+
+  const getItems = (
+    totalPages: number,
+    page: number,
+    siblingCount = 1,
+    boundaryCount = 1
+  ): (number | "…")[] => {
+    const range = (start: number, end: number) =>
+      Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => start + i);
+
+    const totalNumbers = boundaryCount * 2 + siblingCount * 2 + 3;
+    if (totalPages <= totalNumbers) return range(1, totalPages);
+
+    const startPages = range(1, boundaryCount);
+    const endPages = range(totalPages - boundaryCount + 1, totalPages);
+
+    const siblingsStart = Math.max(
+      Math.min(
+        page - siblingCount,
+        totalPages - boundaryCount - siblingCount * 2 - 1
+      ),
+      boundaryCount + 2
+    );
+
+    const siblingsEnd = Math.min(
+      Math.max(page + siblingCount, boundaryCount + siblingCount * 2 + 2),
+      endPages[0] - 2
+    );
+
+    const items: (number | "…")[] = [...startPages];
+
+    if (siblingsStart > boundaryCount + 2) {
+      items.push("…");
+    } else if (siblingsStart === boundaryCount + 2) {
+      items.push(boundaryCount + 1);
+    }
+
+    items.push(...range(siblingsStart, siblingsEnd));
+
+    if (siblingsEnd < totalPages - boundaryCount - 1) {
+      items.push("…");
+    } else if (siblingsEnd === totalPages - boundaryCount - 1) {
+      items.push(totalPages - boundaryCount);
+    }
+
+    items.push(...endPages);
+    return items;
+  };
+
+  const items = getItems(totalPages, clampedCurrent, 1, 1);
+  const [jump, setJump] = useState("");
+
+  const submitJump = (e: React.FormEvent) => {
+    e.preventDefault();
+    const n = Number(jump);
+    if (Number.isFinite(n) && n >= 1 && n <= totalPages) {
+      goTo(n);
+    }
+  };
+
   return (
-    <div className="flex justify-center mt-6">
-      <div className="bg-white dark:bg-gray-900 shadow rounded-md p-2">
-        <ul className="flex items-center space-x-1">
-          {/* Prev */}
-          <li>
+    <div className="flex flex-col items-center gap-4 mt-10">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {clampedCurrent > 1 && (
+          <>
             <button
-              onClick={() => onPageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              className="flex items-center justify-center w-8 h-9 duration-200 rounded-[3px] hover:text-white hover:bg-blue-600 disabled:text-gray-400 disabled:cursor-not-allowed"
+              onClick={() => goTo(1)}
+              className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
             >
-              ◀
+              « First
             </button>
-          </li>
-
-          {pages.map((p, idx) => (
-            <li key={idx}>
-              {p === "..." ? (
-                <span className="flex py-1.5 px-3.5 text-gray-500">...</span>
-              ) : (
-                <button
-                  onClick={() => onPageChange(p as number)}
-                  className={`flex py-1.5 px-3.5 duration-200 rounded-[3px] ${
-                    currentPage === p
-                      ? "bg-blue-600 text-white"
-                      : "hover:bg-blue-600 hover:text-white"
-                  }`}
-                >
-                  {p?.toLocaleString()}
-                </button>
-              )}
-            </li>
-          ))}
-
-          {/* Next */}
-          <li>
             <button
-              onClick={() => onPageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className="flex items-center justify-center w-8 h-9 duration-200 rounded-[3px] hover:text-white hover:bg-blue-600 disabled:text-gray-400 disabled:cursor-not-allowed"
+              onClick={() => goTo(clampedCurrent - 1)}
+              className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
             >
-              ▶
+              ‹ Prev
             </button>
-          </li>
-        </ul>
+          </>
+        )}
+
+        {items.map((it, idx) =>
+          it === "…" ? (
+            <span
+              key={`dots-${idx}`}
+              className="px-3 py-2 text-gray-400 select-none"
+            >
+              …
+            </span>
+          ) : (
+            <button
+              key={`p-${it}`}
+              onClick={() => goTo(it)}
+              className={`px-3 py-2 rounded-md transition ${
+                it === clampedCurrent
+                  ? "bg-yellow-500 text-black font-semibold"
+                  : "bg-gray-800 text-white hover:bg-gray-700"
+              }`}
+            >
+              {it}
+            </button>
+          )
+        )}
+
+        {clampedCurrent < totalPages && (
+          <>
+            <button
+              onClick={() => goTo(clampedCurrent + 1)}
+              className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
+            >
+              Next ›
+            </button>
+            <button
+              onClick={() => goTo(totalPages)}
+              className="px-3 py-2 rounded-md bg-gray-800 text-white hover:bg-gray-700"
+            >
+              Last »
+            </button>
+          </>
+        )}
       </div>
+
+      <form
+        onSubmit={submitJump}
+        className="flex items-center gap-2 text-sm text-white"
+      >
+        <label htmlFor="jump" className="text-white/70">
+          Go to page:
+        </label>
+        <input
+          id="jump"
+          type="number"
+          min={1}
+          max={totalPages}
+          value={jump}
+          onChange={(e) => setJump(e.target.value)}
+          className="w-16 bg-gray-900 text-center border border-gray-600 rounded-md px-2 py-1 text-white focus:border-cyan-400 focus:outline-none"
+        />
+        <button
+          type="submit"
+          className="px-3 py-1 rounded-md bg-cyan-600 hover:bg-cyan-500 text-white"
+        >
+          Go
+        </button>
+        <span className="text-white/50">/ {totalPages}</span>
+      </form>
     </div>
   );
-};
-
-export default Pagination;
+}
