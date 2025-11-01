@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import ProductDetail from "@/components/ProductDetail";
 import type { Product } from "@/types/product";
 
+export const dynamicParams = true;
+export const revalidate = 3600; // 1 hour
+
 const SITE_URL = process.env.SITE_URL ?? "https://pakku.example.com";
 
 export async function generateStaticParams() {
@@ -54,7 +57,7 @@ export default async function ProductDetailPage({
 }: {
   params: { id: string };
 }) {
-  const { id } = params;
+  const { id } = await params;
 
   const data = await getProductDetail(id);
   const product: Product = data?.Data;

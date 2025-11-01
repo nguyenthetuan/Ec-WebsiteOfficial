@@ -11,11 +11,8 @@ import { RootState } from "@/lib/store";
 import { useShippingRates } from "@/hooks/useShippingRates";
 import PayPalButton from "../PayPal/PayPalButton";
 import PayPalProvider from "../PayPal/PayPalProvider";
-import {
-  CheckoutPayload,
-  CheckoutResponse,
-  OrderSummaryProps,
-} from "@/types/order";
+import { CheckoutPayload, CheckoutResponse, OrderSummaryProps } from "@/types/order";
+
 
 const paymentOptions = [
   {
@@ -43,14 +40,19 @@ async function checkoutRequest(url: string, { arg }: { arg: CheckoutPayload }) {
   return res.data;
 }
 
-const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
+const OrderSummary = ({ number, deliType, onOpenEstimateShipping }: OrderSummaryProps) => {
   const router = useRouter();
   const dispatch = useDispatch();
-  const { rates, loading, error, fetchRates } = useShippingRates();
+  const [rates, setRates] = useState<any[]>([]);
   const [selectedRate, setSelectedRate] = useState<any>(null);
   const [selectedPayment, setSelectedPayment] = useState("COD");
-  const [modalEstimateshipping, setModalEstimateShipping] = useState(false)
-
+  const [estimatorData, setEstimatorData] = useState({
+    weight: 0,
+    length: 0,
+    width: 0,
+    height: 0,
+  });
+  const [hasEstimated, setHasEstimated] = useState(false);
 
   const { Products, TotalAmount } = useSelector(
     (state: RootState) => state.cart
@@ -59,39 +61,15 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
   const [shippingAddress, setShippingAddress] = useState({
     fullName: "",
     addressLine1: "",
-    city: "Ho Chi Minh City",
+    city: "", 
     state: "",
-    zip: "700000",
-    country: "VN",
+    zip: "", 
+    country: "",
     email: "",
     phone: "",
   });
 
-  useEffect(() => {
-    if (deliType === "direct" && Products.length > 0) {
-      const totalWeight = Products.reduce(
-        (sum, p) => sum + (p.Weight || 0) * (p.Quantity || 1),
-        0
-      );
-
-      const today = new Date();
-      const futureDate = new Date(today);
-      futureDate.setDate(today.getDate() + 2);
-      const plannedShippingDate = futureDate.toISOString().split("T")[0];
-
-      // đang hardcode vì chưa có API để lấy origin city name
-      fetchRates({
-        originPostalCode: "1000001",
-        originCityName: "Tokyo",
-        destinationPostalCode: shippingAddress.zip,
-        destinationCityName: shippingAddress.city || "Ho Chi Minh City",
-        destinationCountryCode: shippingAddress.country,
-        weight: totalWeight > 0 ? totalWeight : 2,
-        dimensions: { length: 30, width: 20, height: 10 },
-        plannedShippingDate,
-      });
-    }
-  }, [deliType, Products.length, shippingAddress.zip, shippingAddress.country]);
+  // No longer need useEffect for fetchRates - rates come from Estimator
   const [billingAddress, setBillingAddress] = useState({
     addressLine1: "",
     city: "",
@@ -103,25 +81,7 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
     "/api/checkout",
     checkoutRequest
   );
-  const handleEstimateShipping = async () => {
-    if (!shippingAddress.zip || !shippingAddress.country) {
-      alert("Please enter ZIP and Country first.");
-      return;
-    }
-
-    const totalWeight = Products.reduce(
-      (sum, p) => sum + (p.Weight || 0) * (p.Quantity || 1),
-      0
-    );
-
-    await fetchRates({
-      originPostalCode: "1000001",
-      destinationPostalCode: shippingAddress.zip,
-      destinationCountryCode: shippingAddress.country,
-      weight: totalWeight || 1,
-      dimensions: { length: 30, width: 20, height: 10 },
-    });
-  };
+  // handleEstimateShipping removed - estimation done in Estimator modal
 
   const handleCreateOrder = async () => {
     if (deliType === "store" && !shippingAddress.addressLine1) {
@@ -136,68 +96,59 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
             ? parseFloat(selectedRate.totalPrice[0].price)
             : 0;
         const total = TotalAmount + shippingCost;
-        const internalOrderId = `ORDER_${Date.now()}_${Math.random()
-          .toString(36)
-          .substr(2, 9)}`;
-        const res = await axios.post(`/api/paypal/create-order`, {
-          amount: total.toFixed(2),
-          referenceId: internalOrderId,
-          userId: 1,
-          shippingAddress: {
-            fullName: shippingAddress.fullName || "Customer",
-            addressLine1: shippingAddress.addressLine1 || "",
-            city: shippingAddress.city || "Ho Chi Minh City",
-            postalCode: shippingAddress.zip || "700000",
-            zip: shippingAddress.zip || "700000",
-            countryCode: shippingAddress.country || "VN",
-            country: shippingAddress.country || "VN",
-            email: shippingAddress.email || "",
-            phone: shippingAddress.phone || "",
-          },
-          billingAddress,
-          products: Products.map((p) => ({
-            productId: p.Product.ID,
-            productName: p.Product.Name,
-            description: p.Product.Description || p.Product.Name,
-            quantity: p.Quantity,
-            unitPrice: p.Product.Price,
-            totalPrice: p.Product.Price * p.Quantity,
-            weight: p.Weight || 1,
-            length: p.Length || 30,
-            width: p.Width || 20,
-            height: p.Height || 10,
-          })),
-          shippingMethod: selectedRate
-            ? selectedRate.productName ||
-              selectedRate.localProductCode ||
-              "DHL Service"
-            : "N/A",
-          shippingCost,
-          paymentMethod: selectedPayment,
-        });
+        const internalOrderId = `ORDER_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+         const res = await axios.post(
+           `/api/paypal/create-order`,
+           {
+             amount: total.toFixed(2),
+             referenceId: internalOrderId,
+             userId: 1,
+             shippingAddress: {
+               fullName: shippingAddress.fullName || "Customer",
+               addressLine1: shippingAddress.addressLine1 || "",
+               city: shippingAddress.city || "Ho Chi Minh City",
+               postalCode: shippingAddress.zip || "700000",
+               zip: shippingAddress.zip || "700000",
+               countryCode: shippingAddress.country || "VN",
+               country: shippingAddress.country || "VN",
+               email: shippingAddress.email || "",
+               phone: shippingAddress.phone || "",
+             },
+             billingAddress,
+             products: Products.map(p => ({
+               productId: p.Product.ID,
+               productName: p.Product.Name,
+               description: p.Product.Description || p.Product.Name,
+               quantity: p.Quantity,
+               unitPrice: p.Product.Price,
+               totalPrice: (p.Product.Price * p.Quantity),
+               weight: p.Weight || 1,
+               length: p.Length || 30,
+               width: p.Width || 20,
+               height: p.Height || 10,
+             })),
+             shippingMethod: selectedRate ? (selectedRate.productName || selectedRate.localProductCode || 'DHL Service') : "N/A",
+             shippingCost,
+             paymentMethod: selectedPayment
+           }
+         );
+        
 
         if (res.data.orderId && res.data.links) {
           const approveUrl = res.data.links.find(
             (l: any) => l.rel === "approve"
           )?.href;
           if (approveUrl) {
-            localStorage.setItem(
-              "pendingPayPalOrder",
-              JSON.stringify({
-                orderId: res.data.orderId,
-                internalOrderId,
-                total,
-                shippingCost,
-                shippingMethod: selectedRate
-                  ? selectedRate.productName ||
-                    selectedRate.localProductCode ||
-                    "DHL Service"
-                  : "N/A",
-                paymentMethod: selectedPayment,
-                shippingAddress,
-                billingAddress,
-              })
-            );
+            localStorage.setItem('pendingPayPalOrder', JSON.stringify({
+              orderId: res.data.orderId,
+              internalOrderId,
+              total,
+              shippingCost,
+              shippingMethod: selectedRate ? (selectedRate.productName || selectedRate.localProductCode || 'DHL Service') : "N/A",
+              paymentMethod: selectedPayment,
+              shippingAddress,
+              billingAddress
+            }));
             window.location.href = approveUrl;
           } else {
             alert("Failed to get PayPal approval URL");
@@ -235,7 +186,7 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
           : "N/A",
         shippingCost,
         totalAmount: totalWithShipping,
-        products: Products.map((p) => ({
+        products: Products.map(p => ({
           productName: p.Product.Name,
           description: p.Product.Description || p.Product.Name,
           quantity: p.Quantity,
@@ -266,9 +217,8 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
 
       dispatch(clearCart());
       router.push(
-        `/thanks?orderId=${data.data?.OrderId ?? ""}&orderCode=${
-          data.data?.OrderCode ?? ""
-        }&trackingNumber=${data.data?.TrackingNumber || ""}`
+        `/thanks?orderId=${data.data?.OrderId ?? ""}&orderCode=${data.data?.OrderCode ?? ""}&trackingNumber=${data.data?.TrackingNumber || ""}`
+
       );
     } catch (err: any) {
       console.error("Checkout error:", err);
@@ -303,22 +253,18 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
             <div className="flex justify-between items-center">
               <div className="flex items-center space-x-2">
                 <span className="text-white/70">
-                  {loading ? (
-                    <span className="text-cyan-400 animate-pulse">
-                      Loading DHL rates...
-                    </span>
-                  ) : selectedRate ? (
+                  {selectedRate ? (
                     <span className="text-white">
                       {selectedRate.productName ||
                         selectedRate.localProductCode ||
                         "DHL Service"}
                     </span>
-                  ) : rates.length > 0 ? (
+                  ) : hasEstimated && rates.length > 0 ? (
                     <span className="text-yellow-400">
-                      Please select shipping
+                      Please select shipping in Estimator
                     </span>
                   ) : (
-                    <span className="text-white/50">No shipping available</span>
+                    <span className="text-white/50">Click "Estimate shipping" to calculate rates</span>
                   )}
                 </span>
               </div>
@@ -333,92 +279,46 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
               </span>
             </div>
 
-            {error && (
-              <div className="mt-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
-                <p className="text-red-400 text-sm">
-                  Failed to load DHL rates: {error}
-                </p>
+            <div className="flex justify-between items-center mt-2">
+              <div className="text-white/70">
+                <span>
+                  DHL <span className="text-white/50">(2–5 days)</span>
+                </span>
               </div>
-            )}
+              <button
+                type="button"
+                onClick={() => {
+                  if (onOpenEstimateShipping) {
+                    onOpenEstimateShipping({
+                      initialCountry: shippingAddress.country,
+                      initialZip: shippingAddress.zip,
+                      onApply: (data) => {
+                        setShippingAddress((prev) => ({
+                          ...prev,
+                          country: data.country,
+                          city: data.city,
+                          zip: data.zip,
+                        }));
+                        setEstimatorData({
+                          weight: data.weight,
+                          length: data.length,
+                          width: data.width,
+                          height: data.height,
+                        });
+                        setRates(data.rates || []);
+                        setSelectedRate(data.selectedRate || null);
+                        setHasEstimated(true);
+                      },
+                    });
+                  }
+                }}
+                className="text-sm px-3 py-1 rounded bg-white/10 border border-white/20 text-white hover:bg-white/20 transition-colors"
+              >
+                Estimate shipping
+              </button>
+            </div>
 
-            {loading && (
-              <div className="mt-4 p-4 bg-cyan-500/10 border border-cyan-500/30 rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-cyan-400"></div>
-                  <p className="text-sm text-cyan-300">
-                    Fetching shipping rates from DHL Express...
-                  </p>
-                </div>
-              </div>
-            )}
-            {deliType =="direct" ? {
-
-} :{
-  <>hahah<>
-}
-
-            {!loading && rates.length > 0 && (
-              <div className="mt-4 space-y-2 text-sm">
-                <p className="font-semibold text-white mb-2 flex items-center gap-2">
-                  Available DHL Express Services:
-                </p>
-                {rates.map((r) => {
-                  const productName = r.productName || "DHL Service";
-                  const productCode = r.productCode;
-
-                  const priceInfo =
-                    r.totalPrice && r.totalPrice[0]
-                      ? r.totalPrice[0]
-                      : { priceCurrency: "USD", price: 0 };
-
-                  const deliveryTime = r.deliveryCapabilities
-                    ?.estimatedDeliveryDateAndTime
-                    ? new Date(
-                        r.deliveryCapabilities.estimatedDeliveryDateAndTime
-                      ).toLocaleDateString()
-                    : r.deliveryCapabilities?.totalTransitDays
-                    ? `${r.deliveryCapabilities.totalTransitDays} days`
-                    : "Standard delivery";
-
-                  return (
-                    <button
-                      key={productCode}
-                      type="button"
-                      onClick={() => setSelectedRate(r)}
-                      className={`w-full flex justify-between p-3 rounded-lg border transition-all ${
-                        selectedRate?.productCode === productCode
-                          ? "border-cyan-400 bg-cyan-500/10 ring-2 ring-cyan-400/20"
-                          : "border-white/20 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
-                      }`}
-                    >
-                      <div className="text-left">
-                        <p className="font-semibold text-white">
-                          {productName}
-                        </p>
-                        <p className="text-xs text-white/60">
-                          Delivery: {deliveryTime}
-                        </p>
-                        {r.deliveryCapabilities?.deliveryTypeCode && (
-                          <p className="text-xs text-white/50">
-                            Type: {r.deliveryCapabilities.deliveryTypeCode}
-                          </p>
-                        )}
-                      </div>
-                      <div className="text-right">
-                        <p className="font-bold text-cyan-300">
-                          {priceInfo.priceCurrency} {priceInfo.price.toFixed(2)}
-                        </p>
-                        {selectedRate?.productCode === productCode && (
-                          <p className="text-xs text-cyan-400 mt-1">
-                            ✓ Selected
-                          </p>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+            {/* Rates display removed - handled in Estimator modal */}
           </>
         ) : (
           <>
@@ -783,6 +683,8 @@ const OrderSummary = ({ number, deliType }: OrderSummaryProps) => {
           </button>
         </div>
       </div>
+
+
     </div>
   );
 };
