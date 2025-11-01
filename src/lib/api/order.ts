@@ -1,7 +1,12 @@
 import request from "@/service/request";
 import { ApiResponse } from "@/types/api";
-import { OrderData, OrderDetail, OrderDetailResponse, OrderListItem, OrderWithProductsResponse } from "@/types/order";
-
+import {
+  OrderData,
+  OrderDetail,
+  OrderDetailResponse,
+  OrderListItem,
+  OrderWithProductsResponse,
+} from "@/types/order";
 
 const BASE_PATH = "/api/Order";
 
@@ -12,10 +17,9 @@ export async function getOrderDetail(id: string) {
   );
 }
 
-
-export async function getOrdersByUserId(userId: number) {
+export async function getOrdersByUserId(userId: number, status: string) {
   return await request.get<OrderListItem[]>(
-    `${BASE_PATH}/getOrdersByUser?userId=${userId}`,
+    `${BASE_PATH}/getOrdersByUser?userId=${userId}&status=${status}`,
     120
   );
 }
@@ -48,11 +52,14 @@ export async function getOrderByCode(orderCode: string) {
   );
 }
 
-export async function updateTracking(orderId: string | number, trackingNumber: string) {
-  return await request.post<ApiResponse<any>>(
-    `${BASE_PATH}/updateTracking`,
-    { orderId, trackingNumber }
-  );
+export async function updateTracking(
+  orderId: string | number,
+  trackingNumber: string
+) {
+  return await request.post<ApiResponse<any>>(`${BASE_PATH}/updateTracking`, {
+    orderId,
+    trackingNumber,
+  });
 }
 
 export async function clearCustomerNote(orderId: string | number) {
