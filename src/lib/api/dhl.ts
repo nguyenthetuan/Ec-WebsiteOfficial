@@ -1,4 +1,5 @@
 import { DHLRateRequest, DHLShipmentRequest, DHLShipmentResponse } from "@/types/dhl";
+import { appendSearchParams, formatDHLDateTime } from "@/utils";
 
 const DHL_MOCK_API_BASE = 'https://api-mock.dhl.com/mydhlapi';
 const DHL_CREDENTIALS = {
@@ -39,20 +40,7 @@ function getDHLHeaders(messageReference: string): Record<string, string> {
   };
 }
 
-function formatDHLDateTime(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}T10:00:00GMT+09:00`;
-}
 
-function appendSearchParams(url: URL, params: Record<string, string | number | boolean | undefined>): void {
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      url.searchParams.append(key, String(value));
-    }
-  });
-}
 
 export async function getDHLRates(params: DHLRateRequest): Promise<any> {
   try {
@@ -188,7 +176,6 @@ export async function createDHLShipment(request: DHLShipmentRequest): Promise<DH
 
     const data = responseText ? JSON.parse(responseText) : {};
 
-    console.log('✅ DHL shipment created:', data.shipmentTrackingNumber);
 
     return {
       success: true,
@@ -204,7 +191,6 @@ export async function createDHLShipment(request: DHLShipmentRequest): Promise<DH
       fullResponse: data,
     };
   } catch (error: any) {
-    console.error('Error creating DHL shipment:', error);
     throw error;
   }
 }
@@ -228,32 +214,6 @@ export async function getDHLTracking(trackingNumber: string): Promise<any> {
 
     return responseText ? JSON.parse(responseText) : {};
   } catch (error: any) {
-    console.error('Error fetching DHL tracking:', error);
-    throw error;
-  }
-}
-
-
-export function downloadDHLLabel(base64PDF: string, filename: string = 'dhl-label.pdf') {
-  try {
-    const byteCharacters = atob(base64PDF);
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-      byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], { type: 'application/pdf' });
-
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(url);
-  } catch (error) {
-    console.error('Error downloading DHL label:', error);
     throw error;
   }
 }

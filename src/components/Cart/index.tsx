@@ -12,6 +12,7 @@ import OrderSummary from "./OrderSummary";
 import EmptyCart from "./EmptyCart";
 import CartItem from "./CartItem";
 import Loading from "../UI/Loading";
+import ShippingEstimator from "./ShippingEstimator";
 
 const USER_ID = 1;
 
@@ -30,6 +31,20 @@ export default function Cart() {
   );
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [isEstimateOpen, setIsEstimateOpen] = useState(false);
+  const [estimateParams, setEstimateParams] = useState<{
+    initialCountry?: string;
+    initialZip?: string;
+    onApply?: (data: {
+      country: string;
+      city: string;
+      zip: string;
+      weight: number;
+      length: number;
+      width: number;
+      height: number;
+    }) => void;
+  } | null>(null);
 
   // 🔹 Handle product removal
   const handleRemoveFromCart = async (productId: number) => {
@@ -228,7 +243,14 @@ export default function Cart() {
 
         {/* 💰 Order Summary */}
         <div className="lg:col-span-1">
-          <OrderSummary number={TotalItems || 0} deliType={deliType} />
+          <OrderSummary
+            number={TotalItems || 0}
+            deliType={deliType}
+            onOpenEstimateShipping={(params) => {
+              setEstimateParams(params);
+              setIsEstimateOpen(true);
+            }}
+          />
         </div>
       </div>
 
@@ -270,6 +292,23 @@ export default function Cart() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {isEstimateOpen && estimateParams && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+          <ShippingEstimator
+            onClose={() => setIsEstimateOpen(false)}
+            productId={Array.isArray(Products) && Products.length > 0 ? Products[0]?.Product?.ID : undefined}
+            initialCountry={estimateParams.initialCountry}
+            initialZip={estimateParams.initialZip}
+            onApply={(data) => {
+              if (estimateParams.onApply) {
+                estimateParams.onApply(data);
+              }
+              setIsEstimateOpen(false);
+            }}
+          />
         </div>
       )}
     </div>
