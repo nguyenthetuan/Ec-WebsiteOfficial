@@ -5,7 +5,6 @@ import Promotion from "@/components/Home/Promotion";
 import ScrollToProducts from "@/components/Home/ScrollToProducts.tsx";
 import FCMNotificationToast from "@/components/Notification/FCMNotificationToast";
 import { getAllProducts } from "@/lib/api/products";
-import { Metadata } from "next";
 
 export const metadata = {
   title: "Home | Pakku",
@@ -16,15 +15,14 @@ export const metadata = {
 export const revalidate = 120; // ISR: rebuild static HTML every 2 minutes
 
 async function getMarketProducts(market: string) {
-  const res = await fetch(`https://api.pakku.com/products?market=${market}`, {
-    next: { revalidate: 120 },
+  const res = await getAllProducts({
+    pageSize: "8",
+    pageIndex: "1",
+    market,
   });
 
-  if (!res.ok) throw new Error(`Failed to fetch products for ${market}`);
-
-  const json = await res.json();
   // unwrap your nested response
-  return json?.Data?.Data || [];
+  return res.Data || [];
 }
 
 export default async function HomePage() {
