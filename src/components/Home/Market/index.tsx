@@ -1,20 +1,16 @@
-import { getAllProducts } from "@/lib/api/products";
+"use client";
+
 import MarketCard from "./MarketCard";
 import { Product } from "@/types/product";
 import Link from "next/link";
 
-export default async function Market({ market }: { market: string }) {
-  const pageIndex = "1";
-  const pageSize = "8";
-  // const data = await getProducts(pageIndex, pageSize, "", searchParams.name);
-  const products: Product[] = (
-    await getAllProducts({
-      pageIndex,
-      pageSize,
-      market,
-    })
-  ).Data;
-
+export default function Market({
+  market,
+  products,
+}: {
+  market: string;
+  products: Product[];
+}) {
   return (
     <section
       className="py-8"
