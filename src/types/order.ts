@@ -1,5 +1,4 @@
 export interface OrderSummaryProps {
-  number: number;
   deliType: "direct" | "store" | "PayPal";
   onOpenEstimateShipping?: (params: {
     initialCountry?: string;

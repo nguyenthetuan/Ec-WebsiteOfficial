@@ -74,10 +74,10 @@ const CartItem = ({ item, onDelete }: CartItemProps) => {
 
         <div className="mt-4">
           <Link
-            href="/checkout"
-            className="hover-lift press focus-glow ring-0 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-white rounded-lg text-sm font-medium inline-flex items-center gap-2 transition-all hover:scale-105"
+            href={`/checkout/${item.ID}`}
+            className="hover-lift press focus-glow ring-0 px-6 py-4 bg-cyan-500 hover:bg-cyan-600 text-[#000] rounded-lg text-lg font-medium inline-flex items-center gap-2 transition-all hover:scale-105"
           >
-            <ShoppingCart className="w-4 h-4" />
+            <ShoppingCart className="w-6 h-6" />
             Proceed to Checkout
           </Link>
         </div>

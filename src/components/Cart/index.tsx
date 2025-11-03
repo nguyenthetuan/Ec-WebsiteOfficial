@@ -106,34 +106,31 @@ export default function Cart() {
         <span>Back</span>
       </button>
 
-      <div className="grid lg:grid-cols-3 gap-8">
-        {/* Left Column */}
-        <div className="lg:col-span-2">
-          <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-2xl shadow-lg p-8">
-            <h1 className="text-3xl font-bold text-white mb-2 pixel-font">
-              Your Bag
-            </h1>
-            <p className="text-white/80 mb-8">
-              Items in your bag are not reserved — check out now to make them
-              yours.
-            </p>
+      <div className="w-full">
+        <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-2xl shadow-lg p-8">
+          <h1 className="text-3xl font-bold text-white mb-2 pixel-font">
+            Your Bag
+          </h1>
+          <p className="text-white/80 mb-8">
+            Items in your bag are not reserved — check out now to make them
+            yours.
+          </p>
 
-            {/* 🛒 Cart Items */}
-            {cart.length === 0 ? (
-              <EmptyCart />
-            ) : (
-              cart.map((item: any) => (
-                <CartItem
-                  key={item?.Product?.ID || item.CartProductID}
-                  item={item}
-                  onDelete={() => {
-                    setSelectedProductId(item.ID);
-                    setIsModalOpen(true);
-                  }}
-                />
-              ))
-            )}
-          </div>
+          {/* 🛒 Cart Items */}
+          {cart.length === 0 ? (
+            <EmptyCart />
+          ) : (
+            cart.map((item: any) => (
+              <CartItem
+                key={item?.Product?.ID || item.CartProductID}
+                item={item}
+                onDelete={() => {
+                  setSelectedProductId(item.ID);
+                  setIsModalOpen(true);
+                }}
+              />
+            ))
+          )}
         </div>
       </div>
 

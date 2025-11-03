@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import OrderSummary from "./OrderSummary";
 import Loading from "../UI/Loading";
 import ShippingEstimator from "./ShippingEstimator";
 import useSWR from "swr";
+import axios from "axios";
+import CheckoutCard from "./CheckoutCard";
 
-const fetcher = (url) => axios.get(url).then((res) => res.data);
+const fetcher = (url) => axios.get(url).then((res) => res.data.data);
 
 export default function Checkout({ productId }: { productId: string }) {
   const { data, isLoading } = useSWR(`/api/product/${productId}`, fetcher);
@@ -31,6 +33,10 @@ export default function Checkout({ productId }: { productId: string }) {
       height: number;
     }) => void;
   } | null>(null);
+
+  useEffect(() => {
+    console.log("Data: ", data?.Data);
+  }, [data]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
@@ -68,6 +74,8 @@ export default function Checkout({ productId }: { productId: string }) {
               Items in your bag are not reserved — check out now to make them
               yours.
             </p>
+
+            {isLoading ? <Loading /> : <CheckoutCard item={data?.Data} />}
 
             {/* 🚚 Delivery options */}
 
@@ -150,56 +158,11 @@ export default function Checkout({ productId }: { productId: string }) {
         </div>
       </div>
 
-      {/* 🧾 Delete Confirmation Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-          <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-lg p-6 text-center w-[320px]">
-            <h2 className="text-lg font-bold text-white mb-2">Remove item?</h2>
-            <p className="text-white/70 text-sm mb-4">
-              Are you sure you want to remove this product from your cart?
-            </p>
-
-            {deleteError && (
-              <p className="text-red-400 text-sm mb-3">{deleteError}</p>
-            )}
-
-            <div className="flex justify-center gap-4">
-              <button
-                onClick={() => setIsModalOpen(false)}
-                disabled={isDeleting}
-                className="px-4 py-2 rounded bg-white/10 text-white hover:bg-white/20 transition-all"
-              >
-                Cancel
-              </button>
-
-              <button
-                onClick={() => handleRemoveFromCart(selectedProductId!)}
-                disabled={isDeleting}
-                className="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-400 flex items-center justify-center gap-2"
-              >
-                {isDeleting ? (
-                  <>
-                    <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                    <span>Deleting...</span>
-                  </>
-                ) : (
-                  "Confirm"
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {isEstimateOpen && estimateParams && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
           <ShippingEstimator
             onClose={() => setIsEstimateOpen(false)}
-            productId={
-              Array.isArray(Products) && Products.length > 0
-                ? Products[0]?.Product?.ID
-                : undefined
-            }
+            productId={data?.Data.ID}
             initialCountry={estimateParams.initialCountry}
             initialZip={estimateParams.initialZip}
             onApply={(data) => {

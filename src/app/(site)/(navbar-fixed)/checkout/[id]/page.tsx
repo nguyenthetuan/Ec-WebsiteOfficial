@@ -8,8 +8,12 @@ export const metadata: Metadata = {
   // other metadata
 };
 
-export default function CheckoutPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default async function CheckoutPage({
+  params,
+}: {
+  params: { id: string };
+}) {
+  const { id } = await params;
   return (
     <>
       <Checkout productId={id} />
