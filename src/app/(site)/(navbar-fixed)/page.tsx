@@ -2,7 +2,7 @@ import Hero from "@/components/Home/Hero";
 import MainSearchInput from "@/components/Home/MainSearchInput";
 import Market from "@/components/Home/Market";
 import Promotion from "@/components/Home/Promotion";
-import ScrollToProducts from "@/components/Home/ScrollToProducts.tsx";
+import ScrollToProducts from "@/components/Home/ScrollToProducts";
 import FCMNotificationToast from "@/components/Notification/FCMNotificationToast";
 import { getAllProducts } from "@/lib/api/products";
 
@@ -15,20 +15,26 @@ export const metadata = {
 export const revalidate = 120; // ISR: rebuild static HTML every 2 minutes
 
 async function getMarketProducts(market: string) {
-  const res = await getAllProducts({
-    pageSize: "8",
-    pageIndex: "1",
-    market,
-  });
+  try {
+    const res = await getAllProducts({
+      pageSize: "8",
+      pageIndex: "1",
+      market,
+    });
 
-  // unwrap your nested response
-  return res.Data || [];
+    // validate structure safely
+    const data = res?.Data || [];
+    if (!Array.isArray(data)) throw new Error("Invalid response structure");
+    return data;
+  } catch (err) {
+    console.error(`❌ Failed to fetch ${market} products:`, err);
+    return []; // safe fallback — empty product list
+  }
 }
 
 export default async function HomePage() {
   const markets = ["Rakuten", "Yahoo"];
 
-  // fetch all markets in parallel
   const data = await Promise.all(
     markets.map(async (market) => ({
       name: market,
@@ -39,6 +45,7 @@ export default async function HomePage() {
   return (
     <main>
       <div className="min-h-screen">
+        {/* Hero Section */}
         <div className="bg-gradient-to-br from-gray-900 via-blue-900 to-black w-full">
           <div className="max-w-[1150px] px-6 py-12 mx-auto">
             <Hero />
@@ -48,6 +55,7 @@ export default async function HomePage() {
           </div>
         </div>
 
+        {/* Markets Section */}
         <div className="bg-gradient-to-br from-gray-900 via-blue-900 to-black w-full">
           <div className="max-w-[1150px] px-6 py-12 mx-auto space-y-16">
             {data.map((m) => (
@@ -56,6 +64,7 @@ export default async function HomePage() {
           </div>
         </div>
 
+        {/* Promotions */}
         <Promotion />
       </div>
     </main>
