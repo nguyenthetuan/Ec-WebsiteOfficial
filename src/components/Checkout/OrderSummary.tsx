@@ -8,7 +8,6 @@ import Loading from "../UI/Loading";
 import { clearCart } from "@/lib/store/cartSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
-import { useShippingRates } from "@/hooks/useShippingRates";
 import PayPalButton from "../PayPal/PayPalButton";
 import PayPalProvider from "../PayPal/PayPalProvider";
 import {
@@ -16,6 +15,7 @@ import {
   CheckoutResponse,
   OrderSummaryProps,
 } from "@/types/order";
+import useSWR from "swr";
 
 const paymentOptions = [
   {
@@ -42,6 +42,7 @@ async function checkoutRequest(url: string, { arg }: { arg: CheckoutPayload }) {
   const res = await axios.post<CheckoutResponse>(url, arg);
   return res.data;
 }
+const fetcher = (url) => axios.get(url).then((res) => res.data.data);
 
 const OrderSummary = ({
   deliType,
@@ -87,7 +88,10 @@ const OrderSummary = ({
     "/api/checkout",
     checkoutRequest
   );
-  // handleEstimateShipping removed - estimation done in Estimator modal
+  const { data: locationData, isLoading: locationDataIsLoading } = useSWR(
+    "/api/location/by-user",
+    fetcher
+  );
 
   const handleCreateOrder = async () => {
     if (deliType === "store" && !shippingAddress.addressLine1) {
@@ -624,49 +628,11 @@ const OrderSummary = ({
 
       <div className="space-y-4 mb-6">
         <h3 className="text-xl font-bold text-white pixel-font">
-          Billing Address
+          Shipping Address
         </h3>
-        <input
-          type="text"
-          placeholder="Address Line 1"
-          className="input-neo focus-glow ring-0 w-full"
-          value={billingAddress.addressLine1}
-          onChange={(e) =>
-            setBillingAddress({
-              ...billingAddress,
-              addressLine1: e.target.value,
-            })
-          }
-        />
-        <input
-          type="text"
-          placeholder="City"
-          className="input-neo focus-glow ring-0 w-full"
-          value={billingAddress.city}
-          onChange={(e) =>
-            setBillingAddress({ ...billingAddress, city: e.target.value })
-          }
-        />
-        <div className="flex space-x-4">
-          <input
-            type="text"
-            placeholder="ZIP / Postal Code"
-            className="input-neo focus-glow ring-0 w-1/2"
-            value={billingAddress.zip}
-            onChange={(e) =>
-              setBillingAddress({ ...billingAddress, zip: e.target.value })
-            }
-          />
-          <input
-            type="text"
-            placeholder="Country"
-            className="input-neo focus-glow ring-0 w-1/2"
-            value={billingAddress.country}
-            onChange={(e) =>
-              setBillingAddress({ ...billingAddress, country: e.target.value })
-            }
-          />
-        </div>
+        <p className="underline cursor-pointer text-blue-500">
+          Select another shipping address
+        </p>
       </div>
 
       <div className="space-y-4">

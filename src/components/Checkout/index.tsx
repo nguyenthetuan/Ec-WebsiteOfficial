@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import OrderSummary from "./OrderSummary";
 import Loading from "../UI/Loading";
 import ShippingEstimator from "./ShippingEstimator";
 import useSWR from "swr";
 import axios from "axios";
 import CheckoutCard from "./CheckoutCard";
+import { useSelector } from "react-redux";
+import { RootState } from "@/lib/store";
 
 const fetcher = (url) => axios.get(url).then((res) => res.data.data);
 
-export default function Checkout({ productId }: { productId: string }) {
-  const { data, isLoading } = useSWR(`/api/product/${productId}`, fetcher);
+export default function Checkout() {
+  const product = useSelector((state: RootState) => state.checkout.product);
   const [deliType, setDeliType] = useState<"direct" | "store">("direct");
 
   // 🔹 Modal + Delete state
@@ -33,10 +35,6 @@ export default function Checkout({ productId }: { productId: string }) {
       height: number;
     }) => void;
   } | null>(null);
-
-  useEffect(() => {
-    console.log("Data: ", data?.Data);
-  }, [data]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
@@ -74,13 +72,7 @@ export default function Checkout({ productId }: { productId: string }) {
               Review your order details and complete your purchase securely.
             </p>
 
-            {isLoading ? (
-              <div className="flex items-center justify-center py-10">
-                <Loading />
-              </div>
-            ) : (
-              <CheckoutCard item={data?.Data} />
-            )}
+            <CheckoutCard item={product} />
 
             {/* 🚚 Delivery options */}
 
