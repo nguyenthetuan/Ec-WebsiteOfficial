@@ -68,14 +68,19 @@ export default function Checkout({ productId }: { productId: string }) {
         <div className="lg:col-span-2">
           <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-2xl shadow-lg p-8">
             <h1 className="text-3xl font-bold text-white mb-2 pixel-font">
-              Your Bag
+              Checkout
             </h1>
             <p className="text-white/80 mb-8">
-              Items in your bag are not reserved — check out now to make them
-              yours.
+              Review your order details and complete your purchase securely.
             </p>
 
-            {isLoading ? <Loading /> : <CheckoutCard item={data?.Data} />}
+            {isLoading ? (
+              <div className="flex items-center justify-center py-10">
+                <Loading />
+              </div>
+            ) : (
+              <CheckoutCard item={data?.Data} />
+            )}
 
             {/* 🚚 Delivery options */}
 

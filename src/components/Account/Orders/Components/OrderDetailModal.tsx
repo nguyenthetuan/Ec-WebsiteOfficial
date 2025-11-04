@@ -47,10 +47,6 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
 
   const order = data || [];
 
-  useEffect(() => {
-    console.log("Data: ", data);
-  }, [data]);
-
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <div className="w-full max-w-2xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
