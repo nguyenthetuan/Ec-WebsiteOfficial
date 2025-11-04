@@ -133,7 +133,7 @@ export default function ShippingEstimator({ onClose, productId, initialCountry, 
       }, 800);
 
       return () => clearTimeout(timer);
-    }, [zip, country, city,  productDhl?.Weight, productDhl?.Length, productDhl?.Width, productDhl?.Height]);
+    }, [zip, country, city]);
 
     return (
       <div className="w-full max-w-3xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl">
