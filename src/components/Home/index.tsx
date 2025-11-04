@@ -2,7 +2,7 @@ import React from "react";
 import Hero from "./Hero";
 
 import MainSearchInput from "./MainSearchInput";
-import ScrollToProducts from "./ScrollToProducts.tsx";
+import ScrollToProducts from "./ScrollToProducts";
 import Market from "./Market";
 import Promotion from "./Promotion";
 import FCMNotificationToast from "../Notification/FCMNotificationToast";
