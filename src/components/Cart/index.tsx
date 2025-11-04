@@ -8,7 +8,6 @@ import {
   removeFromCart,
 } from "@/lib/store/cartSlice";
 import { RootState, AppDispatch } from "@/lib/store";
-import OrderSummary from "../Checkout/OrderSummary";
 import EmptyCart from "./EmptyCart";
 import CartItem from "./CartItem";
 import Loading from "../UI/Loading";

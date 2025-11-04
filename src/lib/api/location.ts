@@ -16,6 +16,21 @@ export async function createLocation(
   return await request.post(`${BASE_PATH}/createLocation`, newLoc);
 }
 
+export async function updateLocation(
+  updatedLoc: AddLocation
+): Promise<ApiResponse<AddLocation>> {
+  return await request.put(`${BASE_PATH}/updateLocation`, updatedLoc);
+}
+
 export async function deleteLocation(id: number): Promise<ApiResponse<number>> {
   return await request.delete(`${BASE_PATH}/deleteLocation`, { id });
+}
+
+export async function setDefaultLocation(
+  id: number
+): Promise<ApiResponse<Number>> {
+  return await request.put(`${BASE_PATH}/updateLocationDefault`, {
+    id,
+    userId: 1,
+  });
 }

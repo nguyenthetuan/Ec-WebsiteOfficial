@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import Link from "next/link";
 import { Heart, Trash2, ShoppingCart } from "lucide-react";
 import type { Product } from "@/types/product";
+import { useDispatch } from "react-redux";
+import { addProduct } from "@/lib/store/checkoutSlice";
+import { useRouter } from "next/navigation";
 
 interface CartItemProps {
   item: Product;
@@ -12,7 +13,13 @@ interface CartItemProps {
 }
 
 const CartItem = ({ item, onDelete }: CartItemProps) => {
-  const [quantity, setQuantity] = useState(1);
+  const dispatch = useDispatch();
+  const router = useRouter();
+
+  const handleCheckout = () => {
+    dispatch(addProduct(item));
+    router.push("/checkout");
+  };
 
   return (
     <div className="flex items-start space-x-6 py-6 border-b border-white/20 last:border-b-0">
@@ -73,13 +80,13 @@ const CartItem = ({ item, onDelete }: CartItemProps) => {
         </div>
 
         <div className="mt-4">
-          <Link
-            href={`/checkout/${item.ID}`}
+          <button
+            onClick={handleCheckout}
             className="hover-lift press focus-glow ring-0 px-6 py-4 bg-cyan-500 hover:bg-cyan-600 text-[#000] rounded-lg text-lg font-medium inline-flex items-center gap-2 transition-all hover:scale-105"
           >
             <ShoppingCart className="w-6 h-6" />
             Proceed to Checkout
-          </Link>
+          </button>
         </div>
       </div>
     </div>
