@@ -109,7 +109,7 @@ export default function Cart() {
       <div className="w-full">
         <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-2xl shadow-lg p-8">
           <h1 className="text-3xl font-bold text-white mb-2 pixel-font">
-            Your Bag
+            Your cart
           </h1>
           <p className="text-white/80 mb-8">
             Items in your bag are not reserved — check out now to make them

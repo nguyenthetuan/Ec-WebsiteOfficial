@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import useSWR from "swr";
+import { useEffect, useState } from "react";
+import useSWR, { SWRConfig } from "swr";
 import axios from "axios";
 import NoOrders from "./EmptyOrder";
 import Loading from "@/components/UI/Loading";
@@ -9,7 +9,12 @@ import OrderCard from "./OrderCard";
 import OrderDetailModal from "./Components/OrderDetailModal";
 
 const filters = ["All", "Processing", "Paid", "Shipped", "Completed"];
-const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
+
+const fetcher = async (url: string) => {
+  const res = await axios.get(url);
+  console.log("fetched data:", res.data.data.Data);
+  return res.data.data.Data;
+};
 
 export default function PurchaseHistory() {
   const [activeFilter, setActiveFilter] = useState("All");
@@ -19,25 +24,27 @@ export default function PurchaseHistory() {
   // Map status text to API param
   const getStatusParam = (filter: string) => {
     if (filter === "All") return "";
-    return (filters.indexOf(filter) - 1).toString(); // 0–3
+    return (filters.indexOf(filter) - 1).toString();
   };
 
-  const { data, isLoading, mutate } = useSWR(
+  const { data, isLoading } = useSWR(
     `/api/account/orders?status=${getStatusParam(activeFilter)}`,
-    fetcher
+    fetcher,
+    {
+      revalidateOnFocus: false, // Don't refetch when window regains focus
+      revalidateOnReconnect: false, // Don't refetch on reconnect
+      dedupingInterval: 60000, // Dedupe requests within 60 seconds
+    }
   );
 
   const handleFilterChange = (filter: string) => {
     setActiveFilter(filter);
-    mutate(); // optional; SWR will refetch automatically anyway
   };
 
   const handleOpenDetail = (id: number) => {
     setOrderId(id);
     setOpenDetail(true);
   };
-
-  const orders = data || [];
 
   return (
     <>
@@ -67,10 +74,10 @@ export default function PurchaseHistory() {
             <div className="flex items-center justify-center py-10">
               <Loading />
             </div>
-          ) : orders?.length === 0 ? (
+          ) : !data || data.length === 0 ? (
             <NoOrders status={activeFilter} />
           ) : (
-            orders?.map((order) => (
+            data.map((order) => (
               <OrderCard
                 key={order.id}
                 order={order}
