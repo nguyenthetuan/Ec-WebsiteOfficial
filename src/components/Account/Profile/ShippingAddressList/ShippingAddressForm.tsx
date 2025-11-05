@@ -322,13 +322,13 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
             <button
               type="submit"
               disabled={isMutating}
-              className={`inline-flex items-center justify-center rounded-xl font-bold px-6 py-3 text-sm w-full transition-all ${
+              className={`hover-lift press focus-glow ring-0 w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed ${
                 isMutating
                   ? "bg-gray-500 text-gray-300 border-gray-400 cursor-not-allowed"
                   : "bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400"
               }`}
             >
-              {isMutating ? "Creating..." : "Save shipping address"}
+              {isMutating ? "Saving..." : "Save"}
             </button>
           </form>
         </div>

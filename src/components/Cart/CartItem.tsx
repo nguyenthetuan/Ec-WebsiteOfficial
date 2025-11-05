@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Heart, Trash2, ShoppingCart } from "lucide-react";
+import { Heart, Trash2 } from "lucide-react";
 import type { Product } from "@/types/product";
 import { useDispatch } from "react-redux";
 import { addProduct } from "@/lib/store/checkoutSlice";
@@ -82,9 +82,8 @@ const CartItem = ({ item, onDelete }: CartItemProps) => {
         <div className="mt-4">
           <button
             onClick={handleCheckout}
-            className="hover-lift press focus-glow ring-0 px-6 py-4 bg-cyan-500 hover:bg-cyan-600 text-[#000] rounded-lg text-lg font-medium inline-flex items-center gap-2 transition-all hover:scale-105"
+            className="hover-lift press focus-glow ring-0 w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-sm font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <ShoppingCart className="w-6 h-6" />
             Proceed to Checkout
           </button>
         </div>
