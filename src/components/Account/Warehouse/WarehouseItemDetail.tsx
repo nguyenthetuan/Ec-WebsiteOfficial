@@ -47,7 +47,7 @@ const WarehouseItemDetail = ({ wId, isOpen, onClose }: Props) => {
   const item: WarehouseItemDetail = data.data.data;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
+    <Modal isOpen={isOpen}>
       <div className="w-full max-w-3xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-white/10 rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-gray-900/95 backdrop-blur-sm border-b border-white/10 px-6 py-4 flex items-center justify-between z-10">
           <h2 className="text-2xl font-bold text-white flex items-center gap-2">

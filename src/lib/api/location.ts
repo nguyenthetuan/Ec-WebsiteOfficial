@@ -28,9 +28,9 @@ export async function deleteLocation(id: number): Promise<ApiResponse<number>> {
 
 export async function setDefaultLocation(
   id: number
-): Promise<ApiResponse<Number>> {
+): Promise<ApiResponse<number>> {
   return await request.put(`${BASE_PATH}/updateLocationDefault`, {
     id,
-    userId: 1,
+    userID: 1,
   });
 }

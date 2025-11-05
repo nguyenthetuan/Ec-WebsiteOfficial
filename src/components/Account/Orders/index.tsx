@@ -1,50 +1,61 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import useSWR, { SWRConfig } from "swr";
+import useSWR from "swr";
 import axios from "axios";
 import NoOrders from "./EmptyOrder";
 import Loading from "@/components/UI/Loading";
 import OrderCard from "./OrderCard";
-import OrderDetailModal from "./Components/OrderDetailModal";
+import OrderDetailModal from "./OrderDetailModal";
+import UIPagination from "@/components/UI/UIPagination";
 
 const filters = ["All", "Processing", "Paid", "Shipped", "Completed"];
 
 const fetcher = async (url: string) => {
   const res = await axios.get(url);
-  console.log("fetched data:", res.data.data.Data);
-  return res.data.data.Data;
+  return res.data.data;
 };
 
 export default function PurchaseHistory() {
   const [activeFilter, setActiveFilter] = useState("All");
   const [orderId, setOrderId] = useState<number | null>(null);
   const [openDetail, setOpenDetail] = useState<boolean>(false);
+  const [pageSize] = useState(10);
+  const [pageIndex, setPageIndex] = useState(1);
 
-  // Map status text to API param
   const getStatusParam = (filter: string) => {
     if (filter === "All") return "";
     return (filters.indexOf(filter) - 1).toString();
   };
 
   const { data, isLoading } = useSWR(
-    `/api/account/orders?status=${getStatusParam(activeFilter)}`,
+    `/api/account/orders?status=${getStatusParam(
+      activeFilter
+    )}&pageSize=${pageSize}&pageIndex=${pageIndex}`,
     fetcher,
     {
-      revalidateOnFocus: false, // Don't refetch when window regains focus
-      revalidateOnReconnect: false, // Don't refetch on reconnect
-      dedupingInterval: 60000, // Dedupe requests within 60 seconds
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      dedupingInterval: 60000,
     }
   );
 
   const handleFilterChange = (filter: string) => {
     setActiveFilter(filter);
+    setPageIndex(1);
   };
 
   const handleOpenDetail = (id: number) => {
     setOrderId(id);
     setOpenDetail(true);
   };
+
+  const orders = data?.Data || [];
+  const totalRows = data?.totalRow;
+
+  useEffect(() => {
+    console.log(pageIndex);
+  }, [pageIndex]);
 
   return (
     <>
@@ -53,8 +64,9 @@ export default function PurchaseHistory() {
           Purchase History
         </h1>
 
+        {/* Filters */}
         <div className="mb-6 flex flex-wrap gap-2">
-          {filters?.map((filter) => (
+          {filters.map((filter) => (
             <button
               key={filter}
               onClick={() => handleFilterChange(filter)}
@@ -69,29 +81,41 @@ export default function PurchaseHistory() {
           ))}
         </div>
 
+        {/* Orders */}
         <div className="space-y-6">
           {isLoading ? (
             <div className="flex items-center justify-center py-10">
               <Loading />
             </div>
-          ) : !data || data.length === 0 ? (
+          ) : orders.length === 0 ? (
             <NoOrders status={activeFilter} />
           ) : (
-            data.map((order) => (
+            orders.map((order: any) => (
               <OrderCard
-                key={order.id}
+                key={order.ID}
                 order={order}
                 onOpenDetail={handleOpenDetail}
               />
             ))
           )}
         </div>
+
+        {/* Pagination */}
+        {!isLoading && totalRows > pageSize && (
+          <UIPagination
+            total={totalRows}
+            currentPage={pageIndex}
+            pageSize={pageSize}
+            onPageChange={setPageIndex}
+          />
+        )}
       </div>
 
+      {/* Order Detail */}
       <OrderDetailModal
         isOpen={openDetail}
         onClose={() => setOpenDetail(false)}
-        orderId={orderId!!}
+        orderId={orderId ?? 0}
       />
     </>
   );

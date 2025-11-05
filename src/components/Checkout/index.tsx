@@ -2,25 +2,16 @@
 
 import { useState } from "react";
 import OrderSummary from "./OrderSummary";
-import Loading from "../UI/Loading";
 import ShippingEstimator from "./ShippingEstimator";
-import useSWR from "swr";
 import axios from "axios";
 import CheckoutCard from "./CheckoutCard";
 import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 
-const fetcher = (url) => axios.get(url).then((res) => res.data.data);
-
 export default function Checkout() {
   const product = useSelector((state: RootState) => state.checkout.product);
   const [deliType, setDeliType] = useState<"direct" | "store">("direct");
 
-  // 🔹 Modal + Delete state
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedProductId, setSelectedProductId] = useState<number | null>(
-    null
-  );
   const [isEstimateOpen, setIsEstimateOpen] = useState(false);
   const [estimateParams, setEstimateParams] = useState<{
     initialCountry?: string;
@@ -38,7 +29,6 @@ export default function Checkout() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-      {/* 🔙 Back button */}
       <button
         type="button"
         className="hover-lift press focus-glow ring-0 mb-6 flex items-center space-x-2 text-white/80 hover:text-cyan-400 transition-colors"
@@ -147,6 +137,7 @@ export default function Checkout() {
         <div className="lg:col-span-1">
           <OrderSummary
             deliType={deliType}
+            productId={product.ID}
             onOpenEstimateShipping={(params) => {
               setEstimateParams(params);
               setIsEstimateOpen(true);

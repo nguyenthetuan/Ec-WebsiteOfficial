@@ -7,7 +7,15 @@ export async function GET(req: Request) {
 
     const status = searchParams.get("status") || "0";
     const userId = 1;
-    const result = await getOrdersByUserId(userId, status);
+    const pageSize = searchParams.get("pageSize") || "10";
+    const pageIndex = searchParams.get("pageIndex") || "1";
+
+    const result = await getOrdersByUserId({
+      status: Number(status),
+      userId,
+      pageSize: Number(pageSize),
+      pageIndex: Number(pageIndex),
+    });
 
     // If getOrdersByUserId returns nothing or undefined
     const safeResult = result || [];
