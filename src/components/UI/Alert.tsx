@@ -22,25 +22,25 @@ const colors: Record<
   success: {
     base: "bg-emerald-500/10", // was 15% → now 35% for stronger color
     border: "border-emerald-400",
-    text: "text-emerald-50",
+    text: "text-emerald-300",
     glow: "shadow-[0_0_20px_rgba(16,185,129,0.45)]",
   },
   info: {
     base: "bg-blue-500/10",
     border: "border-blue-400",
-    text: "text-blue-50",
+    text: "text-blue-300",
     glow: "shadow-[0_0_20px_rgba(59,130,246,0.45)]",
   },
   warning: {
     base: "bg-amber-500/10",
     border: "border-amber-400",
-    text: "text-amber-50",
+    text: "text-amber-300",
     glow: "shadow-[0_0_20px_rgba(245,158,11,0.45)]",
   },
   error: {
     base: "bg-red-500/10",
     border: "border-red-400",
-    text: "text-red-50",
+    text: "text-red-300",
     glow: "shadow-[0_0_20px_rgba(239,68,68,0.45)]",
   },
 };
@@ -112,7 +112,7 @@ export default function Alert({
       className={`flex items-start gap-3 px-4 py-3 rounded-xl border backdrop-blur-md transition-all ${color.base} ${color.border} ${color.text} ${color.glow} ${className}`}
     >
       <div className="mt-0.5">{icons[severity]}</div>
-      <div className="flex-1 text-sm leading-relaxed">
+      <div className="flex-1 leading-relaxed">
         {title && <div className="font-semibold mb-0.5">{title}</div>}
         <div>{children}</div>
       </div>
