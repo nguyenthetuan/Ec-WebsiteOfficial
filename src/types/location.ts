@@ -11,6 +11,7 @@ export interface Location {
   CreatedBy: number;
   ModifiedDate: string;
   ModifiedBy: number;
+  IsDefault: boolean;
 }
 
 export interface AddLocation {

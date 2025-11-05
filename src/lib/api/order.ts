@@ -1,11 +1,12 @@
 import request from "@/service/request";
 import { ApiResponse } from "@/types/api";
 import {
+  Checkout,
   OrderData,
-  OrderDetail,
   OrderDetailResponse,
   OrderListItem,
   OrderWithProductsResponse,
+  OrderByUserParams,
 } from "@/types/order";
 
 const BASE_PATH = "/api/Order";
@@ -17,14 +18,14 @@ export async function getOrderDetail(id: string) {
   );
 }
 
-export async function getOrdersByUserId(userId: number, status: string) {
+export async function getOrdersByUserId(params: OrderByUserParams) {
   return await request.get<OrderListItem[]>(
-    `${BASE_PATH}/getOrdersByUser?userId=${userId}&status=${status}`,
-    120
+    `${BASE_PATH}/getOrdersByUser`,
+    params
   );
 }
 
-export async function createOrder(orderDetail: OrderDetail) {
+export async function createOrder(orderDetail: Checkout) {
   const formData = new FormData();
 
   Object.entries(orderDetail).forEach(([key, value]) => {

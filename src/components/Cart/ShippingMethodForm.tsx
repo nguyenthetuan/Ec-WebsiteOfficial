@@ -6,7 +6,7 @@ interface ShippingMethodFormProps {
 }
 
 const ShippingMethodForm = ({ isOpen, onClose }: ShippingMethodFormProps) => {
-  <Modal isOpen={isOpen} onClose={onClose}>
+  <Modal isOpen={isOpen}>
     <div className="w-full max-w-3xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl">
       <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
         <div className="flex space-x-4">
@@ -17,7 +17,9 @@ const ShippingMethodForm = ({ isOpen, onClose }: ShippingMethodFormProps) => {
             Rate Table
           </button>
         </div>
-        <button className="text-white/60 hover:text-white">✕</button>
+        <button onClick={onClose} className="text-white/60 hover:text-white">
+          ✕
+        </button>
       </div>
 
       <div className="p-6">

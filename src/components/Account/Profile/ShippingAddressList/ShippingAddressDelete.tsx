@@ -36,7 +36,7 @@ export const ShippingAddressDelete = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
+    <Modal isOpen={isOpen}>
       <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-lg p-6 text-center w-[320px]">
         <h2 className="text-lg font-bold text-white mb-2">Delete address?</h2>
         <p className="text-white/70 text-sm mb-4">
