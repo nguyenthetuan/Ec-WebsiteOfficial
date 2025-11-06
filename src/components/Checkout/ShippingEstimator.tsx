@@ -1,10 +1,12 @@
 "use client";
 
-import { getLocationsByUser } from "@/lib/api/location";
 import { getDHLDetails } from "@/lib/api/products";
 import { useEffect, useState } from "react";
 import RateTable from "./RateTable";
+import type { Location } from "@/types/location";
 import { useShippingRates } from "@/hooks/useShippingRates";
+import useSWR from "swr";
+import axios from "axios";
 
 type ShippingEstimatorProps = {
   onClose: () => void;
@@ -24,6 +26,8 @@ type ShippingEstimatorProps = {
   }) => void;
 };
 
+const fetcher = (url) => axios.get(url).then((res) => res.data.data);
+
 export default function ShippingEstimator({
   onClose,
   productId,
@@ -40,22 +44,17 @@ export default function ShippingEstimator({
   const [zip, setZip] = useState<string>(initialZip || "");
   const [city, setCity] = useState<string>("");
   const [productDhl, setProductDhl] = useState<any>(null);
-  const [location, setLocation] = useState<any>(null);
-  const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [active, setActive] = useState<string>("");
-  const [locations, setLocations] = useState<
-    Array<{
-      id: number;
-      address1: string;
-      city: string;
-      state: string;
-      country: string;
-      postalCode: string;
-    }>
-  >([]);
-  const [locationsLoading, setLocationsLoading] = useState<boolean>(false);
+  const [locations, setLocations] = useState<Location[]>([]);
+
   const [selectedLocationId, setSelectedLocationId] = useState<string>("");
+
+  const {
+    data: locData,
+    isLoading: locDataIsLoading,
+    error: locDataError,
+  } = useSWR("/api/location/by-user", fetcher);
 
   const {
     rates,
@@ -85,38 +84,12 @@ export default function ShippingEstimator({
   }, [productId]);
 
   useEffect(() => {
-    const loadLocations = async () => {
-      try {
-        setLocationsLoading(true);
-        const data = await getLocationsByUser(1);
-        const normalized = Array.isArray(data)
-          ? (data as any[]).map((l: any) => ({
-              id: l.ID ?? l.id,
-              address1: l.Address1 ?? l.address1 ?? l.address ?? "",
-              city: l.City ?? l.city ?? "",
-              state: l.State ?? l.state ?? "",
-              country: l.Country ?? l.country ?? "",
-              postalCode: l.PostalCode ?? l.postalCode ?? "",
-            }))
-          : [];
-        setLocations(normalized);
-
-        // Auto-select first location if available
-        if (normalized.length > 0) {
-          const firstLocation = normalized[0];
-          setSelectedLocationId(String(firstLocation.id));
-          if (firstLocation.postalCode) setZip(firstLocation.postalCode);
-          if (firstLocation.city) setCity(firstLocation.city);
-          if (firstLocation.country) setCountry(firstLocation.country);
-        }
-      } catch (e) {
-        setError(e?.message || "Failed to load locations");
-      } finally {
-        setLocationsLoading(false);
-      }
-    };
-    loadLocations();
-  }, []);
+    const sorted = locData.sort(
+      (a, b) => (b.IsDefault === true) - (a.IsDefault === true)
+    );
+    console.log(sorted);
+    setLocations(sorted);
+  }, [locData]);
 
   useEffect(() => {
     const autoCalculateRates = async () => {
@@ -226,30 +199,30 @@ export default function ShippingEstimator({
                 onChange={(e) => {
                   const val = e.target.value;
                   setSelectedLocationId(val);
-                  const loc = locations.find((l) => String(l.id) === val);
+                  const loc = locations.find((l) => String(l.ID) === val);
                   if (loc) {
                     // Destination (where to ship)
-                    if (loc.postalCode) setZip(loc.postalCode);
-                    if (loc.city) setCity(loc.city);
-                    if (loc.country) setCountry(loc.country);
+                    if (loc.PostalCode) setZip(loc.PostalCode);
+                    if (loc.City) setCity(loc.City);
+                    if (loc.Country) setCountry(loc.Country);
                   }
                 }}
               >
-                {locationsLoading && (
+                {locDataIsLoading && (
                   <option value="" disabled>
                     Loading addresses...
                   </option>
                 )}
-                {!locationsLoading && locations.length === 0 && (
+                {!locDataIsLoading && locations.length === 0 && (
                   <option value="" disabled>
                     No addresses found
                   </option>
                 )}
                 {locations.map((l) => (
-                  <option key={l.id} value={String(l.id)}>
-                    {`${l.address1 || ""}${l.city ? ", " + l.city : ""}${
-                      l.country ? ", " + l.country : ""
-                    }${l.postalCode ? " (" + l.postalCode + ")" : ""}`}
+                  <option key={l.ID} value={String(l.ID)}>
+                    {`${l.Address1 || ""}${l.City ? ", " + l.City : ""}${
+                      l.Country ? ", " + l.Country : ""
+                    }${l.PostalCode ? " (" + l.PostalCode + ")" : ""}`}
                   </option>
                 ))}
               </select>
