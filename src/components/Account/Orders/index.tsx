@@ -1,94 +1,122 @@
 "use client";
 
-import React, { useState } from "react";
-import TabAll from "./Tab/All";
-import TabPaid from "./Tab/Paid";
-import TabProcessing from "./Tab/Processing";
-import TabShipped from "./Tab/Shipped";
-import TabCompleted from "./Tab/Completed";
+import { useEffect, useState } from "react";
 import useSWR from "swr";
-import Loading from "@/components/UI/Loading";
 import axios from "axios";
+import NoOrders from "./EmptyOrder";
+import Loading from "@/components/UI/Loading";
+import OrderCard from "./OrderCard";
+import OrderDetailModal from "./OrderDetailModal";
+import UIPagination from "@/components/UI/UIPagination";
 
-const fetcher = (url) => axios.get(url).then((res) => res.data);
+const filters = ["All", "Processing", "Paid", "Shipped", "Completed"];
 
-const Orders = () => {
-  const tabs = ["All", "Paid", "Processing", "Shipped", "Completed"];
-  const [activeTab, setActiveTab] = useState("All");
-
-  const { data, isLoading, error } = useSWR("/api/account/orders", fetcher);
-
-  if (isLoading)
-    return (
-      <div className="flex justify-center items-center mt-20">
-        <Loading />
-      </div>
-    );
-
-  if (error)
-    return (
-      <div className="flex justify-center items-center mt-20 text-red-400">
-        Failed to load orders: {error.message}
-      </div>
-    );
-
-  const orders = data?.data || []; // ✅ Safe extraction
-
-  const RenderEmpty = () => (
-    <div className="bg-[#0a1448]/60 rounded-xl w-[80%] py-20 px-8 flex flex-col items-center gap-3">
-      <div className="text-6xl mb-3">📦</div>
-      <h3 className="text-lg font-semibold">No orders found</h3>
-      <p className="text-gray-400 text-sm">
-        No orders with status "{activeTab}".
-      </p>
-    </div>
-  );
-
-  const renderTab = (type: string) => {
-    if (!orders.length) return <RenderEmpty />;
-
-    switch (type) {
-      case "All":
-        return <TabAll data={orders} />;
-      case "Processing":
-        return (
-          <TabProcessing data={orders.filter((elm) => elm.Status === 0)} />
-        );
-      case "Shipped":
-        return <TabShipped data={orders.filter((elm) => elm.Status === 1)} />;
-      case "Completed":
-        return <TabCompleted data={orders.filter((elm) => elm.Status === 2)} />;
-      case "Paid":
-        return <TabPaid data={orders.filter((elm) => elm.Status === 3)} />;
-      default:
-        return <RenderEmpty />;
-    }
-  };
-
-  return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-      <h1 className="text-4xl font-bold text-white mb-8 pixel-font">
-        Purchase History
-      </h1>
-      <div className="flex  gap-3 mb-12">
-        {tabs.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-5 py-2 rounded-md text-sm font-medium transition-colors duration-200 
-              ${
-                activeTab === tab
-                  ? "bg-cyan-500 text-white"
-                  : "bg-white/10 text-gray-300 hover:bg-white/20"
-              }`}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
-      <div className="flex justify-center">{renderTab(activeTab)}</div>
-    </main>
-  );
+const fetcher = async (url: string) => {
+  const res = await axios.get(url);
+  return res.data.data;
 };
 
-export default Orders;
+export default function PurchaseHistory() {
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [orderId, setOrderId] = useState<number | null>(null);
+  const [openDetail, setOpenDetail] = useState<boolean>(false);
+  const [pageSize] = useState(10);
+  const [pageIndex, setPageIndex] = useState(1);
+
+  const getStatusParam = (filter: string) => {
+    if (filter === "All") return "";
+    return (filters.indexOf(filter) - 1).toString();
+  };
+
+  const { data, isLoading } = useSWR(
+    `/api/account/orders?status=${getStatusParam(
+      activeFilter
+    )}&pageSize=${pageSize}&pageIndex=${pageIndex}`,
+    fetcher,
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      dedupingInterval: 60000,
+    }
+  );
+
+  const handleFilterChange = (filter: string) => {
+    setActiveFilter(filter);
+    setPageIndex(1);
+  };
+
+  const handleOpenDetail = (id: number) => {
+    setOrderId(id);
+    setOpenDetail(true);
+  };
+
+  const orders = data?.Data || [];
+  const totalRows = data?.totalRow;
+
+  useEffect(() => {
+    console.log(pageIndex);
+  }, [pageIndex]);
+
+  return (
+    <>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+        <h1 className="text-4xl font-bold text-white mb-8 pixel-font">
+          Purchase History
+        </h1>
+
+        {/* Filters */}
+        <div className="mb-6 flex flex-wrap gap-2">
+          {filters.map((filter) => (
+            <button
+              key={filter}
+              onClick={() => handleFilterChange(filter)}
+              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                activeFilter === filter
+                  ? "bg-cyan-500 text-black"
+                  : "bg-white/10 text-white/80 hover:bg-white/20"
+              }`}
+            >
+              {filter}
+            </button>
+          ))}
+        </div>
+
+        {/* Orders */}
+        <div className="space-y-6">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-10">
+              <Loading />
+            </div>
+          ) : orders.length === 0 ? (
+            <NoOrders status={activeFilter} />
+          ) : (
+            orders.map((order: any) => (
+              <OrderCard
+                key={order.ID}
+                order={order}
+                onOpenDetail={handleOpenDetail}
+              />
+            ))
+          )}
+        </div>
+
+        {/* Pagination */}
+        {!isLoading && totalRows > pageSize && (
+          <UIPagination
+            total={totalRows}
+            currentPage={pageIndex}
+            pageSize={pageSize}
+            onPageChange={setPageIndex}
+          />
+        )}
+      </div>
+
+      {/* Order Detail */}
+      <OrderDetailModal
+        isOpen={openDetail}
+        onClose={() => setOpenDetail(false)}
+        orderId={orderId ?? 0}
+      />
+    </>
+  );
+}

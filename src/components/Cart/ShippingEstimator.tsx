@@ -3,8 +3,8 @@
 import { getLocationsByUser } from "@/lib/api/location";
 import { getDHLDetails } from "@/lib/api/products";
 import { useEffect, useState } from "react";
-import RateTable from "./RateTable";
 import { useShippingRates } from "@/hooks/useShippingRates";
+import RateTable from "../Checkout/RateTable";
 
 type ShippingEstimatorProps = {
   onClose: () => void;

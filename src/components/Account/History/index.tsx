@@ -1,12 +1,4 @@
 "use client";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Clock,
-  Coins,
-  Settings,
-  TrendingUp,
-} from "lucide-react";
 import TableHistory from "./compoents/TableHistory";
 
 const HistoryPage = () => {

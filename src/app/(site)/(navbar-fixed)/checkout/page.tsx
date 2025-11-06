@@ -3,17 +3,15 @@ import Checkout from "@/components/Checkout";
 
 import { Metadata } from "next";
 export const metadata: Metadata = {
-  title: "Checkout Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Checkout Page for NextCommerce Template",
+  title: "Checkout Page | PAKKU",
+  description: "This is Checkout Page for PAKKU",
   // other metadata
 };
 
-const CheckoutPage = () => {
+export default function CheckoutPage() {
   return (
-    <main>
+    <>
       <Checkout />
-    </main>
+    </>
   );
-};
-
-export default CheckoutPage;
+}

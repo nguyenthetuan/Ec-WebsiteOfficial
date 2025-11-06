@@ -1,12 +1,8 @@
 "use client";
-import React, { useState } from "react";
+
+import ShippingAddressList from "./ShippingAddressList";
 
 const Profile = () => {
-  const [language, setLanguage] = useState("Japanese");
-  const [twoFactor, setTwoFactor] = useState(true);
-  const [receiveNotifications, setReceiveNotifications] = useState(true);
-  const [rating, setRating] = useState("5 ★");
-
   return (
     <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -25,105 +21,7 @@ const Profile = () => {
       </div>
 
       {/* Shipping Address */}
-      <form className="space-y-4 rounded-2xl border p-6 border-white/10 bg-white/5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold pixel-font text-white">
-            Shipping Address
-          </h2>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="lucide lucide-map-pin h-5 w-5 text-cyan-300"
-          >
-            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
-          </svg>
-        </div>
-        <p className="text-sm text-white/60">
-          This address will be used automatically for warehouse consolidation
-          shipments
-        </p>
-
-        <label className="block text-sm text-white/60">
-          Address Line 1 *
-          <input
-            type="text"
-            className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
-            placeholder="123 Main St"
-            required
-            defaultValue="123"
-          />
-        </label>
-
-        <label className="block text-sm text-white/60">
-          Address Line 2
-          <input
-            type="text"
-            className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
-            placeholder="Apt 4B"
-          />
-        </label>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm text-white/60">
-            City *
-            <input
-              type="text"
-              className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
-              placeholder="Los Angeles"
-              required
-              defaultValue="123"
-            />
-          </label>
-          <label className="block text-sm text-white/60">
-            State / Province
-            <input
-              type="text"
-              className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
-              placeholder="CA"
-              defaultValue="123"
-            />
-          </label>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm text-white/60">
-            Postal Code *
-            <input
-              type="text"
-              className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
-              placeholder="90001"
-              required
-              defaultValue="123"
-            />
-          </label>
-          <label className="block text-sm text-white/60">
-            Country *
-            <input
-              type="text"
-              className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
-              placeholder="US"
-              required
-              maxLength={2}
-              defaultValue="123"
-            />
-          </label>
-        </div>
-
-        <button
-          className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm w-full"
-          type="submit"
-        >
-          Save shipping address
-        </button>
-      </form>
+      <ShippingAddressList />
 
       {/* Profile + Security Section */}
       <div className="grid gap-6 lg:grid-cols-2">

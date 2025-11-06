@@ -1,144 +1,167 @@
 "use client";
-import React, { useRef } from "react";
-import Breadcrumb from "../Common/Breadcrumb";
-import Login from "./Login";
-import Shipping from "./Shipping";
-import ShippingMethod from "./ShippingMethod";
-import PaymentMethod from "./PaymentMethod";
-import Coupon from "./Coupon";
-import { Plus, Minus, Trash2 } from "lucide-react";
-import IconButton from "../UI/IconButton";
-import ModalBlling from "./ModalBilling";
-const Checkout = () => {
-  const refModalBilling = useRef(null);
-  const openModal = () => {
-    refModalBilling.current.open();
-  };
+
+import { useState } from "react";
+import OrderSummary from "./OrderSummary";
+import ShippingEstimator from "./ShippingEstimator";
+import axios from "axios";
+import CheckoutCard from "./CheckoutCard";
+import { useSelector } from "react-redux";
+import { RootState } from "@/lib/store";
+
+export default function Checkout() {
+  const product = useSelector((state: RootState) => state.checkout.product);
+  const [deliType, setDeliType] = useState<"direct" | "store">("direct");
+
+  const [isEstimateOpen, setIsEstimateOpen] = useState(false);
+  const [estimateParams, setEstimateParams] = useState<{
+    initialCountry?: string;
+    initialZip?: string;
+    onApply?: (data: {
+      country: string;
+      city: string;
+      zip: string;
+      weight: number;
+      length: number;
+      width: number;
+      height: number;
+    }) => void;
+  } | null>(null);
+
   return (
-    <>
-      <section className="overflow-hidden py-20 bg-gray-2">
-        <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-8 xl:px-0">
-          <form>
-            <div className="flex flex-col lg:flex-row gap-7.5 xl:gap-11">
-              {/* <!-- checkout left --> */}
-              <div className="w-full">
-                {/* <!-- login box --> */}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+      <button
+        type="button"
+        className="hover-lift press focus-glow ring-0 mb-6 flex items-center space-x-2 text-white/80 hover:text-cyan-400 transition-colors"
+        onClick={() => history.back()}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="lucide lucide-arrow-left w-5 h-5"
+        >
+          <path d="M12 19l-7-7 7-7" />
+          <path d="M19 12H5" />
+        </svg>
+        <span>Back</span>
+      </button>
 
-                <Login />
-                {/* <Shipping /> */}
-                {/* <div className="bg-white shadow-1 rounded-[10px] p-4 sm:p-8.5 mt-7.5">
-                  <div>
-                    <label htmlFor="notes" className="block mb-2.5">
-                      Other Notes (optional)
-                    </label>
-                    <textarea
-                      name="notes"
-                      id="notes"
-                      rows={5}
-                      placeholder="Notes about your order, e.g. speacial notes for delivery."
-                      className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full p-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
-                    ></textarea>
-                  </div>
-                </div> */}
-                <IconButton onClick={openModal} type="button" className="mt-2">
-                  <Plus />
-                  <h1>Billing details</h1>
-                </IconButton>
-                <ShippingMethod />
-                <PaymentMethod />
-              </div>
+      <div className="grid lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2">
+          <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-2xl shadow-lg p-8">
+            <h1 className="text-3xl font-bold text-white mb-2 pixel-font">
+              Checkout
+            </h1>
+            <p className="text-white/80 mb-8">
+              Review your order details and complete your purchase securely.
+            </p>
 
-              {/* // <!-- checkout right --> */}
-              <div className="max-w-[380px] w-full">
-                {/* <!-- order list box --> */}
-                <div className="bg-white shadow-1 rounded-[10px]">
-                  <div className="border-b border-gray-3 py-3 px-4 sm:px-8.5">
-                    <h3 className="font-medium text-xl text-dark">
-                      Your Order
-                    </h3>
-                  </div>
+            <CheckoutCard item={product} />
 
-                  <div className="pt-1.5 py-4 px-4 sm:px-8.5">
-                    {/* <!-- title --> */}
-                    <div className="flex items-center justify-between py-3 border-b border-gray-3">
-                      <div>
-                        <h4 className="font-medium text-dark">Product</h4>
-                      </div>
-                      <div>
-                        <h4 className="font-medium text-dark text-right">
-                          Subtotal
-                        </h4>
-                      </div>
+            {/* 🚚 Delivery options */}
+
+            <div className="mt-8 p-6 bg-white/5 border border-white/10 rounded-lg">
+              <h3 className="text-lg font-bold text-white mb-4 pixel-font">
+                Choose Delivery Method
+              </h3>
+
+              {["direct", "store"].map((key) => {
+                const option =
+                  key === "direct"
+                    ? {
+                        title: "Direct International Shipping",
+                        desc: "Ship directly from Japan to your destination.",
+                        highlights: [],
+                      }
+                    : {
+                        title: "Store at Warehouse",
+                        desc: "Store items in our Japan warehouse.",
+                        highlights: [
+                          "✓ 30 days free storage",
+                          "✓ Combine multiple orders",
+                          "✓ Save on shipping costs",
+                          "• $1/day after 30 days • Auto-disposal after 90 days",
+                        ],
+                      };
+
+                const isActive = deliType === key;
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setDeliType(key as "direct" | "store")}
+                    className={`w-full text-left p-4 rounded-lg border-2 transition-all mb-2 ${
+                      isActive
+                        ? "border-cyan-400 bg-cyan-500/10"
+                        : "border-white/20 bg-white/5 hover:border-cyan-400/50"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <span className="font-bold text-white">
+                        {option.title}
+                      </span>
+                      {isActive && (
+                        <span className="w-5 h-5 bg-cyan-500 rounded-full flex items-center justify-center">
+                          <span className="text-black text-xs">✓</span>
+                        </span>
+                      )}
                     </div>
 
-                    {/* <!-- product item --> */}
-                    <div className="flex items-center justify-between py-5 border-b border-gray-3">
-                      <div>
-                        <p className="text-dark">iPhone 14 Plus , 6/128GB</p>
-                      </div>
-                      <div>
-                        <p className="text-dark text-right">$899.00</p>
-                      </div>
-                    </div>
+                    <p className="text-sm text-white/70 mb-2">{option.desc}</p>
 
-                    {/* <!-- product item --> */}
-                    <div className="flex items-center justify-between py-3 border-b border-gray-3">
-                      <div>
-                        <p className="text-dark">Asus RT Dual Band Router</p>
+                    {option.highlights.length > 0 && (
+                      <div className="text-xs text-cyan-300 space-y-1">
+                        {option.highlights.slice(0, -1).map((line, i) => (
+                          <div key={i}>{line}</div>
+                        ))}
+                        <div className="text-yellow-300">
+                          {option.highlights.at(-1)}
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-dark text-right">$129.00</p>
-                      </div>
-                    </div>
-
-                    {/* <!-- product item --> */}
-                    <div className="flex items-center justify-between py-5 border-b border-gray-3">
-                      <div>
-                        <p className="text-dark">Havit HV-G69 USB Gamepad</p>
-                      </div>
-                      <div>
-                        <p className="text-dark text-right">$29.00</p>
-                      </div>
-                    </div>
-
-                    {/* <!-- product item --> */}
-                    <div className="flex items-center justify-between py-3 border-b border-gray-3">
-                      <div>
-                        <p className="text-dark">Shipping Fee</p>
-                      </div>
-                      <div>
-                        <p className="text-dark text-right">$15.00</p>
-                      </div>
-                    </div>
-
-                    {/* <!-- total --> */}
-                    <div className="flex items-center justify-between pt-2">
-                      <div>
-                        <p className="font-medium text-lg text-dark">Total</p>
-                      </div>
-                      <div>
-                        <p className="font-medium text-lg text-dark text-right">
-                          $1072.00
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <Coupon />
-                <button
-                  type="submit"
-                  className="w-full flex justify-center font-medium text-white bg-blue py-3 px-6 rounded-md ease-out duration-200 hover:bg-blue-dark mt-7.5"
-                >
-                  Process to Checkout
-                </button>
-              </div>
+                    )}
+                  </button>
+                );
+              })}
             </div>
-          </form>
+          </div>
         </div>
-      </section>
-      <ModalBlling ref={refModalBilling} />
-    </>
-  );
-};
 
-export default Checkout;
+        {/* 💰 Order Summary */}
+        <div className="lg:col-span-1">
+          <OrderSummary
+            deliType={deliType}
+            productId={product.ID}
+            onOpenEstimateShipping={(params) => {
+              setEstimateParams(params);
+              setIsEstimateOpen(true);
+            }}
+          />
+        </div>
+      </div>
+
+      {isEstimateOpen && estimateParams && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+          <ShippingEstimator
+            onClose={() => setIsEstimateOpen(false)}
+            productId={data?.Data.ID}
+            initialCountry={estimateParams.initialCountry}
+            initialZip={estimateParams.initialZip}
+            onApply={(data) => {
+              if (estimateParams.onApply) {
+                estimateParams.onApply(data);
+              }
+              setIsEstimateOpen(false);
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}

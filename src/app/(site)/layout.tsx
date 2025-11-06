@@ -5,13 +5,12 @@ import "../css/style.css";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
-
-import ReduxProvider from "@/redux/provider";
 import { NextIntlClientProvider } from "next-intl";
 import { usePathname } from "next/navigation";
 import jpMessages from "@/locales/jp.json";
 import enMessages from "@/locales/en.json";
 import ScrollToTop from "@/components/Common/ScrollToTop";
+import { ReduxProvider } from "@/lib/store/provider";
 
 const messagesMap: Record<string, any> = {
   jp: jpMessages,
