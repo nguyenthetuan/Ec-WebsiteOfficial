@@ -1,26 +1,21 @@
 "use client";
 
+import useSWR from "swr";
 import MarketCard from "./MarketCard";
-import { Product } from "@/types/product";
 import Link from "next/link";
+import axios from "axios";
+import Loading from "@/components/UI/Loading";
 
-export default function Market({
-  market,
-  products,
-}: {
-  market: string;
-  products?: Product[];
-}) {
-  const hasError = !products || products.length === 0;
+const fetcher = (url) => axios.get(url).then((res) => res.data);
+
+export default function Market({ market }: { market: string }) {
+  const { data, isLoading, error } = useSWR(
+    `/api/product/search?market=${market}&pageIndex=1&pageSize=8`,
+    fetcher
+  );
 
   return (
-    <section
-      className="py-8"
-      data-evt="shop_section_impression"
-      data-props={`{"shop":"${market.toLowerCase()}","productCount":${
-        products?.length || 0
-      }}`}
-    >
+    <section className="py-8" data-evt="shop_section_impression">
       {/* Header always shown */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-3">
@@ -66,13 +61,17 @@ export default function Market({
       </div>
 
       {/* Products or fallback */}
-      {hasError ? (
+      {isLoading ? (
+        <div className="flex items-center justify-center py-10">
+          <Loading />
+        </div>
+      ) : error ? (
         <div className="border border-red-500/20 bg-red-500/5 text-red-300 py-10 text-center rounded-lg">
           ⚠️ Unable to load products from {market} at the moment.
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 md:gap-6 gap-4 pb-4 md:pb-0">
-          {products.map((product) => (
+          {data?.Data?.map((product) => (
             <MarketCard key={product.ID} item={product} />
           ))}
         </div>

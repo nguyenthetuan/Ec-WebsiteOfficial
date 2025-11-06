@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOrderDetail } from "@/lib/api/order";
 
-export async function GET(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET({ params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
 

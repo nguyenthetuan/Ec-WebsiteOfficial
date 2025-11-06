@@ -20,3 +20,12 @@ export interface CartData {
   TotalAmount: number;
   Products: CartProduct[];
 }
+export interface AddCartResponse {
+  Data: {
+    CartId: number;
+    TotalAmount: number;
+    TotalItems: number;
+  };
+  Message: string;
+  Success: boolean;
+}

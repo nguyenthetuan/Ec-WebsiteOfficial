@@ -2,6 +2,7 @@ import { getAllProducts, getProductDetail } from "@/lib/api/products";
 import type { Metadata } from "next";
 import ProductDetail from "@/components/ProductDetail";
 import type { Product } from "@/types/product";
+import { config } from "@/constants/config";
 
 export const dynamicParams = true;
 export const revalidate = 3600;
@@ -10,7 +11,8 @@ const SITE_URL = process.env.SITE_URL ?? "https://pakku.example.com";
 
 export async function generateStaticParams() {
   try {
-    const res = await getAllProducts({ pageIndex: "1", pageSize: "20" }); // smaller set
+    const token = (await config()).TOKEN;
+    const res = await getAllProducts({ pageIndex: "1", pageSize: "20" }, token); // smaller set
     const products = res?.Data?.Data || [];
     return products.map((p: any) => ({ id: p.ID.toString() }));
   } catch (err) {
@@ -24,8 +26,9 @@ export async function generateMetadata({
 }: {
   params: { id: string };
 }): Promise<Metadata> {
-  const id = params.id;
-  const product = (await getProductDetail(id))?.Data;
+  const id = await params.id;
+  const token = (await config()).TOKEN;
+  const product = (await getProductDetail(id, token))?.Data;
 
   if (!product) {
     return {
@@ -53,8 +56,9 @@ export default async function ProductDetailPage({
 }: {
   params: { id: string };
 }) {
-  const { id } = params;
-  const data = await getProductDetail(id);
+  const { id } = await params;
+  const token = (await config()).TOKEN;
+  const data = await getProductDetail(id, token);
   const product: Product = data?.Data;
   return <ProductDetail product={product} />;
 }
