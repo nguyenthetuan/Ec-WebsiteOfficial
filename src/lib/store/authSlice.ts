@@ -51,6 +51,8 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(loginUser.fulfilled, (state, action) => {
+        console.log("state", state);
+
         state.status = "succeeded";
         state.email = action.payload.email;
         state.token = action.payload.token;

@@ -1,18 +1,37 @@
 import request from "@/service/request";
 
-interface GetSupplierPagingParams {
+interface GetSearchHistorParams {
   userId: number;
+  startDate: string;
+  endDate: string;
   pageIndex: number;
   pageSize: number;
+  searchKeyword: string;
+  searchType: string;
 }
 
-const BASE_PATH = "/api/SearchHistory";
-export async function getSupplierPaging({
+const BASE_PATH = "api/SearchHistory";
+export async function getSearchHistoryPaging({
   userId,
+  startDate,
+  endDate,
   pageIndex,
   pageSize,
-}: GetSupplierPagingParams) {
-  const url = `${BASE_PATH}/getSearchHistory`;
-  const params = { userId, pageIndex, pageSize };
-  return await request.post(url, "", { params });
+  searchKeyword,
+  searchType,
+}: GetSearchHistorParams) {
+  const url = `${BASE_PATH}/getSearchHistoryPaging?userId=${userId}&searchKeyword=${searchKeyword}&searchType=${searchType}&pageIndex=${pageIndex}&pageSize=${pageSize}&startDate=${startDate}&endDate=${endDate}`;
+  return await request.post(url);
 }
+
+export async function deleteSearchHistory({ Ids }: any) {
+  const url = `${BASE_PATH}/deleteSearchHistories`;
+  return await request.post(url, Ids);
+}
+
+
+
+
+
+
+

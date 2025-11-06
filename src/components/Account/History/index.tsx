@@ -1,15 +1,134 @@
 "use client";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Clock,
-  Coins,
-  Settings,
-  TrendingUp,
-} from "lucide-react";
+import axios from "axios";
+import { useMemo, useState } from "react";
+import useSWR, { mutate } from "swr"; // thêm mutate ở đây
 import TableHistory from "./compoents/TableHistory";
-
+import moment from "moment";
+import SearchButtons from "./compoents/SearchButton";
+const fetcher = (url) => axios.get(url).then((res) => res);
 const HistoryPage = () => {
+  const [searchKeyword, setKeyword] = useState("");
+  const [pageIndex, setPageIndex] = useState(1);
+  const [searchType, setSearchType] = useState("");
+  console.log("searchType", searchType);
+  const pageSize = 10;
+  const [startDate, setStartDate] = useState("2025-10-31");
+  const [endDate, setEndDate] = useState(moment().format("YYYY-MM-DD"));
+  const [userId, setUserId] = useState(1);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [lastSelectedIndex, setLastSelectedIndex] = useState<string | null>(
+    null
+  );
+  const [checkAll, setCheckAll] = useState(false);
+  const handleCheckboxChange = (idSelect: string, e: React.MouseEvent) => {
+    const shiftKey = e.shiftKey;
+    const orderedIds = data?.data?.Data?.data?.map((item) => item.ID); // ✅ Tạo tại chỗ
+    setSelectedIds((prev) => {
+      if (shiftKey && lastSelectedIndex !== null) {
+        const startIndex = orderedIds.indexOf(lastSelectedIndex);
+        const endIndex = orderedIds.indexOf(idSelect);
+        if (startIndex === -1 || endIndex === -1) return prev;
+        const [start, end] =
+          startIndex < endIndex
+            ? [startIndex, endIndex]
+            : [endIndex, startIndex];
+
+        const range = orderedIds.slice(start, end + 1);
+        const merged = Array.from(new Set([...prev, ...range]));
+        return merged;
+      }
+      const isSelected = prev.includes(idSelect);
+      const newSelected = isSelected
+        ? prev.filter((id) => id !== idSelect)
+        : [...prev, idSelect];
+
+      if (isSelected) {
+        setLastSelectedIndex(null);
+      } else {
+        setLastSelectedIndex(idSelect);
+      }
+
+      return newSelected;
+    });
+
+    if (shiftKey) {
+      setLastSelectedIndex(idSelect);
+    }
+  };
+  const handleSelectAll = () => {
+    if (checkAll) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(data?.data?.Data?.data?.map((item) => item.ID));
+    }
+  };
+  const resetSelect = () => {
+    setSelectedIds([]);
+    setLastSelectedIndex(null);
+    setCheckAll(false);
+  };
+  const queryString = new URLSearchParams({
+    searchKeyword,
+    pageIndex: pageIndex.toString(),
+    pageSize: pageSize.toString(),
+    searchType,
+    startDate,
+    endDate,
+    userId: userId.toString(),
+  }).toString();
+  // ✅ useSWR gọi API có tham số
+  const {
+    data,
+    isLoading,
+    error,
+    mutate: mutateData,
+  } = useSWR(`/api/account/history?${queryString}`, fetcher);
+
+  const [selectedRange, setSelectRang] = useState(null);
+  const handleChange = (e) => {
+    const value = e.target.value;
+    const today = moment();
+    setSelectRang(value);
+    switch (value) {
+      case "all":
+        setStartDate("");
+        setEndDate("");
+        break;
+      case "7d":
+        setStartDate(today.clone().subtract(7, "days").format("YYYY-MM-DD"));
+        setEndDate(today.format("YYYY-MM-DD"));
+        break;
+      case "30d":
+        setStartDate(today.clone().subtract(30, "days").format("YYYY-MM-DD"));
+        setEndDate(today.format("YYYY-MM-DD"));
+        break;
+      default:
+        break;
+    }
+  };
+
+  const deleteSearchHistory = async (id) => {
+    try {
+      const idsToDelete = id ? [id] : selectedIds;
+      const res = await axios.post("/api/account/history", {
+        ids: idsToDelete,
+      });
+      if (res.status === 200) {
+        resetSelect();
+        await mutateData(); // ✅ refresh lại danh sách
+      } else {
+        alert("Failed to delete items.");
+      }
+    } catch (err) {
+      console.error("Delete error:", err);
+      alert("Error deleting history.");
+    }
+  };
+
+  const totalPage = useMemo(() => {
+    return Math.ceil(data?.data?.Data?.totalRow / data?.data?.Data?.pageSize);
+  }, [data]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex items-center justify-between mb-8">
@@ -64,127 +183,93 @@ const HistoryPage = () => {
       </div>
 
       <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-2xl p-6 mb-8">
-        <div className="flex-1 max-w-md">
-          <div className="relative">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-search absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/40"
+        <div className="flex-row flex">
+          <div className="flex-1 max-w-md">
+            <div className="relative">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="lucide lucide-search absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/40"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input
+                type="text"
+                placeholder="Search in history"
+                onChange={(text) => setKeyword(text.target.value)}
+                className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/40 focus-glow ring-0"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-4 ml-2">
+            <select
+              className="px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus-glow ring-0"
+              value={selectedRange}
+              onChange={handleChange}
             >
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.3-4.3"></path>
-            </svg>
-            <input
-              type="text"
-              placeholder="Search in history"
-              className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/40 focus-glow ring-0"
-            />
+              <option value="all">All time</option>
+              <option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="custom">Custom range</option>
+            </select>
+            {selectedRange === "custom" && (
+              <div className="flex space-x-2 text-white">
+                <input
+                  type="date"
+                  className="px-3 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus-glow ring-0 w-36"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                />
+                <input
+                  type="date"
+                  className="px-3 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus-glow ring-0 w-36"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                />
+              </div>
+            )}
+
+            <SearchButtons onClick={(btn) => setSearchType(btn)} />
           </div>
         </div>
-
-        <div className="flex flex-wrap gap-4 mt-4">
-          <select className="px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white focus-glow ring-0">
-            <option value="all">All time</option>
-            <option value="7d">Last 7 days</option>
-            <option value="30d">Last 30 days</option>
-            <option value="custom">Custom range</option>
-          </select>
-
-          <div className="flex space-x-2">
-            {/* Word Search */}
-            <button className="px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 bg-white/10 text-white/80 hover:bg-white/20">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-file-text w-4 h-4 text-blue-400"
-              >
-                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
-                <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
-                <path d="M10 9H8"></path>
-                <path d="M16 13H8"></path>
-                <path d="M16 17H8"></path>
-              </svg>
-              <span>Word Search</span>
-            </button>
-
-            {/* Photo Search */}
-            <button className="px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 bg-white/10 text-white/80 hover:bg-white/20">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-image w-4 h-4 text-green-400"
-              >
-                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
-                <circle cx="9" cy="9" r="2"></circle>
-                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
-              </svg>
-              <span>Photo Search</span>
-            </button>
-
-            {/* Category Browse */}
-            <button className="px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 bg-white/10 text-white/80 hover:bg-white/20">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-folder w-4 h-4 text-purple-400"
-              >
-                <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
-              </svg>
-              <span>Category Browse</span>
-            </button>
-
-            {/* URL Search */}
-            <button className="px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 bg-white/10 text-white/80 hover:bg-white/20">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-link w-4 h-4 text-orange-400"
-              >
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-              </svg>
-              <span>URL Search</span>
-            </button>
-          </div>
-        </div>
-        <div className="flex row items-center justify-between">
+        <div className="flex row items-center justify-between mt-5">
           <div className="text-white/70">Showing 1 of 1 searches</div>
           <div className="flex items-center space-x-2">
+            {selectedIds.length !== 0 && (
+              <button
+                onClick={() => deleteSearchHistory(null)}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center space-x-2"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  className="lucide lucide-trash2 w-4 h-4"
+                >
+                  <path d="M3 6h18"></path>
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                  <line x1="10" x2="10" y1="11" y2="17"></line>
+                  <line x1="14" x2="14" y1="11" y2="17"></line>
+                </svg>
+                <span>Delete selected</span>
+              </button>
+            )}
             <button className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors flex items-center space-x-2">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -249,7 +334,19 @@ const HistoryPage = () => {
           </div>
         </div>
       </div>
-      <TableHistory />
+      <TableHistory
+        data={data?.data?.Data}
+        handleCheckboxChange={handleCheckboxChange}
+        resetSelect={resetSelect}
+        selectedIds={selectedIds}
+        checkAll={checkAll}
+        deleteSearchHistory={deleteSearchHistory}
+        setCheckAll={setCheckAll}
+        handleSelectAll={handleSelectAll}
+        totalPage={totalPage}
+        pageIndex={pageIndex}
+        setPageIndex={setPageIndex}
+      />
     </div>
   );
 };

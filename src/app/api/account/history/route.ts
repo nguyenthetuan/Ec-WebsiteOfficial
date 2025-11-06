@@ -1,5 +1,10 @@
-import { NextResponse } from "next/server";
-import { getSupplierPaging } from "@/lib/api/searchHistory";
+import { NextRequest, NextResponse } from "next/server";
+import {
+  deleteSearchHistory,
+  getSearchHistoryPaging,
+} from "@/lib/api/searchHistory";
+import moment from "moment";
+import { bodyDeleteSearchHistory } from "@/types/searchHistory";
 
 export async function GET(req: Request) {
   try {
@@ -8,12 +13,56 @@ export async function GET(req: Request) {
     const pageIndex = Number(searchParams.get("pageIndex") || 1);
     const pageSize = Number(searchParams.get("pageSize") || 10);
 
-    const data = await getSupplierPaging({ userId, pageIndex, pageSize });
+    const startDate = String(
+      searchParams.get("startDate") || moment().format("YYYY-MM-DD")
+    );
+
+    const endDate = String(
+      searchParams.get("endDate") || moment().format("YYYY-MM-DD")
+    );
+    const searchKeyword = String(searchParams.get("searchKeyword") || "");
+    const searchType = String(searchParams.get("searchType") || "");
+    const data = await getSearchHistoryPaging({
+      userId,
+      startDate,
+      endDate,
+      pageIndex,
+      pageSize,
+      searchKeyword,
+      searchType,
+    });
     return NextResponse.json(data);
   } catch (error) {
     console.error("Error fetching search history:", error);
-    return NextResponse.json({ error: "Failed to fetch search history" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to fetch search history" },
+      { status: 500 }
+    );
   }
 }
+
+export async function POST(request: NextRequest) {
+  try {
+    const body: bodyDeleteSearchHistory = await request.json();
+    if (body.ids.length === 0) {
+      return NextResponse.json(
+        { error: "Failed to delete search history" },
+        { status: 400 }
+      );
+    }
+    const result = await deleteSearchHistory({ Ids: body.ids });
+    return NextResponse.json(result, { status: 200 });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: "Failed to delete search history", message: error.message },
+      { status: 500 }
+    );
+  }
+}
+
+
+
+
+
 
 
