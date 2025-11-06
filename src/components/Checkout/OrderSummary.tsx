@@ -5,7 +5,7 @@ import { useState } from "react";
 import useSWRMutation from "swr/mutation";
 import axios from "axios";
 import Loading from "../UI/Loading";
-import { clearCart } from "@/lib/store/cartSlice";
+import { decreaseTotalItems } from "@/lib/store/cartSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import PayPalButton from "../PayPal/PayPalButton";
@@ -98,7 +98,7 @@ const OrderSummary = ({
       }
       console.log(data.data);
 
-      dispatch(clearCart());
+      dispatch(decreaseTotalItems());
       router.push(`/thanks?orderCode=${data.data?.OrderCode ?? ""}`);
     } catch (err: any) {
       console.error("Checkout error:", err);

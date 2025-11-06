@@ -36,7 +36,9 @@ export const addToCart = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
-      return await addProductToCart(userId, productId);
+      const data = await addProductToCart(userId, productId);
+      if (data.Success === false) rejectWithValue(data.Message);
+      return data;
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to add to cart");
     }
@@ -103,6 +105,9 @@ const cartSlice = createSlice({
       state.TotalItems = cached.TotalItems || 0;
       state.TotalAmount = cached.TotalAmount || 0;
     },
+    decreaseTotalItems: (state) => {
+      state.TotalItems = state.TotalItems - 1;
+    },
   },
 
   extraReducers: (builder) => {
@@ -126,8 +131,9 @@ const cartSlice = createSlice({
 
       // 🟢 Add To Cart
       .addCase(addToCart.fulfilled, (state, action) => {
-        state.TotalItems = action.payload.TotalItems ?? state.TotalItems;
-        state.TotalAmount = action.payload.TotalAmount ?? state.TotalAmount;
+        state.TotalItems = action.payload.Data.TotalItems ?? state.TotalItems;
+        state.TotalAmount =
+          action.payload.Data.TotalAmount ?? state.TotalAmount;
 
         if (typeof window !== "undefined") {
           localStorage.setItem(
@@ -141,17 +147,14 @@ const cartSlice = createSlice({
         }
       })
 
-      // 🔴 Optimistic Remove From Cart
       .addCase(removeFromCart.pending, (state, action) => {
         const { productIds } = action.meta.arg;
 
-        // 🧩 Handle both nested and flat product structures safely
         state.Products = state.Products.filter((p) => {
-          const id = p.ProductId ?? p.Product?.ID;
+          const id = p.Product?.ID;
           return !productIds.includes(id);
         });
 
-        // 🧮 Update totals immediately
         state.TotalItems = state.Products.length;
         state.TotalAmount = state.Products.reduce(
           (sum, p) => sum + (p.TotalPrice || 0),
@@ -182,5 +185,6 @@ const cartSlice = createSlice({
   },
 });
 
-export const { clearCart, setCartFromCache } = cartSlice.actions;
+export const { clearCart, setCartFromCache, decreaseTotalItems } =
+  cartSlice.actions;
 export default cartSlice.reducer;
