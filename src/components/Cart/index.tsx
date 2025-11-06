@@ -13,9 +13,7 @@ import CartItem from "./CartItem";
 import Loading from "../UI/Loading";
 import { ArrowLeft } from "lucide-react";
 
-const USER_ID = 1;
-
-export default function Cart() {
+export default function Cart({ userId }: { userId: number }) {
   const dispatch = useDispatch<AppDispatch>();
   const { Products, TotalItems, status } = useSelector(
     (state: RootState) => state.cart
@@ -35,7 +33,7 @@ export default function Cart() {
     try {
       await dispatch(
         removeFromCart({
-          userId: USER_ID,
+          userId,
           productIds: [productId],
         })
       ).unwrap();
@@ -59,7 +57,7 @@ export default function Cart() {
         console.warn("Failed to parse cached cart:", err);
       }
     }
-    dispatch(fetchCart(USER_ID));
+    dispatch(fetchCart(userId));
   }, [dispatch]);
 
   useEffect(() => {

@@ -1,9 +1,10 @@
+import { config } from "@/constants/config";
 import { getWarehouseInventory } from "@/lib/api/warehouse";
 import { NextResponse } from "next/server";
 
 export async function GET(req: Request) {
   try {
-    const userId = "1";
+    const userId = (await config()).TOKEN;
     const { searchParams } = new URL(req.url);
 
     const status = searchParams.get("category") || "0";

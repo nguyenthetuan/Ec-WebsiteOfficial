@@ -1,3 +1,4 @@
+import { config } from "@/constants/config";
 import { getOrdersByUserId } from "@/lib/api/order";
 import { NextResponse } from "next/server";
 
@@ -6,7 +7,7 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
 
     const status = searchParams.get("status") || "0";
-    const userId = 1;
+    const userId = Number((await config()).TOKEN);
     const pageSize = searchParams.get("pageSize") || "10";
     const pageIndex = searchParams.get("pageIndex") || "1";
 

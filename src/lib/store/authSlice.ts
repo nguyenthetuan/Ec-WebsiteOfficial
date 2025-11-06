@@ -1,8 +1,10 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { persistor } from ".";
 
 interface AuthState {
   email: string | null;
   token: string | null;
+  userId: string | null;
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
 }
@@ -10,6 +12,7 @@ interface AuthState {
 const initialState: AuthState = {
   email: typeof window !== "undefined" ? localStorage.getItem("email") : null,
   token: typeof window !== "undefined" ? localStorage.getItem("token") : null,
+  userId: typeof window !== "undefined" ? localStorage.getItem("userId") : null,
   status: "idle",
   error: null,
 };
@@ -23,6 +26,7 @@ export const loginUser = createAsyncThunk(
       body: JSON.stringify({ email, password }),
     });
     const data = await res.json();
+
     if (!res.ok) throw new Error(data.message || "Login failed");
     return data;
   }
@@ -30,7 +34,7 @@ export const loginUser = createAsyncThunk(
 
 export const logoutUser = createAsyncThunk("auth/logoutUser", async () => {
   localStorage.removeItem("email");
-  localStorage.removeItem("token");
+  localStorage.removeItem("persist:root");
 });
 
 const authSlice = createSlice({
@@ -41,7 +45,6 @@ const authSlice = createSlice({
       state.email = null;
       state.token = null;
       localStorage.removeItem("email");
-      localStorage.removeItem("token");
     },
   },
   extraReducers: (builder) => {
@@ -55,7 +58,6 @@ const authSlice = createSlice({
         state.email = action.payload.email;
         state.token = action.payload.token;
         localStorage.setItem("email", action.payload.email);
-        localStorage.setItem("token", action.payload.token);
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.status = "failed";
@@ -64,6 +66,7 @@ const authSlice = createSlice({
       .addCase(logoutUser.fulfilled, (state) => {
         state.email = null;
         state.token = null;
+        state.userId = null;
       });
   },
 });
