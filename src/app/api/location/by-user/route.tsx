@@ -1,10 +1,11 @@
+import { config } from "@/constants/config";
 import { getLocationsByUser } from "@/lib/api/location";
 import { NextResponse } from "next/server";
 
 export async function GET() {
   try {
-    const userId = 1;
-    const data = await getLocationsByUser(userId);
+    const userId = (await config()).USER_ID;
+    const data = await getLocationsByUser(Number(userId));
     return NextResponse.json({ success: true, data: data }, { status: 200 });
   } catch (error: any) {
     return NextResponse.json(

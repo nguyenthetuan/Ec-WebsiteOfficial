@@ -2,7 +2,10 @@ import request from "@/service/request";
 import { RegisterData } from "@/types/auth";
 
 export async function loginUserApi(username: string, password: string) {
-  return await request.post("/api/Home/loginWeb", { username, password });
+  return await request.post("/api/Home/loginWeb", {
+    Username: username,
+    Password: password,
+  });
 }
 
 export async function registerApi(registerData: RegisterData) {

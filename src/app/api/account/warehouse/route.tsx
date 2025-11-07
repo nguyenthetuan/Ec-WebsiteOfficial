@@ -1,9 +1,10 @@
+import { config } from "@/constants/config";
 import { getWarehouseInventory } from "@/lib/api/warehouse";
 import { NextResponse } from "next/server";
 
 export async function GET(req: Request) {
   try {
-    const userId = "1";
+    const userId = (await config()).USER_ID;
     const { searchParams } = new URL(req.url);
 
     const status = searchParams.get("category") || "0";
@@ -19,10 +20,9 @@ export async function GET(req: Request) {
       pageSize,
     });
 
-    // If getOrdersByUserId returns nothing or undefined
-    const safeResult = result || [];
+    console.log("RESPONSE: ", result);
 
-    return NextResponse.json({ success: true, data: safeResult });
+    return NextResponse.json({ success: true, data: result });
   } catch (error: any) {
     console.error("Error fetching warehouse inventory:", error);
     return NextResponse.json(

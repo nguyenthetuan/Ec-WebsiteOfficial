@@ -79,7 +79,7 @@ const ShippingAddressList = () => {
             <Loading />
           </div>
         ) : (
-          data.map((address) => (
+          data?.map((address) => (
             <ShippingAddressCard
               key={address.ID}
               address={address}

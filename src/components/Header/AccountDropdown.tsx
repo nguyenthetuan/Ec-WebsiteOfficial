@@ -1,5 +1,6 @@
 import { AppDispatch } from "@/lib/store";
 import { logoutUser } from "@/lib/store/authSlice";
+import { clearCart } from "@/lib/store/cartSlice";
 import Link from "next/link";
 import { useDispatch } from "react-redux";
 
@@ -9,6 +10,7 @@ export default function AccountDropdown() {
   const handleLogout = async () => {
     try {
       await dispatch(logoutUser()).unwrap();
+      dispatch(clearCart());
       window.location.href = "/";
     } catch (err) {
       console.error("Logout failed:", err);

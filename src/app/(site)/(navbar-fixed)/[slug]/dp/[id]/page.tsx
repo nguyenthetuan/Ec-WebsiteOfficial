@@ -2,6 +2,9 @@ import { getAllProducts, getProductDetail } from "@/lib/api/products";
 import type { Metadata } from "next";
 import ProductDetail from "@/components/ProductDetail";
 import type { Product } from "@/types/product";
+import { config } from "@/constants/config";
+import { getReviewsByProductId } from "@/lib/api/review";
+import { Review } from "@/types/review";
 
 export const dynamicParams = true;
 export const revalidate = 3600;
@@ -10,8 +13,8 @@ const SITE_URL = process.env.SITE_URL ?? "https://pakku.example.com";
 
 export async function generateStaticParams() {
   try {
-    const res = await getAllProducts({ pageIndex: "1", pageSize: "20" }); // smaller set
-    const products = res?.Data?.Data || [];
+    const res = await getAllProducts({ pageIndex: "1", pageSize: "20" });
+    const products = res?.Data || [];
     return products.map((p: any) => ({ id: p.ID.toString() }));
   } catch (err) {
     console.error("⚠️ Failed to generate static params:", err);
@@ -24,7 +27,7 @@ export async function generateMetadata({
 }: {
   params: { id: string };
 }): Promise<Metadata> {
-  const id = params.id;
+  const { id } = await params;
   const product = (await getProductDetail(id))?.Data;
 
   if (!product) {
@@ -53,8 +56,11 @@ export default async function ProductDetailPage({
 }: {
   params: { id: string };
 }) {
-  const { id } = params;
-  const data = await getProductDetail(id);
-  const product: Product = data?.Data;
-  return <ProductDetail product={product} />;
+  const { id } = await params;
+  const token = (await config()).TOKEN;
+  const productData = await getProductDetail(id);
+  const reviewData = await getReviewsByProductId(id);
+  const product: Product = productData?.Data;
+  const reviews: Review[] = reviewData;
+  return <ProductDetail product={product} reviews={reviews} />;
 }

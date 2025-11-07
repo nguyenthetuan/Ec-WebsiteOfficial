@@ -3,14 +3,16 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 interface AuthState {
   email: string | null;
   token: string | null;
-  status: "idle" | "loading" | "succeeded" | "failed";
+  userId: string | null;
+  loading: boolean;
   error: string | null;
 }
 
 const initialState: AuthState = {
   email: typeof window !== "undefined" ? localStorage.getItem("email") : null,
   token: typeof window !== "undefined" ? localStorage.getItem("token") : null,
-  status: "idle",
+  userId: typeof window !== "undefined" ? localStorage.getItem("userId") : null,
+  loading: false,
   error: null,
 };
 
@@ -23,6 +25,7 @@ export const loginUser = createAsyncThunk(
       body: JSON.stringify({ email, password }),
     });
     const data = await res.json();
+
     if (!res.ok) throw new Error(data.message || "Login failed");
     return data;
   }
@@ -30,7 +33,7 @@ export const loginUser = createAsyncThunk(
 
 export const logoutUser = createAsyncThunk("auth/logoutUser", async () => {
   localStorage.removeItem("email");
-  localStorage.removeItem("token");
+  localStorage.removeItem("persist:root");
 });
 
 const authSlice = createSlice({
@@ -41,31 +44,28 @@ const authSlice = createSlice({
       state.email = null;
       state.token = null;
       localStorage.removeItem("email");
-      localStorage.removeItem("token");
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(loginUser.pending, (state) => {
-        state.status = "loading";
+        state.loading = true;
         state.error = null;
       })
       .addCase(loginUser.fulfilled, (state, action) => {
-        console.log("state", state);
-
-        state.status = "succeeded";
+        state.loading = false;
         state.email = action.payload.email;
         state.token = action.payload.token;
         localStorage.setItem("email", action.payload.email);
-        localStorage.setItem("token", action.payload.token);
       })
       .addCase(loginUser.rejected, (state, action) => {
-        state.status = "failed";
+        state.loading = false;
         state.error = action.error.message || "Login failed";
       })
       .addCase(logoutUser.fulfilled, (state) => {
         state.email = null;
         state.token = null;
+        state.userId = null;
       });
   },
 });

@@ -1,5 +1,5 @@
 import request from "@/service/request";
-import { CartData } from "@/types/cart";
+import { AddCartResponse, CartData } from "@/types/cart";
 
 const BASE_PATH = "/api/Cart";
 
@@ -8,7 +8,7 @@ export async function getCart(userId: number) {
 }
 
 export async function addProductToCart(userId: number, productId: number) {
-  return request.post<CartData>(
+  return request.post<AddCartResponse>(
     `${BASE_PATH}/addProductToCart`,
     {},
     { userId, productId }

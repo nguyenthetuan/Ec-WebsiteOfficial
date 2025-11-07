@@ -1,10 +1,7 @@
 import { getProductDetail } from "@/lib/api/products";
 import { NextResponse } from "next/server";
 
-export async function GET(
-  req: Request,
-  { params }: { params: { id: string } }
-) {
+export async function GET({ params }: { params: { id: string } }) {
   try {
     const { id } = await params;
 

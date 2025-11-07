@@ -1,5 +1,6 @@
 // src/app/cart/page.tsx
 import Cart from "@/components/Cart";
+import { config } from "@/constants/config";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function CartPage() {
-  return <Cart />;
+export default async function CartPage() {
+  const userId = (await config()).USER_ID;
+  return <Cart userId={userId} />;
 }

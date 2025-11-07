@@ -1,27 +1,18 @@
 import axios, { AxiosError, AxiosRequestConfig } from "axios";
-import { toast } from "react-toastify";
 
 // 🌐 Base URL (must end with slash)
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "";
-console.log("BASE_URL:", BASE_URL);
 
 const instance = axios.create({
   baseURL: BASE_URL,
   headers: { "Content-Type": "application/json" },
-  withCredentials: false, // set to true if your .NET backend uses cookies/sessions
-  timeout: 15000, // optional: 15s timeout to avoid hanging requests
+  withCredentials: false,
+  timeout: 15000,
 });
 
-// ✅ Attach token to every request
+// Add console.log at the TOP of the interceptor
 instance.interceptors.request.use(
   (config) => {
-    if (typeof window !== "undefined") {
-      const token = localStorage.getItem("token");
-      if (token) {
-        config.headers = config.headers || {};
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    }
     return config;
   },
   (error) => Promise.reject(error)
@@ -97,13 +88,6 @@ const request = {
   ): Promise<T> => {
     try {
       const isFormData = data instanceof FormData;
-
-      if (isFormData) {
-        for (const [k, v] of data.entries()) console.log(`   ${k}:`, v);
-      } else {
-        console.log("   JSON body:", data);
-      }
-
       const res = await instance.post(url, data, {
         params,
         ...config,
@@ -115,7 +99,6 @@ const request = {
         },
       });
 
-      console.log("✅ POST success:", res.status, res.data);
       return res.data as T;
     } catch (error) {
       console.error("❌ POST error caught in request.ts:", error);

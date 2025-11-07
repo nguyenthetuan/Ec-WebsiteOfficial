@@ -21,10 +21,7 @@ const postAddress = async (url: string, { arg }: { arg: AddLocation }) => {
 };
 
 const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
-  const USER_ID = 1;
-
   const [formData, setFormData] = useState<AddLocation>({
-    UserId: USER_ID,
     Address1: "",
     Address2: "",
     City: "",
@@ -54,7 +51,6 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
   useEffect(() => {
     if (!isOpen) {
       setFormData({
-        UserId: USER_ID,
         Address1: "",
         Address2: "",
         City: "",

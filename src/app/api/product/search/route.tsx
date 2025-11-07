@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAllProducts } from "@/lib/api/products";
+import { config } from "@/constants/config";
 
 export async function GET(req: Request) {
   try {

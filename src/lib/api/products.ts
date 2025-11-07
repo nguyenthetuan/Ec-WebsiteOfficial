@@ -25,8 +25,8 @@ export async function getProductDetail(
 ): Promise<ApiResponse<Product>> {
   return await request.get(`${BASE_PATH}/getProductDetail`, { id });
 }
-export async function getDHLDetails(
-  id: string
-): Promise<ApiResponse<Product>> {
+
+/* -----------------------------  GET DHL RATES  ----------------------------- */
+export async function getDHLDetails(id: string): Promise<ApiResponse<Product>> {
   return await request.get(`${BASE_PATH}/getProductDetailDHL?id=${id}`);
 }

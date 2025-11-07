@@ -3,7 +3,7 @@ import request from "@/service/request";
 const BASE_PATH = "/api/WareHouse";
 
 interface SearchParams {
-  id: string;
+  id: number;
   status: string;
   nameSearch: string;
   pageSize: string;
@@ -12,7 +12,6 @@ interface SearchParams {
 
 /* -----------------------------  GET ALL INVENTORY IN WAREHOUSE ----------------------------- */
 export async function getWarehouseInventory(searchParams: SearchParams) {
-  console.log("Search params: ", searchParams);
   return request.get(`${BASE_PATH}/user`, searchParams);
 }
 

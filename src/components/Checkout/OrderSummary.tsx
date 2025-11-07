@@ -5,14 +5,13 @@ import { useState } from "react";
 import useSWRMutation from "swr/mutation";
 import axios from "axios";
 import Loading from "../UI/Loading";
-import { clearCart } from "@/lib/store/cartSlice";
+import { decreaseTotalItems } from "@/lib/store/cartSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import PayPalButton from "../PayPal/PayPalButton";
 import PayPalProvider from "../PayPal/PayPalProvider";
 import { Checkout, CheckoutResponse, OrderSummaryProps } from "@/types/order";
 import useSWR from "swr";
-import ShippingAddressModal from "./ShippingAddressModal";
 
 const paymentOptions = [
   {
@@ -44,7 +43,6 @@ const fetcher = (url) => axios.get(url).then((res) => res.data.data);
 const OrderSummary = ({
   deliType,
   onOpenEstimateShipping,
-  productId,
 }: OrderSummaryProps) => {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -58,11 +56,8 @@ const OrderSummary = ({
     height: 0,
   });
   const [hasEstimated, setHasEstimated] = useState(false);
-  const [openShipping, setOpenShipping] = useState(false);
 
-  const { Products, TotalAmount } = useSelector(
-    (state: RootState) => state.cart
-  );
+  const { product } = useSelector((state: RootState) => state.checkout);
 
   const { trigger, isMutating } = useSWRMutation(
     "/api/checkout",
@@ -85,8 +80,7 @@ const OrderSummary = ({
       );
 
       const data = await trigger({
-        userId: 1,
-        productId,
+        productId: product.ID,
         shippingAddressId: defaultLoc.ID,
         paymentMethod: selectedPayment,
         shipFee: shippingCost,
@@ -96,13 +90,11 @@ const OrderSummary = ({
       if (!data?.success) {
         return;
       }
-      console.log(data.data);
 
-      dispatch(clearCart());
+      dispatch(decreaseTotalItems());
       router.push(`/thanks?orderCode=${data.data?.OrderCode ?? ""}`);
     } catch (err: any) {
       console.error("Checkout error:", err);
-      alert(err?.response?.data?.message || err?.message || "Checkout failed.");
     }
   };
 
@@ -118,7 +110,7 @@ const OrderSummary = ({
             <div className="flex justify-between items-center">
               <span className="text-white/70">Paypal</span>
               <span className="font-bold text-white">
-                ${TotalAmount?.toFixed(2) || "0.00"}
+                ${product.Price.toFixed(2) || "0.00"}
               </span>
             </div>
           )}
@@ -258,15 +250,18 @@ const OrderSummary = ({
               <span className="text-white">Total</span>
               <span className="neo-gradient pixel-font">
                 $
-                {(
-                  (TotalAmount || 0) +
-                  (selectedRate &&
-                  deliType === "direct" &&
-                  selectedRate.totalPrice &&
-                  selectedRate.totalPrice[0]
-                    ? parseFloat(selectedRate.totalPrice[0].price)
-                    : 0)
-                ).toFixed(2)}
+                {Number(
+                  (product.Price || 0) +
+                    (selectedRate &&
+                    deliType === "direct" &&
+                    selectedRate.totalPrice &&
+                    selectedRate.totalPrice[0]
+                      ? parseFloat(selectedRate.totalPrice[0].price)
+                      : 0)
+                ).toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
               </span>
             </div>
           </div>
@@ -284,7 +279,7 @@ const OrderSummary = ({
           </p>
         </div>
 
-        <div className="space-y-4 mb-6">
+        <div className="space-y-4 my-6">
           <h3 className="text-xl font-bold text-white pixel-font">
             Payment Method
           </h3>
@@ -328,7 +323,7 @@ const OrderSummary = ({
               <PayPalProvider>
                 <PayPalButton
                   amount={
-                    TotalAmount +
+                    product.Price +
                     (selectedRate &&
                     selectedRate.totalPrice &&
                     selectedRate.totalPrice[0]
@@ -336,12 +331,6 @@ const OrderSummary = ({
                       : 0)
                   }
                   userId={1}
-                  products={Products.map((p) => ({
-                    productId: p.Product.ID,
-                    quantity: p.Quantity,
-                    unitPrice: p.Product.Price,
-                    totalPrice: p.Product.Price * p.Quantity,
-                  }))}
                   shippingMethod={
                     selectedRate
                       ? selectedRate.productName ||
@@ -368,7 +357,7 @@ const OrderSummary = ({
                 />
               </PayPalProvider>
             </div>
-          ) : (
+          ) : selectedPayment === "CreditCard" ? (
             <div className="space-y-3">
               <div className="rounded-lg border border-cyan-400/40 bg-cyan-500/10 p-3 text-sm text-white/80">
                 Online payments support 3D Secure. Enter the one-time code on
@@ -397,62 +386,9 @@ const OrderSummary = ({
                 />
               </div>
             </div>
-          )}
-        </div>
-
-        <div className="space-y-4 mb-6">
-          <h3 className="text-xl font-bold text-white pixel-font">
-            Shipping Address
-          </h3>
-          {locationDataIsLoading ? (
-            <div className="flex items-center justify-center py-5">
-              <Loading />
-            </div>
           ) : (
-            (() => {
-              const defaultLoc = locationData?.find(
-                (location) => location.IsDefault === true
-              );
-
-              if (!defaultLoc) {
-                return (
-                  <p className="text-white/60 text-sm">
-                    No default shipping address found.
-                  </p>
-                );
-              }
-
-              return (
-                <div className="w-full text-left p-4 rounded-lg border-2 transition-all mb-2 border-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20">
-                  <div className="flex items-start justify-between mb-2">
-                    <span className="font-bold text-white">
-                      Default Shipping Address
-                    </span>
-                    <span className="w-5 h-5 bg-cyan-500 rounded-full flex items-center justify-center">
-                      <span className="text-black text-xs">✓</span>
-                    </span>
-                  </div>
-
-                  <div className="text-sm text-white/80 leading-relaxed">
-                    <p className="truncate-2-lines">{defaultLoc.Address1}</p>
-                    {defaultLoc.Address2 && (
-                      <p className="truncate-2-lines">{defaultLoc.Address2}</p>
-                    )}
-                    <p>
-                      {defaultLoc.City}, {defaultLoc.Country}
-                    </p>
-                    <p>Postal Code: {defaultLoc.PostalCode}</p>
-                  </div>
-                </div>
-              );
-            })()
+            <></>
           )}
-          <p
-            onClick={() => setOpenShipping(true)}
-            className="underline cursor-pointer text-blue-500"
-          >
-            Select another shipping address
-          </p>
         </div>
 
         <div className="space-y-4">
@@ -484,14 +420,6 @@ const OrderSummary = ({
 
         {/* SHIPPING ADDRESS MODAL */}
       </div>
-      {!locationDataIsLoading && (
-        <ShippingAddressModal
-          isOpen={openShipping}
-          onClose={() => setOpenShipping(false)}
-          shippingAddress={locationData}
-          refetch={mutate}
-        />
-      )}
     </>
   );
 };
