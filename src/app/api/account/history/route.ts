@@ -13,13 +13,15 @@ export async function GET(req: Request) {
     const pageIndex = Number(searchParams.get("pageIndex") || 1);
     const pageSize = Number(searchParams.get("pageSize") || 10);
 
-    const startDate = String(
-      searchParams.get("startDate") || moment().format("YYYY-MM-DD")
-    );
+    const startDate =
+      searchParams.get("startDate") === null
+        ? null
+        : String(searchParams.get("startDate"));
 
-    const endDate = String(
-      searchParams.get("endDate") || moment().format("YYYY-MM-DD")
-    );
+    const endDate =
+      searchParams.get("endDate") === "null"
+        ? null
+        : String(searchParams.get("endDate"));
     const searchKeyword = String(searchParams.get("searchKeyword") || "");
     const searchType = String(searchParams.get("searchType") || "");
     const data = await getSearchHistoryPaging({
@@ -59,10 +61,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-
-
-
-
-
-
-

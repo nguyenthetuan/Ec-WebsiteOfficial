@@ -1,6 +1,30 @@
 export interface OrderSummaryProps {
-  number: number;
   deliType: "direct" | "store" | "PayPal";
+  productId: number;
+  onOpenEstimateShipping?: (params: {
+    initialCountry?: string;
+    initialZip?: string;
+    onApply?: (data: {
+      country: string;
+      city: string;
+      zip: string;
+      weight: number;
+      length: number;
+      width: number;
+      height: number;
+      rates: any[];
+      selectedRate?: any;
+    }) => void;
+  }) => void;
+}
+
+export interface Checkout {
+  userId: number;
+  productId: number;
+  shippingAddressId: number;
+  paymentMethod: string;
+  shipFee: number;
+  deliveryMethod: number;
 }
 
 export interface CheckoutPayload {
@@ -103,4 +127,11 @@ export interface OrderDetail {
   ID: number;
   OrderCode: string;
   TrackingNumber: string;
+}
+
+export interface OrderByUserParams {
+  userId: number;
+  status: number;
+  pageIndex: number;
+  pageSize: number;
 }

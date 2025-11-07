@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const searchButtons = [
   {
     key: "word",
@@ -84,19 +86,41 @@ const searchButtons = [
   },
 ];
 
-export default function SearchButtons(props) {
+export default function SearchButtons({ onChange, setPage }) {
+  const [selectedKeys, setSelectedKeys] = useState([]);
+
+  const handleClick = (key) => {
+    setSelectedKeys((prev) => {
+      const newKeys = prev.includes(key)
+        ? prev.filter((item) => item !== key)
+        : [...prev, key];
+      setPage(1);
+      // ✅ Gửi danh sách ra component cha
+      onChange?.(newKeys);
+      return newKeys;
+    });
+  };
+
   return (
     <div className="flex space-x-2 items-center">
-      {searchButtons.map((btn, index) => (
-        <button
-          key={index}
-          className={`h-13 px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 bg-white/10 text-white/80 hover:bg-white/20`}
-          onClick={() => props.onClick(btn.key)}
-        >
-          <span className={btn.color}>{btn.icon}</span>
-          <span>{btn.label}</span>
-        </button>
-      ))}
+      {searchButtons.map((btn, index) => {
+        const isSelected = selectedKeys.includes(btn.key);
+        return (
+          <button
+            key={index}
+            className={`h-13 px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 bg-white/10 text-white/80 hover:bg-white/20`}
+            style={{
+              backgroundColor: isSelected
+                ? "rgb(6 182 212 / var(--tw-bg-opacity, 1))" // ✅ màu cyan khi được chọn
+                : "rgba(255,255,255,0.1)", // màu mờ khi chưa chọn
+            }}
+            onClick={() => handleClick(btn.key)}
+          >
+            <span className={btn.color}>{btn.icon}</span>
+            <span>{btn.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

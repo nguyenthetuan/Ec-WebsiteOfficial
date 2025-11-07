@@ -1,9 +1,7 @@
-import { useEffect } from "react";
 import React, { ReactNode } from "react";
 
 interface ModalProps {
   isOpen: boolean;
-  onClose?: () => void;
   children: ReactNode;
   width?: number | string;
   height?: number | string;
@@ -12,27 +10,11 @@ interface ModalProps {
 
 const Modal: React.FC<ModalProps> = ({
   isOpen,
-  onClose,
   children,
   width = "auto",
   height = "auto",
   className = "",
 }) => {
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (!(event.target as HTMLElement).closest(".modal-content")) {
-        if (onClose) onClose();
-      }
-    }
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen, onClose]);
-
   return (
     <div
       className={`${

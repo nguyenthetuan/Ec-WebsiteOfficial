@@ -1,16 +1,17 @@
 "use client";
 import axios from "axios";
-import { useMemo, useState } from "react";
-import useSWR, { mutate } from "swr"; // thêm mutate ở đây
+import { useCallback, useMemo, useState } from "react";
+import useSWR, { mutate } from "swr";
 import TableHistory from "./compoents/TableHistory";
 import moment from "moment";
 import SearchButtons from "./compoents/SearchButton";
+import * as XLSX from "xlsx";
+
 const fetcher = (url) => axios.get(url).then((res) => res);
 const HistoryPage = () => {
   const [searchKeyword, setKeyword] = useState("");
   const [pageIndex, setPageIndex] = useState(1);
   const [searchType, setSearchType] = useState("");
-  console.log("searchType", searchType);
   const pageSize = 10;
   const [startDate, setStartDate] = useState("2025-10-31");
   const [endDate, setEndDate] = useState(moment().format("YYYY-MM-DD"));
@@ -62,6 +63,25 @@ const HistoryPage = () => {
       setSelectedIds(data?.data?.Data?.data?.map((item) => item.ID));
     }
   };
+
+  const handDeleteAll = async () => {
+    try {
+      const ids = data?.data?.Data?.data?.map((item) => item.ID);
+      const res = await axios.post("/api/account/history", {
+        ids: ids,
+      });
+      if (res.status === 200) {
+        resetSelect();
+        await mutateData(); // ✅ refresh lại danh sách
+      } else {
+        alert("Failed to delete items.");
+      }
+    } catch (err) {
+      console.error("Delete error:", err);
+      alert("Error deleting history.");
+    }
+  };
+
   const resetSelect = () => {
     setSelectedIds([]);
     setLastSelectedIndex(null);
@@ -83,7 +103,6 @@ const HistoryPage = () => {
     error,
     mutate: mutateData,
   } = useSWR(`/api/account/history?${queryString}`, fetcher);
-
   const [selectedRange, setSelectRang] = useState(null);
   const handleChange = (e) => {
     const value = e.target.value;
@@ -91,8 +110,8 @@ const HistoryPage = () => {
     setSelectRang(value);
     switch (value) {
       case "all":
-        setStartDate("");
-        setEndDate("");
+        setStartDate(null);
+        setEndDate(null);
         break;
       case "7d":
         setStartDate(today.clone().subtract(7, "days").format("YYYY-MM-DD"));
@@ -126,8 +145,40 @@ const HistoryPage = () => {
   };
 
   const totalPage = useMemo(() => {
-    return Math.ceil(data?.data?.Data?.totalRow / data?.data?.Data?.pageSize);
+    return Math.ceil(data?.data?.Data?.totalRow / pageSize);
   }, [data]);
+
+  const exportSearchHistoryToExcel = useCallback(
+    (data) => {
+      console.log("data", data?.Data?.data?.length);
+
+      if (!data?.data.Data?.data?.length) {
+        alert("Không có dữ liệu để xuất Excel");
+        return;
+      }
+
+      const items = data.data.Data.data;
+
+      // Chuẩn bị dữ liệu cho Excel
+      const formattedData = items.map((item) => ({
+        Date: new Date(item.SearchDate).toLocaleString("vi-VN"),
+        Type: item.SearchType,
+        Query: item.SearchTerm,
+      }));
+
+      // Tạo worksheet và workbook
+      const worksheet = XLSX.utils.json_to_sheet(formattedData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "SearchHistory");
+
+      // Ghi trực tiếp ra file (Không cần file-saver)
+      XLSX.writeFile(
+        workbook,
+        `SearchHistory_${new Date().toISOString().split("T")[0]}.xlsx`
+      );
+    },
+    [data]
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -238,7 +289,10 @@ const HistoryPage = () => {
               </div>
             )}
 
-            <SearchButtons onClick={(btn) => setSearchType(btn)} />
+            <SearchButtons
+              onChange={(btn) => setSearchType(btn)}
+              setPage={setPageIndex}
+            />
           </div>
         </div>
         <div className="flex row items-center justify-between mt-5">
@@ -270,7 +324,10 @@ const HistoryPage = () => {
                 <span>Delete selected</span>
               </button>
             )}
-            <button className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors flex items-center space-x-2">
+            <button
+              onClick={() => exportSearchHistoryToExcel(data)}
+              className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors flex items-center space-x-2"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -310,7 +367,10 @@ const HistoryPage = () => {
               <span>JSON</span>
             </button>
 
-            <button className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center space-x-2">
+            <button
+              onClick={handDeleteAll}
+              className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center space-x-2"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"

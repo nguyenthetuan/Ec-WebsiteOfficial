@@ -13,6 +13,12 @@
   --neo-glow-o3: 0.35;
 }
 
+* {
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(103, 232, 249, 0.6) rgba(0, 0, 0, 0.2);
+}
+
 @layer base {
   html {
     @apply scroll-smooth;

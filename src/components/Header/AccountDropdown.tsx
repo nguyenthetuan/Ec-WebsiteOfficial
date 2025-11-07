@@ -17,26 +17,28 @@ export default function AccountDropdown() {
   return (
     <div className="absolute right-0 top-full mt-2 w-56 bg-black/90 border border-cyan-500/30 rounded-lg shadow-lg overflow-hidden">
       <div className="p-2">
-        <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
-          <div className="flex items-center space-x-2">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-user w-4 h-4"
-            >
-              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-            <span>Profile</span>
-          </div>
-        </button>
+        <Link href={"/account/profile"}>
+          <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
+            <div className="flex items-center space-x-2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="lucide lucide-user w-4 h-4"
+              >
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span>Profile</span>
+            </div>
+          </button>
+        </Link>
 
         <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
           <div className="flex items-center justify-between">
@@ -69,27 +71,28 @@ export default function AccountDropdown() {
             </div>
           </div>
         </button>
-
-        <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
-          <div className="flex items-center space-x-2">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-clock w-4 h-4"
-            >
-              <circle cx="12" cy="12" r="10"></circle>
-              <polyline points="12 6 12 12 16 14"></polyline>
-            </svg>
-            <span>Search History</span>
-          </div>
-        </button>
+        <Link href="/account/history">
+          <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
+            <div className="flex items-center space-x-2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="lucide lucide-clock w-4 h-4"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>Search History</span>
+            </div>
+          </button>
+        </Link>
 
         <Link href="/account/orders">
           <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">

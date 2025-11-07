@@ -17,31 +17,31 @@ interface AlertProps {
 
 const colors: Record<
   Severity,
-  { bg: string; border: string; text: string; icon: string }
+  { base: string; border: string; text: string; glow: string }
 > = {
   success: {
-    bg: "bg-[#1b5e20]", // deep green (MUI dark success)
-    border: "border-[#2e7d32]",
-    text: "text-[#e8f5e9]",
-    icon: "text-[#81c784]",
+    base: "bg-emerald-500/10", // was 15% → now 35% for stronger color
+    border: "border-emerald-400",
+    text: "text-emerald-300",
+    glow: "shadow-[0_0_20px_rgba(16,185,129,0.45)]",
   },
   info: {
-    bg: "bg-[#0d47a1]", // deep blue
-    border: "border-[#1565c0]",
-    text: "text-[#e3f2fd]",
-    icon: "text-[#64b5f6]",
+    base: "bg-blue-500/10",
+    border: "border-blue-400",
+    text: "text-blue-300",
+    glow: "shadow-[0_0_20px_rgba(59,130,246,0.45)]",
   },
   warning: {
-    bg: "bg-[#f57f17]", // amber tone
-    border: "border-[#fbc02d]",
-    text: "text-[#fff8e1]",
-    icon: "text-[#ffe082]",
+    base: "bg-amber-500/10",
+    border: "border-amber-400",
+    text: "text-amber-300",
+    glow: "shadow-[0_0_20px_rgba(245,158,11,0.45)]",
   },
   error: {
-    bg: "bg-[#b71c1c]", // deep red
-    border: "border-[#d32f2f]",
-    text: "text-[#ffebee]",
-    icon: "text-[#ef9a9a]",
+    base: "bg-red-500/10",
+    border: "border-red-400",
+    text: "text-red-300",
+    glow: "shadow-[0_0_20px_rgba(239,68,68,0.45)]",
   },
 };
 
@@ -76,7 +76,7 @@ const icons: Record<Severity, JSX.Element> = {
       <path d="M1 21h22L12 2 1 21Zm12-3h-2v-2h2v2Zm0-4h-2v-4h2v4Z" />
     </svg>
   ),
-  error: <CircleAlert color="red" />,
+  error: <CircleAlert className="w-5 h-5 text-red-300" />,
 };
 
 export default function Alert({
@@ -84,7 +84,7 @@ export default function Alert({
   title,
   children,
   onClose,
-  autoHideDuration,
+  autoHideDuration = 3000,
   closable = true,
   className = "",
 }: AlertProps) {
@@ -109,10 +109,10 @@ export default function Alert({
 
   return (
     <div
-      className={`flex items-center gap-3 px-4 py-3 rounded-md border shadow-md ${color.bg} ${color.border} ${color.text} ${className}`}
+      className={`flex items-start gap-3 px-4 py-3 rounded-xl border backdrop-blur-md transition-all ${color.base} ${color.border} ${color.text} ${color.glow} ${className}`}
     >
-      <div className={`${color.icon} mt-0.5`}>{icons[severity]}</div>
-      <div className="flex-1 text-sm leading-relaxed">
+      <div className="mt-0.5">{icons[severity]}</div>
+      <div className="flex-1 leading-relaxed">
         {title && <div className="font-semibold mb-0.5">{title}</div>}
         <div>{children}</div>
       </div>
@@ -122,7 +122,7 @@ export default function Alert({
             setOpen(false);
             onClose?.();
           }}
-          className="text-white/70 hover:text-white transition"
+          className="text-white/70 hover:text-white transition text-sm font-bold"
         >
           ✕
         </button>

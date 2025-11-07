@@ -4,18 +4,21 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "https://thumbnail.image.rakuten.co.jp",
-      },
-      {
-        protocol: "https",
-        hostname: "https://item-shopping.c.yimg.jp",
+        hostname: "**",
       },
     ],
-    domains: [
-      "thumbnail.image.rakuten.co.jp",
-      "item-shopping.c.yimg.jp",
-      "images.pexels.com",
-    ],
+  },
+  // Add service worker support
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        net: false,
+        tls: false,
+      };
+    }
+    return config;
   },
 };
 

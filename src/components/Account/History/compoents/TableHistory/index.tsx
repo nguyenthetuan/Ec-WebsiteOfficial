@@ -8,10 +8,23 @@ import {
   TrendingUp,
 } from "lucide-react";
 import moment from "moment";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { getAllCategories } from "@/lib/api/category";
+import useSWR from "swr";
+
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "";
 const TableHistory = (props) => {
-  const data = props?.data?.data;
+  const history = props?.data?.data;
+  const router = useRouter();
+  const { data, error, isLoading } = useSWR(
+    ["/api/category", { pageSize: 10, pageIndex: 1 }],
+    async ([, params]) => await getAllCategories(params),
+    { revalidateOnFocus: false, dedupingInterval: 30000 }
+  );
+
+  const categories = data?.Data || [];
+
   const {
     handleCheckboxChange,
     checkAll,
@@ -26,7 +39,7 @@ const TableHistory = (props) => {
 
   const renderTypeSearch = (type) => {
     switch (type) {
-      case "photo":
+      case "image":
         return "Photo Search";
       case "word":
         return "Word Search";
@@ -39,14 +52,21 @@ const TableHistory = (props) => {
     }
   };
 
+  const getCategoryName = useMemo(() => {
+    const map = new Map();
+    categories.forEach((c) => map.set(String(c.ID), c.Name_EN));
+    return map;
+  }, [categories]);
+
   const renderSearchTerm = (SearchType, searchTerm) => {
     switch (SearchType) {
-      case "photo":
+      case "image":
         const url = `${BASE_URL}${searchTerm}`;
         return <img src={url} className="h-20 w-20" />;
       case "word":
-      case "category":
         return <h5>{searchTerm}</h5>;
+      case "category":
+        return <h5>{getCategoryName.get(String(searchTerm)) || "—"}</h5>;
       case "url":
         return (
           <a
@@ -63,6 +83,19 @@ const TableHistory = (props) => {
     }
   };
 
+  const handleSearch = (item) => {
+    if (item.SearchTerm !== "") {
+      switch (item.SearchType) {
+        case "word":
+          router.push(`/search?nameSearch=${item.SearchTerm}`);
+        case "category":
+          router.push(`/search?categoryId=${item.SearchTerm}`);
+
+        default:
+          break;
+      }
+    }
+  };
   return (
     <div>
       <div className="bg-gray-800 border border-gray-700 rounded-lg overflow-hidden">
@@ -192,7 +225,7 @@ const TableHistory = (props) => {
               </tr>
             </thead>
             <tbody className="bg-gray-800 divide-y divide-gray-700">
-              {data?.map((item) => {
+              {history?.map((item) => {
                 return (
                   <tr className="hover:bg-gray-700 transition-colors ">
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
@@ -287,6 +320,7 @@ const TableHistory = (props) => {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                       <div className="flex items-center space-x-2">
                         <button
+                          onClick={() => handleSearch(item)}
                           className="p-2 hover:bg-white/10 rounded transition-colors text-cyan-400"
                           title="Search again"
                         >
@@ -345,95 +379,103 @@ const TableHistory = (props) => {
             </span>
           </div>
           <div className="flex items-center space-x-2">
-            <button
-              onClick={() => {
-                setPageIndex(1);
-              }}
-              className="p-2 hover:bg-gray-600 rounded disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                className="lucide lucide-chevrons-left w-4 h-4"
-              >
-                <path d="m11 17-5-5 5-5"></path>
-                <path d="m18 17-5-5 5-5"></path>
-              </svg>
-            </button>
-            <button
-              onClick={() => {
-                setPageIndex(pageIndex - 1);
-              }}
-              className="p-2 hover:bg-gray-600 rounded disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                className="lucide lucide-chevron-left w-4 h-4"
-              >
-                <path d="m15 18-6-6 6-6"></path>
-              </svg>
-            </button>
+            {pageIndex !== 1 && (
+              <>
+                <button
+                  onClick={() => {
+                    setPageIndex(1);
+                  }}
+                  className="p-2 hover:bg-gray-600 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    className="lucide lucide-chevrons-left w-4 h-4"
+                  >
+                    <path d="m11 17-5-5 5-5"></path>
+                    <path d="m18 17-5-5 5-5"></path>
+                  </svg>
+                </button>
+                <button
+                  onClick={() => {
+                    setPageIndex(pageIndex - 1);
+                  }}
+                  className="p-2 hover:bg-gray-600 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    className="lucide lucide-chevron-left w-4 h-4"
+                  >
+                    <path d="m15 18-6-6 6-6"></path>
+                  </svg>
+                </button>
+              </>
+            )}
             <span className="text-sm text-gray-300">
               Page{pageIndex} of {totalPage}
             </span>
-            <button
-              onClick={() => {
-                setPageIndex(pageIndex + 1);
-              }}
-              className="p-2 hover:bg-gray-600 rounded disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                className="lucide lucide-chevron-right w-4 h-4"
-              >
-                <path d="m9 18 6-6-6-6"></path>
-              </svg>
-            </button>
-            <button
-              onClick={() => {
-                setPageIndex(totalPage);
-              }}
-              className="p-2 hover:bg-gray-600 rounded disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                className="lucide lucide-chevrons-right w-4 h-4"
-              >
-                <path d="m6 17 5-5-5-5"></path>
-                <path d="m13 17 5-5-5-5"></path>
-              </svg>
-            </button>
+            {pageIndex !== totalPage && (
+              <>
+                <button
+                  onClick={() => {
+                    setPageIndex(pageIndex + 1);
+                  }}
+                  className="p-2 hover:bg-gray-600 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    className="lucide lucide-chevron-right w-4 h-4"
+                  >
+                    <path d="m9 18 6-6-6-6"></path>
+                  </svg>
+                </button>
+                <button
+                  onClick={() => {
+                    setPageIndex(totalPage);
+                  }}
+                  className="p-2 hover:bg-gray-600 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    className="lucide lucide-chevrons-right w-4 h-4"
+                  >
+                    <path d="m6 17 5-5-5-5"></path>
+                    <path d="m13 17 5-5-5-5"></path>
+                  </svg>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

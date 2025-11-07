@@ -2,9 +2,10 @@ import React from "react";
 import Hero from "./Hero";
 
 import MainSearchInput from "./MainSearchInput";
-import ScrollToProducts from "./ScrollToProducts.tsx";
+import ScrollToProducts from "./ScrollToProducts";
 import Market from "./Market";
 import Promotion from "./Promotion";
+import FCMNotificationToast from "../Notification/FCMNotificationToast";
 
 const Home = () => {
   const markets = ["Rakuten", "Yahoo"];
@@ -15,6 +16,7 @@ const Home = () => {
           <div className="max-w-[1150px] px-6 py-12 mx-auto">
             <Hero />
             <MainSearchInput />
+            <FCMNotificationToast />
             <ScrollToProducts />
           </div>
         </div>

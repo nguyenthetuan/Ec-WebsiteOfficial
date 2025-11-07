@@ -98,9 +98,6 @@ const request = {
     try {
       const isFormData = data instanceof FormData;
 
-      console.log("🚀 request.post called:");
-      console.log("   URL:", url);
-      console.log("   isFormData:", isFormData);
       if (isFormData) {
         for (const [k, v] of data.entries()) console.log(`   ${k}:`, v);
       } else {
