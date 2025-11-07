@@ -5,7 +5,6 @@ import { config } from "@/constants/config";
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
-    const token = (await config()).TOKEN;
 
     const categoryId = searchParams.get("categoryId") || "0";
     const nameSearch = searchParams.get("nameSearch") || "";
@@ -13,16 +12,13 @@ export async function GET(req: Request) {
     const pageIndex = searchParams.get("pageIndex") || "1";
     const pageSize = searchParams.get("pageSize") || "20";
 
-    const data = await getAllProducts(
-      {
-        categoryId,
-        nameSearch,
-        market,
-        pageIndex,
-        pageSize,
-      },
-      token
-    );
+    const data = await getAllProducts({
+      categoryId,
+      nameSearch,
+      market,
+      pageIndex,
+      pageSize,
+    });
 
     return NextResponse.json(data, {
       headers: {

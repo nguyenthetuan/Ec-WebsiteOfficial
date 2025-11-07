@@ -1,11 +1,9 @@
-import { config } from "@/constants/config";
 import { getProductDetail } from "@/lib/api/products";
 import { NextResponse } from "next/server";
 
 export async function GET({ params }: { params: { id: string } }) {
   try {
     const { id } = await params;
-    const token = (await config()).TOKEN;
 
     if (!id || id === "0") {
       return NextResponse.json(
@@ -14,7 +12,7 @@ export async function GET({ params }: { params: { id: string } }) {
       );
     }
 
-    const data = await getProductDetail(id, token);
+    const data = await getProductDetail(id);
 
     if (!data) {
       return NextResponse.json(

@@ -14,24 +14,16 @@ interface SearchParams {
 
 /* -----------------------------  GET ALL PRODUCTS  ----------------------------- */
 export async function getAllProducts(
-  params: SearchParams,
-  token: string
+  params: SearchParams
 ): Promise<ApiResponse<Product[]>> {
-  return await request.get(`${BASE_PATH}/getProductPaging`, params, {
-    headers: { Token: token },
-  });
+  return await request.get(`${BASE_PATH}/getProductPaging`, params);
 }
 
 /* -----------------------------  GET PRODUCT DETAIL  ----------------------------- */
 export async function getProductDetail(
-  id: string,
-  token: string
+  id: string
 ): Promise<ApiResponse<Product>> {
-  return await request.get(
-    `${BASE_PATH}/getProductDetail`,
-    { id },
-    { headers: { Token: token } }
-  );
+  return await request.get(`${BASE_PATH}/getProductDetail`, { id });
 }
 
 /* -----------------------------  GET DHL RATES  ----------------------------- */
