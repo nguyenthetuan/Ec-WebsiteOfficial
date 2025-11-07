@@ -123,7 +123,6 @@ export default function Checkout() {
         <div className="lg:col-span-1">
           <OrderSummary
             deliType={deliType}
-            productId={product.ID}
             onOpenEstimateShipping={(params) => {
               setEstimateParams(params);
               setIsEstimateOpen(true);

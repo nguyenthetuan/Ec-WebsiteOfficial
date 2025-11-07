@@ -5,8 +5,6 @@ import { useDispatch } from "react-redux";
 import { addToCart, fetchCart } from "@/lib/store/cartSlice";
 import { useState } from "react";
 
-const USER_ID = 1; // TODO: Replace with real user from auth context
-
 interface Props {
   productId: number;
   className?: string;
@@ -24,8 +22,8 @@ export default function AddToCartButton({ productId, className = "" }: Props) {
     setLoading(true);
 
     try {
-      await dispatch(addToCart({ userId: USER_ID, productId })).unwrap();
-      await dispatch(fetchCart(USER_ID)); // refresh global cart
+      await dispatch(addToCart(productId));
+      await dispatch(fetchCart());
       setAdded(true);
       setTimeout(() => setAdded(false), 1500);
     } catch (error) {

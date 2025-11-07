@@ -3,7 +3,7 @@ import request from "@/service/request";
 const BASE_PATH = "/api/WareHouse";
 
 interface SearchParams {
-  id: string;
+  id: number;
   status: string;
   nameSearch: string;
   pageSize: string;

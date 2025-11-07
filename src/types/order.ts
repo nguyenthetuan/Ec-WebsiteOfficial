@@ -1,6 +1,5 @@
 export interface OrderSummaryProps {
   deliType: "direct" | "store" | "PayPal";
-  productId: number;
   onOpenEstimateShipping?: (params: {
     initialCountry?: string;
     initialZip?: string;
@@ -19,7 +18,7 @@ export interface OrderSummaryProps {
 }
 
 export interface Checkout {
-  userId: number;
+  userId?: number;
   productId: number;
   shippingAddressId: number;
   paymentMethod: string;

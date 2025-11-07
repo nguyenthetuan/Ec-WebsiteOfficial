@@ -3,15 +3,16 @@
 import Loading from "@/components/UI/Loading";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
-import { getAllCategories } from "@/lib/api/category";
+import axios from "axios";
+
+const fetcher = (url) => axios.get(url).then((res) => res.data);
 
 const SearchCategories = () => {
   const router = useRouter();
 
   const { data, error, isLoading } = useSWR(
-    ["/api/category", { pageSize: 10, pageIndex: 1 }],
-    async ([, params]) => await getAllCategories(params),
-    { revalidateOnFocus: false, dedupingInterval: 30000 }
+    "/api/category?pageSize=10&pageIndex1",
+    fetcher
   );
 
   const categories = data?.Data || [];

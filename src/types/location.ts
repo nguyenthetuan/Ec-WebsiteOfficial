@@ -15,7 +15,7 @@ export interface Location {
 }
 
 export interface AddLocation {
-  UserId: number;
+  UserId?: number;
   Address1: string;
   Address2: string;
   City: string;

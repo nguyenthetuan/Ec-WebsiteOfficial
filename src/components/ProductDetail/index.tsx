@@ -1,18 +1,10 @@
 "use client";
 
-import useSWR from "swr";
-import axios from "axios";
 import Image from "next/image";
 import { Ban, CircleCheckBig } from "lucide-react";
 import AddToCartButton from "@/components/Cart/AddToCartButton";
-import Skeleton from "@/components/UI/Skeleton";
 import { getMarketStyle } from "@/utils";
 import { Product } from "@/types/product";
-
-const fetcher = async (url: string) => {
-  const res = await axios.get(url);
-  return res.data;
-};
 
 export default function ProductDetail({ product }: { product: Product }) {
   const linkBtn = product ? getMarketStyle(product.Market || "Rakuten") : null;
@@ -21,9 +13,9 @@ export default function ProductDetail({ product }: { product: Product }) {
     <main>
       <section className="overflow-hidden relative p-24 lg:pt-10 xl:pt-14">
         <div className="mx-auto px-4 sm:px-8 xl:px-0">
-          <div className="flex flex-col lg:flex-row gap-7.5 xl:gap-17.5">
+          <div className="grid grid-cols-12 gap-6">
             {/* 🖼 Product Image */}
-            <div className="lg:max-w-[600px] w-full">
+            <div className="col-span-12 md:col-span-6 bg-white/5 border-white/10 p-6">
               <div className="relative w-full min-h-[300px] sm:min-h-[400px] lg:min-h-[600px] rounded-lg shadow-1 bg-gray-2 flex items-center justify-center">
                 <Image
                   src={product.ImageUrl}
@@ -36,9 +28,9 @@ export default function ProductDetail({ product }: { product: Product }) {
             </div>
 
             {/* 📄 Product Details */}
-            <div className="max-w-[700px] w-full">
+            <div className="col-span-12 md:col-span-6 bg-white/5 border-white/10 p-6">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="font-semibold text-white">
+                <h2 className="font-semibold text-white text-xl">
                   {product?.Name_EN || product?.Name}
                 </h2>
               </div>
@@ -113,12 +105,20 @@ export default function ProductDetail({ product }: { product: Product }) {
                 </button>
               </div>
             </div>
-          </div>
 
-          {/* Description */}
-          <div className="mt-12.5 text-white">
-            <h3 className="text-xl font-bold mb-4">Product Description</h3>
-            <p className="text-lg">{product.Description}</p>
+            {/* Description */}
+            <div className="col-span-12 text-white bg-white/5 border-white/10 p-6">
+              <h3 className="text-xl font-bold mb-4">Product Description</h3>
+              <p className="text-lg">{product.Description_EN}</p>
+            </div>
+
+            <div className="col-span-12">
+              <div className="my-12 flex items-center justify-center">
+                <div className="h-px flex-1 bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"></div>
+                <div className="mx-4 text-cyan-400/60 text-2xl">✦</div>
+                <div className="h-px flex-1 bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"></div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

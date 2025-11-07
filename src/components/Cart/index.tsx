@@ -31,12 +31,7 @@ export default function Cart({ userId }: { userId: number }) {
     setDeleteError("");
 
     try {
-      await dispatch(
-        removeFromCart({
-          userId,
-          productIds: [productId],
-        })
-      ).unwrap();
+      await dispatch(removeFromCart([productId])).unwrap();
       setIsModalOpen(false);
     } catch (err: any) {
       setDeleteError(
@@ -57,7 +52,7 @@ export default function Cart({ userId }: { userId: number }) {
         console.warn("Failed to parse cached cart:", err);
       }
     }
-    dispatch(fetchCart(userId));
+    dispatch(fetchCart());
   }, [dispatch]);
 
   useEffect(() => {
