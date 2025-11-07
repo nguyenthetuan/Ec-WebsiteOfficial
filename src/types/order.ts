@@ -103,15 +103,24 @@ export interface OrderDetailResponse {
   data?: OrderData;
 }
 
+export interface OrderProduct {
+  ID: number;
+  OrderId: number;
+  ProductId: number;
+  Quantity: number;
+  UnitPrice: number;
+  TotalPrice: number;
+  ProductName: string;
+  ProductImage: string;
+  CreatedDate: string; // ISO date string
+  CreatedBy: number;
+  ModifiedDate: string; // ISO date string
+  ModifiedBy: number;
+}
+
 export interface OrderWithProductsResponse {
   Order: OrderData;
-  Products: Array<{
-    ProductID: number;
-    ProductName: string;
-    Quantity: number;
-    UnitPrice: number;
-    TotalPrice: number;
-  }>;
+  Products: OrderProduct[];
 }
 
 export interface OrderListItem {

@@ -12,9 +12,9 @@ import {
 const BASE_PATH = "/api/Order";
 
 export async function getOrderDetail(id: string) {
+  console.log("ID: ", id);
   return await request.get<OrderDetailResponse>(
-    `${BASE_PATH}/getOrderDetail?orderId=${id}`,
-    60
+    `${BASE_PATH}/getOrderDetail?orderId=${id}`
   );
 }
 

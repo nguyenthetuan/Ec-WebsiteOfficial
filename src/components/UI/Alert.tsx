@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, CheckCircle2, Info, TriangleAlert } from "lucide-react";
 import React, { JSX, useEffect, useState } from "react";
 
 type Severity = "success" | "info" | "warning" | "error";
@@ -10,7 +10,7 @@ interface AlertProps {
   title?: React.ReactNode;
   children?: React.ReactNode;
   onClose?: () => void;
-  autoHideDuration?: number;
+  autoHideDuration?: number; // Only auto-hide if this is provided
   closable?: boolean;
   className?: string;
 }
@@ -20,7 +20,7 @@ const colors: Record<
   { base: string; border: string; text: string; glow: string }
 > = {
   success: {
-    base: "bg-emerald-500/10", // was 15% → now 35% for stronger color
+    base: "bg-emerald-500/10",
     border: "border-emerald-400",
     text: "text-emerald-300",
     glow: "shadow-[0_0_20px_rgba(16,185,129,0.45)]",
@@ -46,36 +46,9 @@ const colors: Record<
 };
 
 const icons: Record<Severity, JSX.Element> = {
-  success: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      className="w-5 h-5"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-    >
-      <path d="M12 2a10 10 0 1 0 .001 20.001A10 10 0 0 0 12 2Zm-1.2 14.3-3.5-3.6 1.4-1.4 2.1 2.1 4.9-5 1.4 1.4-6.3 6.5Z" />
-    </svg>
-  ),
-  info: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      className="w-5 h-5"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-    >
-      <path d="M12 2a10 10 0 1 0 .001 20.001A10 10 0 0 0 12 2Zm.75 15h-1.5v-6h1.5v6Zm0-8h-1.5V7h1.5v2Z" />
-    </svg>
-  ),
-  warning: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      className="w-5 h-5"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-    >
-      <path d="M1 21h22L12 2 1 21Zm12-3h-2v-2h2v2Zm0-4h-2v-4h2v4Z" />
-    </svg>
-  ),
+  success: <CheckCircle2 className="w-5 h-5 text-emerald-300" />,
+  info: <Info className="w-5 h-5 text-blue-300" />,
+  warning: <TriangleAlert className="w-5 h-5 text-amber-300" />,
   error: <CircleAlert className="w-5 h-5 text-red-300" />,
 };
 
@@ -84,7 +57,7 @@ export default function Alert({
   title,
   children,
   onClose,
-  autoHideDuration = 3000,
+  autoHideDuration, // no default value now
   closable = true,
   className = "",
 }: AlertProps) {
@@ -94,6 +67,7 @@ export default function Alert({
     setOpen(true);
   }, [severity, title, children]);
 
+  // ✅ Only auto-hide if user passes a duration
   useEffect(() => {
     if (!autoHideDuration || !open) return;
     const timer = setTimeout(() => {
