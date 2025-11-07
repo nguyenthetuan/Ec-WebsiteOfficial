@@ -15,11 +15,15 @@ const initialState = {
 //
 // 🔹 Fetch user's cart
 //
-export const fetchCart = createAsyncThunk<CartData, number>(
+export const fetchCart = createAsyncThunk<CartData>(
   "cart/fetchCart",
-  async (userId, { rejectWithValue }) => {
+  async (_, { rejectWithValue }) => {
     try {
-      return await getCart(userId);
+      const res = await fetch("/api/cart/by-user");
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.message || "Login failed");
+      return data;
     } catch (error: any) {
       return rejectWithValue(error.message);
     }
@@ -31,13 +35,17 @@ export const fetchCart = createAsyncThunk<CartData, number>(
 //
 export const addToCart = createAsyncThunk(
   "cart/addToCart",
-  async (
-    { userId, productId }: { userId: number; productId: number },
-    { rejectWithValue }
-  ) => {
+  async (productId: number, { rejectWithValue }) => {
     try {
-      const data = await addProductToCart(userId, productId);
-      if (data.Success === false) rejectWithValue(data.Message);
+      const res = await fetch("/api/cart/add-product", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.message || "Login failed");
+      console.log("Response: ", data);
       return data;
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to add to cart");
@@ -50,20 +58,23 @@ export const addToCart = createAsyncThunk(
 //
 export const removeFromCart = createAsyncThunk(
   "cart/removeFromCart",
-  async (
-    { userId, productIds }: { userId: number; productIds: number[] },
-    { rejectWithValue }
-  ) => {
+  async (productIds: number[], { rejectWithValue }) => {
     try {
-      // 🔸 Call backend
-      const data = await removeProductFromCart(userId, productIds);
-      return { data, productIds };
+      const res = await fetch("/api/cart/remove-product", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productIds }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.message);
+      return data;
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to remove from cart");
     }
   },
   {
-    condition: ({ productIds }, { getState }: any) => {
+    condition: (productIds, { getState }: any) => {
       const { cart } = getState();
       if (cart.status === "loading" || !productIds?.length) return false;
       return true;
@@ -131,9 +142,8 @@ const cartSlice = createSlice({
 
       // 🟢 Add To Cart
       .addCase(addToCart.fulfilled, (state, action) => {
-        state.TotalItems = action.payload.Data.TotalItems ?? state.TotalItems;
-        state.TotalAmount =
-          action.payload.Data.TotalAmount ?? state.TotalAmount;
+        state.TotalItems = action.payload.TotalItems ?? state.TotalItems;
+        state.TotalAmount = action.payload.TotalAmount ?? state.TotalAmount;
 
         if (typeof window !== "undefined") {
           localStorage.setItem(
@@ -148,7 +158,7 @@ const cartSlice = createSlice({
       })
 
       .addCase(removeFromCart.pending, (state, action) => {
-        const { productIds } = action.meta.arg;
+        const productIds = action.meta.arg;
 
         state.Products = state.Products.filter((p) => {
           const id = p.Product?.ID;
@@ -174,13 +184,13 @@ const cartSlice = createSlice({
       })
       .addCase(removeFromCart.fulfilled, (state, action) => {
         // Sync with server totals if response includes them
-        const updated = action.payload.data;
-        state.TotalItems = updated.TotalItems ?? state.TotalItems;
-        state.TotalAmount = updated.TotalAmount ?? state.TotalAmount;
+        const updated = action.payload;
+        console.log("Data: ", action.payload);
+        state.TotalItems = updated.Data.TotalItems ?? state.TotalItems;
+        state.TotalAmount = updated.Data.TotalAmount ?? state.TotalAmount;
       })
       .addCase(removeFromCart.rejected, (state, action) => {
         state.errorMessage = action.payload as string;
-        // Optional: trigger a UI toast saying "Failed to remove item"
       });
   },
 });

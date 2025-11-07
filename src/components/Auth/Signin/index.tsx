@@ -1,14 +1,15 @@
 "use client";
 
 import { loginUser } from "@/lib/store/authSlice";
+import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 const Signin = () => {
   const dispatch = useDispatch<any>();
   const router = useRouter();
-  const { status, error } = useSelector((state: any) => state.auth);
+  const { loading, error } = useSelector((state: any) => state.auth);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -109,29 +110,15 @@ const Signin = () => {
 
             <button
               type="submit"
-              disabled={status === "loading"}
+              disabled={loading}
               className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-8 py-4 text-base w-full pixel-button space-x-2 group disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {status === "loading" ? (
+              {loading ? (
                 <span>Loading...</span>
               ) : (
                 <>
                   <span>EMAIL LOGIN</span>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="lucide lucide-arrow-right w-5 h-5 group-hover:translate-x-1 transition-transform"
-                  >
-                    <path d="M5 12h14" />
-                    <path d="m12 5 7 7-7 7" />
-                  </svg>
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
             </button>

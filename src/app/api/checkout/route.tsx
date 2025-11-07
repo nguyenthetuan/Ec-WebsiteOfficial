@@ -1,13 +1,16 @@
 import { createOrder } from "@/lib/api/order";
 import { NextResponse } from "next/server";
 import { Checkout } from "@/types/order";
+import { config } from "@/constants/config";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const orderDetail: Checkout = body;
+    const userId = (await config()).USER_ID;
 
-    const result = await createOrder(orderDetail);
+    const result = await createOrder({ ...orderDetail, userId });
+    console.log("RESPONSE: ", result);
 
     if (!result?.Data) {
       return NextResponse.json(

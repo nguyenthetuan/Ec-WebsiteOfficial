@@ -1,20 +1,14 @@
 import { NextResponse } from "next/server";
-import { getAllProducts } from "@/lib/api/products";
+import { getAllCategories } from "@/lib/api/category";
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
 
-    const categoryId = searchParams.get("categoryId") || "0";
-    const nameSearch = searchParams.get("nameSearch") || "";
-    const market = searchParams.get("market") || "";
-    const pageIndex = searchParams.get("pageIndex") || "1";
-    const pageSize = searchParams.get("pageSize") || "20";
+    const pageIndex = Number(searchParams.get("pageIndex") || "1");
+    const pageSize = Number(searchParams.get("pageSize") || "20");
 
-    const data = await getAllProducts({
-      categoryId,
-      nameSearch,
-      market,
+    const data = await getAllCategories({
       pageIndex,
       pageSize,
     });

@@ -4,6 +4,7 @@ export interface Product {
   Name: string;
   Name_EN: string;
   Description: string;
+  Description_EN: string;
   Link: string;
   Price: number;
   Stock: boolean;

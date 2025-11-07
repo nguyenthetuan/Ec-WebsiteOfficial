@@ -43,7 +43,6 @@ const fetcher = (url) => axios.get(url).then((res) => res.data.data);
 const OrderSummary = ({
   deliType,
   onOpenEstimateShipping,
-  productId,
 }: OrderSummaryProps) => {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -81,8 +80,7 @@ const OrderSummary = ({
       );
 
       const data = await trigger({
-        userId: 1,
-        productId,
+        productId: product.ID,
         shippingAddressId: defaultLoc.ID,
         paymentMethod: selectedPayment,
         shipFee: shippingCost,
@@ -92,13 +90,11 @@ const OrderSummary = ({
       if (!data?.success) {
         return;
       }
-      console.log(data.data);
 
       dispatch(decreaseTotalItems());
       router.push(`/thanks?orderCode=${data.data?.OrderCode ?? ""}`);
     } catch (err: any) {
       console.error("Checkout error:", err);
-      alert(err?.response?.data?.message || err?.message || "Checkout failed.");
     }
   };
 
@@ -254,15 +250,18 @@ const OrderSummary = ({
               <span className="text-white">Total</span>
               <span className="neo-gradient pixel-font">
                 $
-                {(
+                {Number(
                   (product.Price || 0) +
-                  (selectedRate &&
-                  deliType === "direct" &&
-                  selectedRate.totalPrice &&
-                  selectedRate.totalPrice[0]
-                    ? parseFloat(selectedRate.totalPrice[0].price)
-                    : 0)
-                ).toFixed(2)}
+                    (selectedRate &&
+                    deliType === "direct" &&
+                    selectedRate.totalPrice &&
+                    selectedRate.totalPrice[0]
+                      ? parseFloat(selectedRate.totalPrice[0].price)
+                      : 0)
+                ).toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
               </span>
             </div>
           </div>
@@ -280,7 +279,7 @@ const OrderSummary = ({
           </p>
         </div>
 
-        <div className="space-y-4 mb-6">
+        <div className="space-y-4 my-6">
           <h3 className="text-xl font-bold text-white pixel-font">
             Payment Method
           </h3>
