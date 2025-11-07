@@ -12,7 +12,6 @@ interface SearchParams {
 
 /* -----------------------------  GET ALL INVENTORY IN WAREHOUSE ----------------------------- */
 export async function getWarehouseInventory(searchParams: SearchParams) {
-  console.log("Search params: ", searchParams);
   return request.get(`${BASE_PATH}/user`, searchParams);
 }
 
