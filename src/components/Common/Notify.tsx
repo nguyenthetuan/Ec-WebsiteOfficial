@@ -16,7 +16,7 @@ export default function Notify({ open, message, severity }: Props) {
       } top-20 left-1/2 -translate-x-1/2 z-[9999]`}
     >
       <Alert closable={false} severity={severity}>
-        {message}
+        <p className="font-bold">{message}</p>
       </Alert>
     </div>
   );

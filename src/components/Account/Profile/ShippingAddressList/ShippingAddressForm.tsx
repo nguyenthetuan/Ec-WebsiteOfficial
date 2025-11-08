@@ -63,7 +63,6 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
     }
   }, [isOpen]);
 
-  // 🔔 Auto-hide alert after 3 seconds
   useEffect(() => {
     if (alert) {
       const timer = setTimeout(() => setAlert(null), 3000);
@@ -158,6 +157,7 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
               <Alert
                 severity={alert.severity}
                 title={alert.severity === "error" ? "Error" : "Success"}
+                variant="outlined"
               >
                 {alert.message}
               </Alert>

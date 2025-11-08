@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import type { Product } from "@/types/product";
+import SafeImage from "../UI/SafeImage";
 
 interface Props {
   item: Product;
@@ -12,7 +12,7 @@ const CheckoutCard = ({ item }: Props) => {
     <div className="flex items-start space-x-6 py-6 border-b border-white/20 last:border-b-0">
       {/* Product Image */}
       <div className="w-32 h-32 flex items-center justify-center bg-gray-800 rounded-md overflow-hidden">
-        <Image
+        <SafeImage
           src={item.ImageUrl}
           alt={item.Name}
           width={128}

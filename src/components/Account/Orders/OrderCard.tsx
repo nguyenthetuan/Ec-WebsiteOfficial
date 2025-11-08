@@ -23,24 +23,52 @@ export default function OrderCard({ order, onOpenDetail }: Props) {
     }
   };
 
-  function getStatusStyle(status: string | number) {
+  function getPaymentStatusStyle(status: string | number) {
     const name =
       typeof status === "number"
-        ? ["Processing", "Paid", "Shipped", "Completed"][
-            Math.max(0, Math.min(3, status))
-          ]
+        ? ["Unpaid", "Partial Paid", "Paid"][Math.max(0, Math.min(2, status))]
         : status;
+
     switch (name) {
-      case "Processing":
+      case "Unpaid":
+        return "bg-red-500/20 text-red-400";
+      case "Partial Paid":
         return "bg-amber-500/20 text-amber-400";
       case "Paid":
-        return "bg-teal-500/20 text-teal-400";
-      case "Shipped":
-        return "bg-blue-500/20 text-blue-400";
-      case "Completed":
         return "bg-green-500/20 text-green-400";
       default:
         return "bg-white/10 text-white/60";
+    }
+  }
+
+  function getStatusStyle(status: string | number) {
+    const name =
+      typeof status === "number"
+        ? [
+            "Awaiting Arrival",
+            "In Warehouse",
+            "Awaiting Payment",
+            "Packing",
+            "Shipped",
+            "Cancelled",
+          ][Math.max(0, Math.min(5, status))]
+        : status;
+
+    switch (name) {
+      case "Awaiting Arrival":
+        return "bg-amber-500/20 text-amber-400"; // waiting for product
+      case "In Warehouse":
+        return "bg-cyan-500/20 text-cyan-400"; // item arrived, stored
+      case "Awaiting Payment":
+        return "bg-yellow-500/20 text-yellow-400"; // user needs to pay
+      case "Packing":
+        return "bg-blue-500/20 text-blue-400"; // being prepared
+      case "Shipped":
+        return "bg-indigo-500/20 text-indigo-400"; // shipped out
+      case "Cancelled":
+        return "bg-red-500/20 text-red-400"; // cancelled
+      default:
+        return "bg-white/10 text-white/60"; // unknown
     }
   }
 
@@ -65,17 +93,33 @@ export default function OrderCard({ order, onOpenDetail }: Props) {
             </span>
           )}
         </div>
-        <span
-          className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusStyle(
-            order.PaymentStatus
-          )}`}
-        >
-          {typeof order.PaymentStatus === "number"
-            ? ["Processing", "Paid", "Shipped", "Completed"][
-                order.PaymentStatus
-              ]
-            : order.PaymentStatus}
-        </span>
+        <div className="flex items-center space-x-2">
+          <span
+            className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusStyle(
+              order.Status
+            )}`}
+          >
+            {typeof order.PaymentStatus === "number"
+              ? [
+                  "Awaiting Arrival",
+                  "In Warehouse",
+                  "Awaiting Payment",
+                  "Packing",
+                  "Shipped",
+                  "Cancelled",
+                ][order.Status]
+              : order.Status}
+          </span>
+          <span
+            className={`px-3 py-1 rounded-full text-sm font-medium ${getPaymentStatusStyle(
+              order.PaymentStatus
+            )}`}
+          >
+            {typeof order.PaymentStatus === "number"
+              ? ["Unpaid", "Partial Paid", "Paid"][order.PaymentStatus]
+              : order.PaymentStatus}
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-white/80">

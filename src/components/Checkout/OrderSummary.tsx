@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import useSWRMutation from "swr/mutation";
 import axios from "axios";
 import Loading from "../UI/Loading";
@@ -12,6 +12,7 @@ import PayPalButton from "../PayPal/PayPalButton";
 import PayPalProvider from "../PayPal/PayPalProvider";
 import { Checkout, CheckoutResponse, OrderSummaryProps } from "@/types/order";
 import useSWR from "swr";
+import { setNotifyMessage } from "@/lib/store/notifySlice";
 
 const paymentOptions = [
   {
@@ -67,10 +68,33 @@ const OrderSummary = ({
     data: locationData,
     isLoading: locationDataIsLoading,
     mutate,
-  } = useSWR("/api/location/by-user", fetcher);
+  } = useSWR("/api/location/by-user", fetcher, {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    refreshInterval: 0, // ensure no background refetching
+  });
 
   const handleCreateOrder = async () => {
     try {
+      if (locationData.length === 0) {
+        dispatch(
+          setNotifyMessage({
+            notifyMessage: "Please provide shipping address",
+            severity: "warning",
+          })
+        );
+        setTimeout(() => {
+          dispatch(
+            setNotifyMessage({
+              notifyMessage: "",
+              severity: "info",
+            })
+          );
+        }, 3000);
+
+        return;
+      }
+
       const shippingCost =
         selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0]
           ? parseFloat(selectedRate.totalPrice[0].price)

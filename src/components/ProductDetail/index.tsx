@@ -9,6 +9,7 @@ import { Review } from "@/types/review";
 import RatingStar from "../Common/RatingStar";
 import { useEffect } from "react";
 import Notify from "../Common/Notify";
+import SafeImage from "../UI/SafeImage";
 
 interface Props {
   product: Product;
@@ -26,9 +27,9 @@ export default function ProductDetail({ product, reviews }: Props) {
             {/* 🖼 Product Image */}
             <div className="bg-white/5 border border-white/10 p-4 sm:p-6 rounded-xl">
               <div className="relative w-full aspect-square rounded-lg shadow-lg bg-gray-900 flex items-center justify-center">
-                <Image
+                <SafeImage
                   src={product.ImageUrl}
-                  alt={product.Name || "Product Image"}
+                  alt={product.Name}
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-contain rounded-md"
@@ -203,7 +204,6 @@ export default function ProductDetail({ product, reviews }: Props) {
           </div>
         </div>
       </section>
-      <Notify />
     </main>
   );
 }

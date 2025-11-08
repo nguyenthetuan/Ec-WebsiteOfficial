@@ -73,7 +73,6 @@ const request = {
       });
       return res.data?.Data ?? (res.data as T);
     } catch (error) {
-      console.error("🚨 request.get ERROR:", error);
       handleError(error);
       throw error;
     }
