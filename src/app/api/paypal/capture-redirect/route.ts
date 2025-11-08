@@ -7,7 +7,42 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const token = searchParams.get('token'); // PayPal Order ID
+    const referenceId = searchParams.get('referenceId'); // Reference ID from create-order
+    const userId = searchParams.get('userId'); // User ID
     
+    // Check if this is a consolidation shipment payment
+    // If referenceId starts with "CONSOL-", it's a consolidation shipment
+    if (referenceId && referenceId.startsWith('CONSOL-')) {
+      // This is a consolidation shipment payment
+      // Capture PayPal payment first
+      const captureResponse = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/PayPal/capture-order/${token}`
+      );
+
+      if (!captureResponse.data?.Success) {
+        console.error('PayPal capture failed:', captureResponse.data);
+        return NextResponse.redirect(new URL('/account/warehouse?error=payment_failed', request.url));
+      }
+
+      // Extract tracking number from referenceId (format: CONSOL-{timestamp}-{trackingNumber})
+      const parts = referenceId.split('-');
+      const trackingNumber = parts.length > 2 ? parts.slice(2).join('-') : '';
+      
+      // Note: Consolidation data is stored in sessionStorage on client-side
+      // We'll redirect to warehouse page and client will handle combining orders
+      // This is because we don't have access to sessionStorage in server-side route
+      const warehouseUrl = new URL('/account/warehouse', request.url);
+      warehouseUrl.searchParams.set('paypalSuccess', 'true');
+      warehouseUrl.searchParams.set('token', token);
+      warehouseUrl.searchParams.set('referenceId', referenceId);
+      warehouseUrl.searchParams.set('trackingNumber', trackingNumber);
+      if (userId) {
+        warehouseUrl.searchParams.set('userId', userId);
+      }
+      return NextResponse.redirect(warehouseUrl);
+    }
+    
+    // Original flow for regular orders
     // Capture PayPal payment using new warehouse API
     const captureResponse = await axios.post(
       `${process.env.NEXT_PUBLIC_API_URL}/api/OrderWarehouse/capture-paypal/${token}`
