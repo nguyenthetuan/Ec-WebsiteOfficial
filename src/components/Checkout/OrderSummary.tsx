@@ -2,15 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import useSWRMutation from "swr/mutation";
 import axios from "axios";
 import Loading from "../UI/Loading";
 import { decreaseTotalItems } from "@/lib/store/cartSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
-import PayPalButton from "../PayPal/PayPalButton";
-import PayPalProvider from "../PayPal/PayPalProvider";
-import { Checkout, CheckoutResponse, OrderSummaryProps } from "@/types/order";
+import { OrderSummaryProps } from "@/types/order";
 import useSWR from "swr";
 
 const paymentOptions = [
@@ -34,10 +31,6 @@ const paymentOptions = [
   },
 ];
 
-async function checkoutRequest(url: string, { arg }: { arg: Checkout }) {
-  const res = await axios.post<CheckoutResponse>(url, arg);
-  return res.data;
-}
 const fetcher = (url) => axios.get(url).then((res) => res.data.data);
 
 const OrderSummary = ({
@@ -58,11 +51,8 @@ const OrderSummary = ({
   const [hasEstimated, setHasEstimated] = useState(false);
 
   const { product } = useSelector((state: RootState) => state.checkout);
+  const [isProcessing, setIsProcessing] = useState(false);
 
-  const { trigger, isMutating } = useSWRMutation(
-    "/api/checkout",
-    checkoutRequest
-  );
   const {
     data: locationData,
     isLoading: locationDataIsLoading,
@@ -70,31 +60,72 @@ const OrderSummary = ({
   } = useSWR("/api/location/by-user", fetcher);
 
   const handleCreateOrder = async () => {
+    if (isProcessing) return;
+    
     try {
+      setIsProcessing(true);
+      
       const shippingCost =
         selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0]
           ? parseFloat(selectedRate.totalPrice[0].price)
           : 0;
+      
       const defaultLoc = locationData?.find(
         (location) => location.IsDefault === true
       );
 
-      const data = await trigger({
-        productId: product.ID,
-        shippingAddressId: defaultLoc.ID,
-        paymentMethod: selectedPayment,
-        shipFee: shippingCost,
-        deliveryMethod: deliType === "direct" ? 1 : 2,
-      });
-
-      if (!data?.success) {
+      if (!defaultLoc) {
+        alert("Please select a default shipping address first");
+        setIsProcessing(false);
         return;
       }
 
+      // Prepare form data for the new API
+      const formData = new FormData();
+      formData.append("userId", "1"); // TODO: Get from auth context
+      formData.append("productId", product.ID.toString());
+      formData.append("shippingAddressId", defaultLoc.ID.toString());
+      formData.append("paymentMethod", selectedPayment);
+      formData.append("shipFee", shippingCost.toString());
+      formData.append("deliveryMethod", deliType === "direct" ? "1" : "2");
+
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/OrderWarehouse/createOrder`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      if (!response.data?.Success) {
+        alert(response.data?.Message || "Order creation failed");
+        setIsProcessing(false);
+        return;
+      }
+
+      const orderData = response.data.Data;
+
+      if (selectedPayment === "Paypal") {
+        const paypalLink = orderData.PayPalApproveLink || orderData.approveLink;
+        
+        if (paypalLink) {
+          window.location.href = paypalLink;
+          return;
+        } else {
+          alert("Failed to create PayPal payment link");
+          setIsProcessing(false);
+          return;
+        }
+      }
+
       dispatch(decreaseTotalItems());
-      router.push(`/thanks?orderCode=${data.data?.OrderCode ?? ""}`);
+      router.push(`/thanks?orderCode=${orderData.OrderCode ?? ""}`);
     } catch (err: any) {
       console.error("Checkout error:", err);
+      alert(err.response?.data?.Message || "An error occurred during checkout");
+      setIsProcessing(false);
     }
   };
 
@@ -317,45 +348,8 @@ const OrderSummary = ({
           {selectedPayment === "Paypal" ? (
             <div className="space-y-3">
               <div className="rounded-lg border border-yellow-400/40 bg-yellow-500/10 p-3 text-sm text-white/80">
-                Secure payment with PayPal. You'll be redirected to PayPal to
-                complete your payment.
+                Secure payment with PayPal. Click "Checkout" button below to proceed to PayPal payment page.
               </div>
-              <PayPalProvider>
-                <PayPalButton
-                  amount={
-                    product.Price +
-                    (selectedRate &&
-                    selectedRate.totalPrice &&
-                    selectedRate.totalPrice[0]
-                      ? parseFloat(selectedRate.totalPrice[0].price)
-                      : 0)
-                  }
-                  userId={1}
-                  shippingMethod={
-                    selectedRate
-                      ? selectedRate.productName ||
-                        selectedRate.localProductCode ||
-                        "DHL Service"
-                      : "N/A"
-                  }
-                  shippingCost={
-                    selectedRate &&
-                    selectedRate.totalPrice &&
-                    selectedRate.totalPrice[0]
-                      ? parseFloat(selectedRate.totalPrice[0].price)
-                      : 0
-                  }
-                  paymentMethod={selectedPayment}
-                  onSuccess={(orderId) => {
-                    console.log("PayPal payment successful:", orderId);
-                  }}
-                  onError={(error) => {
-                    console.error("PayPal payment error:", error);
-                    alert("PayPal payment failed: " + error);
-                  }}
-                  className="w-full"
-                />
-              </PayPalProvider>
             </div>
           ) : selectedPayment === "CreditCard" ? (
             <div className="space-y-3">
@@ -394,10 +388,10 @@ const OrderSummary = ({
         <div className="space-y-4">
           <button
             onClick={handleCreateOrder}
-            disabled={isMutating}
+            disabled={isProcessing}
             className="hover-lift press focus-glow ring-0 w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isMutating ? (
+            {isProcessing ? (
               <div className="flex items-center gap-x-2 pixel-font">
                 <Loading height={30} color="#000" />
                 <span>PROCESSING...</span>
