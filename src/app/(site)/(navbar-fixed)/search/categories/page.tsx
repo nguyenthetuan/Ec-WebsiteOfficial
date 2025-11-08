@@ -9,7 +9,6 @@ const fetcher = (url) => axios.get(url).then((res) => res.data);
 
 const SearchCategories = () => {
   const router = useRouter();
-
   const { data, error, isLoading } = useSWR(
     "/api/category?pageSize=10&pageIndex1",
     fetcher
@@ -31,6 +30,21 @@ const SearchCategories = () => {
       </div>
     );
 
+  const toCategory = async (cat) => {
+    router.push(`/search?categoryId=${cat.ID}`);
+    const formData = new FormData();
+    formData.append("UserId", "1");
+    formData.append("SearchType", "category");
+    formData.append("SearchTerm", cat.ID);
+    try {
+      const res = await axios.post("/api/account/history/create", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+    } catch (error) {}
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <h2 className="text-3xl font-bold text-white mb-8 pixel-font text-center">
@@ -41,7 +55,7 @@ const SearchCategories = () => {
         {categories.map((cat: any) => (
           <button
             key={cat.ID}
-            onClick={() => router.push(`/search?categoryId=${cat.ID}`)}
+            onClick={() => toCategory(cat)}
             className="hover-lift press focus-glow ring-0 bg-black/30 border border-white/10 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl hover:border-cyan-400/40 transition-all transform hover:-translate-y-1 group text-center"
           >
             <h3 className="font-bold text-white pixel-font">

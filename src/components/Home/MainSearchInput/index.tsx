@@ -2,15 +2,27 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import axios from "axios";
 
 const MainSearchInput = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const router = useRouter();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (searchTerm !== "") router.push(`/search?nameSearch=${searchTerm}`);
+    const formData = new FormData();
+    formData.append("UserId", "1");
+    formData.append("SearchType", "word");
+    formData.append("SearchTerm", searchTerm);
+    try {
+      const res = await axios.post("/api/account/history/create", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+    } catch (error) {}
   };
 
   return (
