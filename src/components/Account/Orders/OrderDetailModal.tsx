@@ -1,6 +1,9 @@
 "use client";
 
 import Modal from "@/components/Common/Modal";
+import Loading from "@/components/UI/Loading";
+import { OrderData, OrderProduct } from "@/types/order";
+import { formatDateTime } from "@/utils";
 import axios from "axios";
 import {
   X,
@@ -9,7 +12,9 @@ import {
   CheckCircle2,
   RefreshCcw,
   Clock,
+  Star,
 } from "lucide-react";
+import Image from "next/image";
 import { useEffect } from "react";
 import useSWR from "swr";
 
@@ -22,7 +27,10 @@ interface Props {
 }
 
 export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
-  const { data, isLoading } = useSWR(`/api/order/${orderId}`, fetcher);
+  const { data, isLoading, error } = useSWR(
+    isOpen && orderId ? `/api/order/${orderId}` : null,
+    fetcher
+  );
 
   function getStatusStyle(status: string | number) {
     const name =
@@ -45,7 +53,62 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
     }
   }
 
-  const order = data || [];
+  function getStatusName(status: string | number): string {
+    if (typeof status === "number") {
+      return (
+        ["Processing", "Paid", "Shipped", "Completed"][
+          Math.max(0, Math.min(3, status))
+        ] || "Unknown"
+      );
+    }
+    return status;
+  }
+
+  if (!isOpen) return null;
+
+  if (isLoading) {
+    return (
+      <Modal isOpen={isOpen}>
+        <div className="w-full max-w-4xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto flex items-center justify-center p-8">
+          <Loading />
+        </div>
+      </Modal>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <Modal isOpen={isOpen}>
+        <div className="w-full max-w-4xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl overflow-hidden">
+          <div className="sticky top-0 bg-gray-900 border-b border-white/10 flex justify-between items-center px-6 py-4 z-10">
+            <h2 className="text-2xl font-bold text-white pixel-font">
+              Order Details
+            </h2>
+            <button
+              onClick={onClose}
+              className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="p-6 text-center">
+            <p className="text-white/60">Failed to load order details.</p>
+            <button
+              onClick={onClose}
+              className="mt-4 px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-black rounded-lg transition-colors"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </Modal>
+    );
+  }
+
+  const order: OrderData = data?.Order || {};
+  const product: OrderProduct = data?.Products?.[0] || {};
+
+  console.log("Order detail: ", { data, orderId });
 
   return (
     <Modal isOpen={isOpen}>
@@ -55,19 +118,27 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
             Order Details
           </h2>
           <button
-            onClick={onClose}
             className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
             aria-label="Close modal"
             title="Close (ESC)"
           >
-            <X className="w-5 h-5" />
+            <X onClick={onClose} className="w-5 h-5" />
           </button>
         </div>
 
         <div className="p-6 space-y-6 bg-gray-900">
+          {/* ORDER SUMMARY */}
           <div className="grid grid-cols-2 gap-4">
-            <Detail label="Order ID" value="ORD-704080" />
-            <Detail label="Date" value="10/30/2025, 10:58:24 AM" />
+            <div>
+              <p className="text-white/60 text-sm">Order Code</p>
+              <p className="font-bold text-white">{order.OrderCode}</p>
+            </div>
+            <div>
+              <p className="text-white/60 text-sm">Date</p>
+              <p className="font-bold text-white">
+                {formatDateTime(order.CreatedDate)}
+              </p>
+            </div>
             <div>
               <p className="text-white/60 text-sm">Status</p>
               <div className="flex items-center gap-2">
@@ -84,17 +155,23 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
                 </span>
               </div>
             </div>
-            <Detail label="Total" value="$24.00" />
+            <div>
+              <p className="text-white/60 text-sm">Total</p>
+              <p className="font-bold text-white">$24.00</p>
+            </div>
           </div>
 
+          {/* ITEMS */}
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-white pixel-font">Items</h3>
             <div className="bg-white/5 p-3 rounded-lg">
               <div className="flex items-center space-x-4">
                 <button className="flex-shrink-0 relative group">
-                  <img
-                    src="https://images.pexels.com/photos/90946/pexels-photo-90946.jpeg?auto=compress&cs=tinysrgb&w=300"
-                    alt="Panasonic LUMIX DC-FZ85D-K [Black] Digital Camera"
+                  <Image
+                    src={product.ProductImage}
+                    alt={product.ProductName}
+                    width={64}
+                    height={64}
                     className="w-16 h-16 object-cover rounded transition-opacity group-hover:opacity-75"
                   />
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -104,26 +181,45 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
 
                 <div className="flex-1">
                   <button className="font-medium text-white hover:text-cyan-400 transition-colors text-left flex items-center gap-2 group">
-                    Panasonic LUMIX DC-FZ85D-K [Black] Digital Camera
+                    {product.ProductName}
                     <ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </button>
-                  <p className="text-white/60 text-sm">1 × $NaN</p>
                 </div>
-                <p className="font-bold text-white">$NaN</p>
+                <p className="font-bold text-white">¥{product.TotalPrice}</p>
               </div>
+
+              {order.PaymentStatus === 3 && (
+                <div className="mt-3 pt-3 border-t border-white/10 space-y-3">
+                  <button className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 text-yellow-300 rounded-lg hover:from-yellow-500/30 hover:to-orange-500/30 transition-colors text-sm font-medium">
+                    <Star className="w-4 h-4" />
+                    Share your Pakku experience
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
+          {/* SHIPPING & COVERAGE */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <h3 className="text-xl font-bold text-white pixel-font">
                 Shipping
               </h3>
-              <ShippingInfo label="Service" value="Air Parcel" />
-              <ShippingInfo label="Cost" value="$24.00" />
-              <ShippingInfo label="ETA" value="6–10 days" />
-              <ShippingInfo label="Tracking #" value="JP96704567" />
-              <button className="mt-2 inline-flex items-center space-x-2 rounded-lg border border-white/20 px-3 py-2 text-xs text-white/70 hover:border-cyan-400/40 hover:text-cyan-200 transition-colors">
+              <p className="text-white/60 text-sm">
+                Service:{" "}
+                <span className="font-bold text-white">Air Parcel</span>
+              </p>
+              <p className="text-white/60 text-sm">
+                Cost: <span className="font-bold text-white">$24.00</span>
+              </p>
+              <p className="text-white/60 text-sm">
+                ETA: <span className="font-bold text-white">6–10 days</span>
+              </p>
+              <p className="text-white/60 text-sm">
+                Tracking #:{" "}
+                <span className="font-bold text-white">JP96704567</span>
+              </p>
+              <button className="mt-2 inline-flex items-center space-x-2 rounded-lg border border-white/20 px-3 py-2 text-xs text-white/70 hover:border-cyan-400/40 hover:text-cyan-200">
                 <Truck className="h-3 w-3" />
                 <span>Copy tracking number</span>
               </button>
@@ -133,132 +229,102 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
               <h3 className="text-xl font-bold text-white pixel-font">
                 Coverage
               </h3>
-              <ShippingInfo label="Plan" value="none" />
-              <ShippingInfo label="Fee" value="$0.00" />
+              <p className="text-white/60 text-sm">
+                Plan: <span className="font-bold text-white">none</span>
+              </p>
+              <p className="text-white/60 text-sm">
+                Fee: <span className="font-bold text-white">$0.00</span>
+              </p>
             </div>
           </div>
 
+          {/* PROGRESS */}
           <div className="space-y-3">
             <h3 className="text-xl font-bold text-white pixel-font">
               Progress
             </h3>
             <ol className="space-y-2">
-              <ProgressItem
-                icon={<CheckCircle2 className="h-4 w-4" />}
-                color="bg-green-500/20 text-green-300"
-                title="Payment completed"
-                date="10/30/2025"
-                desc="Your card or PayPal payment has been approved."
-              />
-              <ProgressItem
-                icon={<CheckCircle2 className="h-4 w-4" />}
-                color="bg-green-500/20 text-green-300"
-                title="Inspecting at domestic warehouse"
-                date="10/31/2025"
-                desc="Consolidating and inspecting items in Japan."
-              />
-              <ProgressItem
-                icon={<RefreshCcw className="h-4 w-4" />}
-                color="bg-cyan-500/20 text-cyan-200"
-                title="In international transit"
-                date="11/1/2025"
-                desc="Handed over to the international carrier. Tracking number: JP96704567"
-              />
-              <ProgressItem
-                icon={<Clock className="h-4 w-4" />}
-                color="bg-white/10 text-white/50"
-                title="Delivered"
-                date="11/2/2025"
-                desc="The local courier has confirmed delivery."
-              />
+              {[
+                {
+                  title: "Payment completed",
+                  date: "10/30/2025",
+                  desc: "Your card or PayPal payment has been approved.",
+                },
+                {
+                  title: "Inspecting at domestic warehouse",
+                  date: "10/31/2025",
+                  desc: "Consolidating and inspecting items in Japan.",
+                },
+                {
+                  title: "In international transit",
+                  date: "11/1/2025",
+                  desc: "Handed over to the international carrier. Tracking number: JP96704567",
+                },
+                {
+                  title: "Delivered",
+                  date: "11/2/2025",
+                  desc: "The local courier has confirmed delivery.",
+                },
+              ].map((p, i) => (
+                <li
+                  key={i}
+                  className="rounded-xl border border-white/10 bg-white/5 p-3"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="mt-1 flex h-8 w-8 items-center justify-center rounded-full bg-green-500/20 text-green-300">
+                      <CheckCircle2 className="h-4 w-4" />
+                    </span>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm font-semibold text-white">
+                          {p.title}
+                        </p>
+                        <span className="text-xs text-white/50">{p.date}</span>
+                      </div>
+                      <p className="text-xs text-white/60 mt-1">{p.desc}</p>
+                    </div>
+                  </div>
+                </li>
+              ))}
             </ol>
           </div>
 
+          {/* PAYMENT */}
           <div className="space-y-2">
             <h3 className="text-xl font-bold text-white pixel-font">Payment</h3>
-            <PaymentInfo label="Method" value="card" />
-            <PaymentInfo label="Card" value="**** **** **** 2312" />
-            <PaymentInfo label="Auth ID" value="CARD-704080" />
+            <p className="text-white/60 text-sm">
+              Method: <span className="font-bold text-white">card</span>
+            </p>
+            <p className="text-white/60 text-sm">
+              Card: **** **** ****{" "}
+              <span className="font-bold text-white">2312</span>
+            </p>
+            <p className="text-white/60 text-sm">
+              Auth ID: <span className="font-bold text-white">CARD-704080</span>
+            </p>
           </div>
 
+          {/* ADDRESS */}
           <div className="space-y-2">
             <h3 className="text-xl font-bold text-white pixel-font">Ship To</h3>
-            <PaymentInfo label="Name" value="213123" />
-            <PaymentInfo label="Address" value="23, 123, 123, 123" />
+            <p className="text-white/60 text-sm">
+              Name: <span className="font-bold text-white">213123</span>
+            </p>
+            <p className="text-white/60 text-sm">
+              Address:{" "}
+              <span className="font-bold text-white">23, 123, 123, 123</span>
+            </p>
           </div>
 
+          {/* FOOTER */}
           <div className="flex flex-wrap gap-3 pt-4 border-t border-white/10">
             <button className="flex items-center space-x-2 rounded-lg bg-cyan-500 px-4 py-2 font-semibold text-black hover:bg-cyan-400 transition-colors">
               <RefreshCcw className="h-4 w-4" />
               <span>Add back to cart</span>
             </button>
-            <button
-              onClick={onClose}
-              className="flex-1 flex items-center justify-center space-x-2 rounded-lg border border-white/20 px-4 py-2 text-sm text-white/70 hover:border-cyan-400/40 hover:text-cyan-200 hover:bg-white/5 transition-colors"
-            >
-              <span>Close</span>
-            </button>
           </div>
         </div>
       </div>
     </Modal>
-  );
-}
-
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="text-white/60 text-sm">{label}</p>
-      <p className="font-bold text-white">{value}</p>
-    </div>
-  );
-}
-
-function ShippingInfo({ label, value }: { label: string; value: string }) {
-  return (
-    <p className="text-white/60 text-sm">
-      {label}: <span className="font-bold text-white">{value}</span>
-    </p>
-  );
-}
-
-function PaymentInfo({ label, value }: { label: string; value: string }) {
-  return (
-    <p className="text-white/60 text-sm">
-      {label}: <span className="font-bold text-white">{value}</span>
-    </p>
-  );
-}
-
-function ProgressItem({
-  icon,
-  color,
-  title,
-  date,
-  desc,
-}: {
-  icon: React.ReactNode;
-  color: string;
-  title: string;
-  date: string;
-  desc: string;
-}) {
-  return (
-    <li className="rounded-xl border border-white/10 bg-white/5 p-3">
-      <div className="flex items-start gap-3">
-        <span
-          className={`mt-1 flex h-8 w-8 items-center justify-center rounded-full ${color}`}
-        >
-          {icon}
-        </span>
-        <div className="flex-1">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-white">{title}</p>
-            <span className="text-xs text-white/50">{date}</span>
-          </div>
-          <p className="text-xs text-white/60 mt-1">{desc}</p>
-        </div>
-      </div>
-    </li>
   );
 }

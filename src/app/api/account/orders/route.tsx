@@ -6,8 +6,8 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
 
-    const status = searchParams.get("status") || "0";
     const userId = Number((await config()).USER_ID);
+    const status = searchParams.get("status") || "0";
     const pageSize = searchParams.get("pageSize") || "10";
     const pageIndex = searchParams.get("pageIndex") || "1";
 

@@ -8,11 +8,13 @@ export async function getCart(userId: number) {
 }
 
 export async function addProductToCart(userId: number, productId: number) {
-  return request.post<AddCartResponse>(
+  const data = await request.post<AddCartResponse>(
     `${BASE_PATH}/addProductToCart`,
     {},
     { userId, productId }
   );
+  if (!data.Success) console.log("ERRORSSS");
+  return data;
 }
 
 export async function removeProductFromCart(

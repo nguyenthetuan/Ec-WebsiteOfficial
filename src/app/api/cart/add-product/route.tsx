@@ -8,7 +8,6 @@ export async function POST(req: Request) {
     const userId = Number((await config()).USER_ID);
 
     const data = await addProductToCart(userId, productId);
-    console.log("Response: ", data);
     if (!data?.Success) {
       return NextResponse.json(
         {

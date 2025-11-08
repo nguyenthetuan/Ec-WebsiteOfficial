@@ -43,9 +43,8 @@ export const addToCart = createAsyncThunk(
         body: JSON.stringify({ productId }),
       });
       const data = await res.json();
-
-      if (!res.ok) throw new Error(data.message || "Login failed");
-      console.log("Response: ", data);
+      console.log("RESPONSE: ", data);
+      if (!data.success) throw new Error(data.message || "Add to cart failed");
       return data;
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to add to cart");

@@ -8,6 +8,7 @@ import { Product } from "@/types/product";
 import { Review } from "@/types/review";
 import RatingStar from "../Common/RatingStar";
 import { useEffect } from "react";
+import Notify from "../Common/Notify";
 
 interface Props {
   product: Product;
@@ -16,10 +17,6 @@ interface Props {
 
 export default function ProductDetail({ product, reviews }: Props) {
   const linkBtn = product ? getMarketStyle(product.Market || "Rakuten") : null;
-
-  useEffect(() => {
-    console.log(reviews);
-  }, [reviews]);
 
   return (
     <main>
@@ -206,6 +203,7 @@ export default function ProductDetail({ product, reviews }: Props) {
           </div>
         </div>
       </section>
+      <Notify />
     </main>
   );
 }
