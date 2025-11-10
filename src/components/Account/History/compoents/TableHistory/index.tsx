@@ -398,7 +398,7 @@ const TableHistory = (props) => {
         <div className="bg-gray-700 px-6 py-3 flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <span className="text-sm text-gray-300">
-              Showing 1 to 2 of 2 results
+              Showing 1 to {history.length} of {history.length} results
             </span>
           </div>
           <div className="flex items-center space-x-2">
