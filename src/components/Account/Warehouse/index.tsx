@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import EmptyWarehouse from "./EmptyWarehouse";
 import NotFoundWarehouse from "./NotFoundWarehouse";
 import axios from "axios";
@@ -12,12 +13,15 @@ import WarehouseTable from "./WarehouseTable";
 const fetcher = (url) => axios.get(url).then((res) => res.data);
 
 export default function WarehouseInventory() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState("All");
   const [search, setSearch] = useState("");
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [searchText, setSearchText] = useState("");
   const [debouncedText, setDebouncedText] = useState("");
+  const [isProcessingPayPal, setIsProcessingPayPal] = useState(false);
 
   const tabs = [
     "All",
@@ -34,6 +38,71 @@ export default function WarehouseInventory() {
     return () => clearTimeout(handler);
   }, [searchText]);
 
+  // Handle PayPal success redirect
+  useEffect(() => {
+    const handlePayPalSuccess = async () => {
+      const paypalSuccess = searchParams.get('paypalSuccess');
+      const token = searchParams.get('token');
+      const referenceId = searchParams.get('referenceId');
+      const trackingNumber = searchParams.get('trackingNumber');
+
+      if (paypalSuccess === 'true' && token && referenceId && trackingNumber) {
+        setIsProcessingPayPal(true);
+
+        try {
+          // Get consolidation data from sessionStorage
+          const pendingDataStr = sessionStorage.getItem('pendingConsolidation');
+          if (!pendingDataStr) {
+            alert('Consolidation data not found. Please try again.');
+            router.push('/account/warehouse');
+            return;
+          }
+
+          const pendingData = JSON.parse(pendingDataStr);
+
+          // Combine orders with PayPal payment
+          const response = await axios.post(
+            `${process.env.NEXT_PUBLIC_API_URL}/api/OrderWarehouse/combine-orders`,
+            {
+              UserId: 1, // TODO: Get from auth context
+              WarehouseItemIds: pendingData.warehouseItemIds,
+              TotalCombineShippingCost: pendingData.totalCombineShippingCost,
+              TrackingNumber: trackingNumber,
+              ShippingAddressId: pendingData.shippingAddressId,
+              PaymentMethod: 'Paypal',
+              PayPalOrderId: token, // PayPal order ID
+            },
+            {
+              headers: {
+                'Content-Type': 'application/json',
+              },
+            }
+          );
+
+          if (response.data?.Success) {
+            // Clear sessionStorage
+            sessionStorage.removeItem('pendingConsolidation');
+
+            // Redirect to thank you page
+            const orderCode = response.data.Data?.OrderCode || referenceId;
+            router.push(`/thanks?orderCode=${orderCode}&paypal=true`);
+          } else {
+            alert(response.data?.Message || 'Failed to combine orders after PayPal payment');
+            router.push('/account/warehouse');
+          }
+        } catch (err: any) {
+          console.error('PayPal consolidation error:', err);
+          alert(err.response?.data?.Message || 'An error occurred while processing your order');
+          router.push('/account/warehouse');
+        } finally {
+          setIsProcessingPayPal(false);
+        }
+      }
+    };
+
+    handlePayPalSuccess();
+  }, [searchParams, router]);
+
   const query = useMemo(() => {
     const q = new URLSearchParams({
       nameSearch: debouncedText,
@@ -44,7 +113,7 @@ export default function WarehouseInventory() {
     return `/api/account/warehouse?${q}`;
   }, [debouncedText, activeTab, pageIndex, pageSize]);
 
-  const { data, error, isLoading, mutate } = useSWR<WarehouseItem[]>(
+  const { data, error, isLoading, mutate } = useSWR<any>(
     query, // ✅ Your own API route
     fetcher,
     {
@@ -65,7 +134,7 @@ export default function WarehouseInventory() {
       </div>
     );
 
-  const items = data?.data || [];
+  const items = Array.isArray(data) ? data : (data?.data || []);
   const filteredItems = items.filter((item) => {
     const matchesSearch =
       item.ProductName.toLowerCase().includes(search.toLowerCase()) ||
@@ -82,6 +151,19 @@ export default function WarehouseInventory() {
 
     return matchesSearch && matchesTab;
   });
+
+  // Show loading screen while processing PayPal success
+  if (isProcessingPayPal) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+        <div className="flex flex-col items-center justify-center py-20">
+          <Loading />
+          <p className="mt-4 text-white text-lg">Processing your PayPal payment...</p>
+          <p className="mt-2 text-white/60 text-sm">Please wait while we combine your orders.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
