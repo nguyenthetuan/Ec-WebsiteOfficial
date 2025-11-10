@@ -6,11 +6,14 @@ import Link from "next/link";
 import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import AccountDropdown from "./AccountDropdown";
+import axios from "axios";
 
 const Header = () => {
   const [showMenu, setShowMenu] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [showSearchType, setShowSearchType] = useState(false);
+  const [searchType, setSearchType] = useState("word");
 
   const cart = useSelector((state: RootState) => state.cart);
   const router = useRouter();
@@ -20,11 +23,28 @@ const Header = () => {
 
   const email = userState?.email;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
+    switch (searchType) {
+      case "word":
+      case "url": {
+        const formData = new FormData();
+        formData.append("UserId", "1");
+        formData.append("SearchType", searchType);
+        formData.append("SearchTerm", searchQuery);
+        try {
+          await axios.post("/api/account/history/create", formData);
+        } catch (err) {
+          console.error("Failed to create search history:", err);
+        }
 
-    router.push(`/search?nameSearch=${encodeURIComponent(searchQuery)}`);
+        router.push(`/search?nameSearch=${encodeURIComponent(searchQuery)}`);
+        break;
+      }
+      default:
+        break;
+    }
   };
 
   const toggleMenu = () => {
@@ -56,6 +76,32 @@ const Header = () => {
   useEffect(() => {
     console.log("User state in Header: ", userState);
   }, [userState]);
+
+  const handleSeach = (type) => {
+    switch (type) {
+      case "word":
+        setSearchType("word");
+        setShowSearchType(false);
+        router.push(`/search`);
+        break;
+      case "photo":
+        setSearchType("photo");
+        setShowSearchType(false);
+        router.push(`/search/photo`);
+        break;
+      case "category":
+        setSearchType("category");
+        setShowSearchType(false);
+        router.push(`/search/categories`);
+        break;
+      case "url":
+        setSearchType("url");
+        setShowSearchType(false);
+        break;
+      default:
+        break;
+    }
+  };
 
   return (
     <header className="bg-black/90 backdrop-blur-sm border-b border-cyan-500/30 sticky top-0 z-50 transition-all duration-300">
@@ -92,12 +138,13 @@ const Header = () => {
               <div className="relative flex items-stretch max-w-xl">
                 <div className="relative">
                   <button
+                    onClick={() => setShowSearchType(!showSearchType)}
                     type="button"
                     className="h-10 px-3 text-sm bg-white/10 border border-white/20 text-white/80 rounded-l-lg hover:bg-white/20 inline-flex items-center gap-2 whitespace-nowrap"
                     title="Change search type"
                   >
                     <span>📝</span>
-                    <span>Word</span>
+                    <span>{searchType}</span>
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="24"
@@ -113,6 +160,50 @@ const Header = () => {
                       <path d="m6 9 6 6 6-6"></path>
                     </svg>
                   </button>
+                  {showSearchType && (
+                    <div className="absolute left-0 top-full mt-2 w-48 bg-black/90 border-cyan-500/30 border rounded-lg overflow-hidden z-50">
+                      <button
+                        onClick={() => handleSeach("word")}
+                        className={`w-full text-left px-3 py-2 text-sm hover:bg-white/10 ${
+                          searchType === "word"
+                            ? "text-cyan-400"
+                            : "text-white/80"
+                        }`}
+                      >
+                        <span className="mr-2">📝</span>Word
+                      </button>
+                      <button
+                        onClick={() => handleSeach("photo")}
+                        className={`w-full text-left px-3 py-2 text-sm hover:bg-white/10 ${
+                          searchType === "photo"
+                            ? "text-cyan-400"
+                            : "text-white/80"
+                        }`}
+                      >
+                        <span className="mr-2">📸</span>Photo
+                      </button>
+                      <button
+                        onClick={() => handleSeach("category")}
+                        className={`w-full text-left px-3 py-2 text-sm hover:bg-white/10 ${
+                          searchType === "category"
+                            ? "text-cyan-400"
+                            : "text-white/80"
+                        }`}
+                      >
+                        <span className="mr-2">📂</span>Categories
+                      </button>
+                      <button
+                        onClick={() => handleSeach("url")}
+                        className={`w-full text-left px-3 py-2 text-sm hover:bg-white/10 ${
+                          searchType === "url"
+                            ? "text-cyan-400"
+                            : "text-white/80"
+                        }`}
+                      >
+                        <span className="mr-2">🔗</span>URL
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <form onSubmit={handleSubmit} className="flex-1">
