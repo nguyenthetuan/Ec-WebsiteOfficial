@@ -6,6 +6,7 @@ import TableHistory from "./compoents/TableHistory";
 import moment from "moment";
 import SearchButtons from "./compoents/SearchButton";
 import * as XLSX from "xlsx";
+import Loading from "@/components/UI/Loading";
 
 const fetcher = (url) => axios.get(url).then((res) => res);
 const HistoryPage = () => {
@@ -103,6 +104,8 @@ const HistoryPage = () => {
     error,
     mutate: mutateData,
   } = useSWR(`/api/account/history?${queryString}`, fetcher);
+  console.log("data", data);
+
   const [selectedRange, setSelectRang] = useState(null);
   const handleChange = (e) => {
     const value = e.target.value;
@@ -180,8 +183,32 @@ const HistoryPage = () => {
     [data]
   );
 
+  function downloadJSON(data, filename = "data.json") {
+    // Chuyển object thành chuỗi JSON
+    const jsonStr = JSON.stringify(data, null, 2);
+
+    // Tạo Blob (đại diện cho file)
+    const blob = new Blob([jsonStr], { type: "application/json" });
+
+    // Tạo URL tạm cho Blob
+    const url = URL.createObjectURL(blob);
+
+    // Tạo thẻ <a> ẩn để tải file
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+
+    // Click tự động để tải
+    a.click();
+
+    // Dọn dẹp
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 items-center">
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center space-x-4">
           <button className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white/80 hover:text-cyan-400 transition-colors">
@@ -347,7 +374,10 @@ const HistoryPage = () => {
               <span>CSV</span>
             </button>
 
-            <button className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors flex items-center space-x-2">
+            <button
+              onClick={() => downloadJSON(data?.data?.Data)}
+              className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors flex items-center space-x-2"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -394,19 +424,25 @@ const HistoryPage = () => {
           </div>
         </div>
       </div>
-      <TableHistory
-        data={data?.data?.Data}
-        handleCheckboxChange={handleCheckboxChange}
-        resetSelect={resetSelect}
-        selectedIds={selectedIds}
-        checkAll={checkAll}
-        deleteSearchHistory={deleteSearchHistory}
-        setCheckAll={setCheckAll}
-        handleSelectAll={handleSelectAll}
-        totalPage={totalPage}
-        pageIndex={pageIndex}
-        setPageIndex={setPageIndex}
-      />
+      {isLoading ? (
+        <div className="flex items-center justify-center py-10">
+          <Loading />
+        </div>
+      ) : (
+        <TableHistory
+          data={data?.data?.Data}
+          handleCheckboxChange={handleCheckboxChange}
+          resetSelect={resetSelect}
+          selectedIds={selectedIds}
+          checkAll={checkAll}
+          deleteSearchHistory={deleteSearchHistory}
+          setCheckAll={setCheckAll}
+          handleSelectAll={handleSelectAll}
+          totalPage={totalPage}
+          pageIndex={pageIndex}
+          setPageIndex={setPageIndex}
+        />
+      )}
     </div>
   );
 };
