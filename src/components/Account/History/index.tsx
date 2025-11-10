@@ -14,7 +14,7 @@ const HistoryPage = () => {
   const [pageIndex, setPageIndex] = useState(1);
   const [searchType, setSearchType] = useState("");
   const pageSize = 10;
-  const [startDate, setStartDate] = useState("2025-10-31");
+  const [startDate, setStartDate] = useState(moment().format("YYYY-MM-DD"));
   const [endDate, setEndDate] = useState(moment().format("YYYY-MM-DD"));
   const [userId, setUserId] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
