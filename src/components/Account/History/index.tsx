@@ -211,7 +211,10 @@ const HistoryPage = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 items-center">
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center space-x-4">
-          <button className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white/80 hover:text-cyan-400 transition-colors">
+          <button
+            onClick={() => history.back()}
+            className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white/80 hover:text-cyan-400 transition-colors"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="24"
