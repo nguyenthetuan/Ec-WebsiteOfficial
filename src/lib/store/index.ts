@@ -4,6 +4,7 @@ import { persistReducer, persistStore } from "redux-persist";
 import cartReducer from "./cartSlice";
 import authReducer from "./authSlice";
 import checkoutReducer from "./checkoutSlice";
+import notifyReducer from "./notifySlice";
 
 const persistConfig = {
   key: "root",
@@ -15,6 +16,7 @@ const rootReducer = combineReducers({
   cart: cartReducer,
   auth: authReducer,
   checkout: checkoutReducer,
+  notify: notifyReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

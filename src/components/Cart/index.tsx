@@ -64,7 +64,7 @@ export default function Cart({ userId }: { userId: number }) {
     }
   }, [Products, TotalItems]);
 
-  if (status === "loading" && (!Products || Products.length === 0)) {
+  if (status === "loading") {
     return (
       <div className="flex items-center justify-center pt-20">
         <Loading />
