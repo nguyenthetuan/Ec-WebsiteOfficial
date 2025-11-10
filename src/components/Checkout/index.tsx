@@ -12,7 +12,6 @@ import { useRouter } from "next/navigation";
 export default function Checkout() {
   const product = useSelector((state: RootState) => state.checkout.product);
   const [deliType, setDeliType] = useState<"direct" | "store">("direct");
-  const router = useRouter();
 
   const [isEstimateOpen, setIsEstimateOpen] = useState(false);
   const [estimateParams, setEstimateParams] = useState<{
