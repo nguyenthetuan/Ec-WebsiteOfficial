@@ -79,7 +79,7 @@ export const useFCM = () => {
   // Update FCM token on server
   const updateFCMTokenOnServer = async (token: string, userId: number) => {
     try {
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/User/update-fcm-token`, {
+      await axios.post(`${process.env.NEXT_PUBLIC_BASE_URL}/api/User/update-fcm-token`, {
         userId,
         fcmToken: token
       });

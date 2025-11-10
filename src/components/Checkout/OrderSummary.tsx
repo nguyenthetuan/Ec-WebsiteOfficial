@@ -90,7 +90,7 @@ const OrderSummary = ({
       formData.append("deliveryMethod", deliType === "direct" ? "1" : "2");
 
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/OrderWarehouse/createOrder`,
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/createOrder`,
         formData,
         {
           headers: {

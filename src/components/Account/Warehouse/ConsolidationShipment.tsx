@@ -221,7 +221,7 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
       if (selectedPayment === "Paypal") {
         try {
           const paypalResponse = await axios.post(
-            `${process.env.NEXT_PUBLIC_API_URL}/api/PayPal/create-order`,
+            `${process.env.NEXT_PUBLIC_BASE_URL}/api/PayPal/create-order`,
             {
               amount: shippingCost.toFixed(2),
               userId: 1, // TODO: Get from auth context
@@ -273,7 +273,7 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
       };
 
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/OrderWarehouse/combine-orders`,
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/combine-orders`,
         requestBody,
         {
           headers: {
