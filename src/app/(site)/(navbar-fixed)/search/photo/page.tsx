@@ -1,9 +1,25 @@
 "use client";
-
+import axios from "axios";
 import { useRouter } from "next/navigation";
 
 const SearchPhoto = () => {
   const router = useRouter();
+
+  const find = async (image) => {
+    const formData = new FormData();
+    formData.append("UserId", "1");
+    formData.append("SearchType", "image");
+    formData.append("SearchTerm", "");
+    formData.append("ImageFile", image);
+
+    try {
+      const res = await axios.post("/api/account/history/create", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+    } catch (error) {}
+  };
   return (
     <div className="max-w-4xl mx-auto px-4 relative z-10">
       <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-3xl p-8 shadow-2xl">
@@ -99,6 +115,15 @@ const SearchPhoto = () => {
             type="file"
             accept="image/*"
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                find(file);
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+              }
+              e.target.value = null;
+            }}
           />
         </div>
 
