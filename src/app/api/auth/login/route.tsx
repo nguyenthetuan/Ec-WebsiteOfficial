@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     if (!data?.Success) {
       return NextResponse.json(
         { success: false, message: "Invalid credentials" },
-        { status: 401 }
+        { status: 400 }
       );
     }
 
