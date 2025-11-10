@@ -13,7 +13,6 @@ export async function addProductToCart(userId: number, productId: number) {
     {},
     { userId, productId }
   );
-  if (!data.Success) console.log("ERRORSSS");
   return data;
 }
 
