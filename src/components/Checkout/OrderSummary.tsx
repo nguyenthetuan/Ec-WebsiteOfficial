@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import Loading from "../UI/Loading";
 import { decreaseTotalItems } from "@/lib/store/cartSlice";
@@ -55,6 +55,7 @@ const OrderSummary = ({
     height: 0,
   });
   const [hasEstimated, setHasEstimated] = useState(false);
+  const paypalWindowRef = useRef<Window | null>(null);
 
   const { product } = useSelector((state: RootState) => state.checkout);
 
@@ -65,6 +66,76 @@ const OrderSummary = ({
   } = useSWR("/api/location/by-user", fetcher);
 
   const { trigger, isMutating } = useSWRMutation("/api/checkout", checkoutReq);
+
+  // Lắng nghe message từ PayPal popup
+  useEffect(() => {
+    const handlePayPalMessage = (event: MessageEvent) => {
+      // Kiểm tra origin để bảo mật (thay YOUR_DOMAIN bằng domain thực tế)
+      // if (event.origin !== window.location.origin) return;
+
+      if (event.data.type === "PAYPAL_PAYMENT_SUCCESS") {
+        // Đóng popup
+        if (paypalWindowRef.current) {
+          paypalWindowRef.current.close();
+          paypalWindowRef.current = null;
+        }
+
+        // Hiển thị thông báo thành công
+        dispatch(
+          setNotifyMessage({
+            notifyMessage: "Payment completed successfully!",
+            severity: "success",
+          })
+        );
+
+        // Giảm số lượng items trong cart
+        dispatch(decreaseTotalItems());
+
+        // Redirect đến trang thank you
+        setTimeout(() => {
+          router.push(`/thanks?orderCode=${event.data.orderCode || ""}`);
+        }, 1500);
+      } else if (event.data.type === "PAYPAL_PAYMENT_CANCELLED") {
+        // Đóng popup
+        if (paypalWindowRef.current) {
+          paypalWindowRef.current.close();
+          paypalWindowRef.current = null;
+        }
+
+        // Hiển thị thông báo hủy
+        dispatch(
+          setNotifyMessage({
+            notifyMessage: "Payment was cancelled",
+            severity: "warning",
+          })
+        );
+      } else if (event.data.type === "PAYPAL_PAYMENT_FAILED") {
+        // Đóng popup
+        if (paypalWindowRef.current) {
+          paypalWindowRef.current.close();
+          paypalWindowRef.current = null;
+        }
+
+        // Hiển thị thông báo lỗi
+        dispatch(
+          setNotifyMessage({
+            notifyMessage: event.data.message || "Payment failed. Please try again.",
+            severity: "error",
+          })
+        );
+      }
+    };
+
+    window.addEventListener("message", handlePayPalMessage);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener("message", handlePayPalMessage);
+      if (paypalWindowRef.current) {
+        paypalWindowRef.current.close();
+      }
+    };
+  }, [dispatch, router]);
 
   const handleCreateOrder = async () => {
     const clearNotifyAfterDelay = () => {
@@ -122,11 +193,23 @@ const OrderSummary = ({
           const left = window.screenX + (window.outerWidth - width) / 2;
           const top = window.screenY + (window.outerHeight - height) / 2;
 
-          window.open(
+          // Mở popup và lưu reference
+          const paypalWindow = window.open(
             paypalLink,
             "PayPalPayment",
             `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no`
           );
+          
+          paypalWindowRef.current = paypalWindow;
+          
+          // Hiển thị thông báo đang xử lý
+          dispatch(
+            setNotifyMessage({
+              notifyMessage: "Redirecting to PayPal...",
+              severity: "info",
+            })
+          );
+          
           return;
         } else {
           dispatch(

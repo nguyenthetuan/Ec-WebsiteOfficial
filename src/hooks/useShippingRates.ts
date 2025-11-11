@@ -71,7 +71,7 @@ export function useShippingRates() {
       if (destinationCityName) params.append("destinationCityName", destinationCityName);
 
       const res = await fetch(`${baseUrl}/api/DHL/rates?${params.toString()}`, {
-        method: "GET",
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
         },

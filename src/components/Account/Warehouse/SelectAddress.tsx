@@ -78,15 +78,7 @@ const SelectAddress: React.FC<SelectAddressProps> = ({ addresses, onSelect }) =>
         ))}
       </div>
 
-      {/* Footer buttons */}
-      <div className="pt-4 flex justify-end gap-3 border-t border-white/10 mt-4">
-        <button className="px-5 py-2 rounded-lg border border-white/20 text-white hover:bg-white/10 transition">
-          Cancel
-        </button>
-        <button className="px-6 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-bold hover:from-cyan-400 hover:to-blue-400 transition">
-          Continue
-        </button>
-      </div>
+    
     </div>
   );
 };
