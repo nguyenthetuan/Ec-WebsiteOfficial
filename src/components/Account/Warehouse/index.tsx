@@ -62,7 +62,7 @@ export default function WarehouseInventory() {
 
           // Combine orders with PayPal payment
           const response = await axios.post(
-            `${process.env.NEXT_PUBLIC_API_URL}/api/OrderWarehouse/combine-orders`,
+            `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/combine-orders`,
             {
               UserId: 1, // TODO: Get from auth context
               WarehouseItemIds: pendingData.warehouseItemIds,

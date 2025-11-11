@@ -209,19 +209,19 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
         }
       );
 
-      if (!dhlResponse.data?.success || !dhlResponse.data?.trackingNumber) {
+      if (!dhlResponse.data?.shipmentTrackingNumber) {
         alert("Failed to create DHL shipment. Please try again.");
         setIsProcessing(false);
         return;
       }
 
-      const trackingNumber = dhlResponse.data.trackingNumber;
+      const trackingNumber = dhlResponse.data.shipmentTrackingNumber;
 
       // Step 2: If PayPal, create PayPal order first to get payment link
       if (selectedPayment === "Paypal") {
         try {
           const paypalResponse = await axios.post(
-            `${process.env.NEXT_PUBLIC_API_URL}/api/PayPal/create-order`,
+            `${process.env.NEXT_PUBLIC_BASE_URL}/api/PayPal/create-order`,
             {
               amount: shippingCost.toFixed(2),
               userId: 1, // TODO: Get from auth context
@@ -273,7 +273,7 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
       };
 
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/OrderWarehouse/combine-orders`,
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/combine-orders`,
         requestBody,
         {
           headers: {

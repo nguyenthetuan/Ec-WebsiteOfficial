@@ -170,7 +170,7 @@ export default function ProductDetail({ product, reviews }: Props) {
 
                 {/* RIGHT REVIEWS LIST */}
                 <div className="lg:col-span-2 space-y-4">
-                  {reviews.map((review, i) => (
+                  {reviews?.map((review, i) => (
                     <div
                       key={i}
                       className="bg-white/5 rounded-xl p-5 sm:p-6 border border-white/5 hover:border-cyan-400/20 transition-colors"
