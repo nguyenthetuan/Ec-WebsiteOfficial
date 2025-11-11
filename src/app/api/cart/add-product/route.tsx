@@ -6,6 +6,7 @@ export async function POST(req: Request) {
   try {
     const { productId } = await req.json();
     const userId = Number((await config()).USER_ID);
+    console.log("User ID: ", userId);
 
     const data = await addProductToCart(userId, productId);
     if (!data?.Success) {
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
           success: false,
           message: "Failed to add product to cart",
         },
-        { status: 401 }
+        { status: 400 }
       );
     }
 

@@ -56,11 +56,10 @@ const ShippingAddressList = () => {
         shipments
       </p>
 
-      <p
-        className="text-white/90 cursor-pointer"
-        onClick={handleOpenAddAddress}
-      >
-        <span className="underline">+ Add new shipping address</span>{" "}
+      <p className="text-white/90 cursor-pointer">
+        <span onClick={handleOpenAddAddress} className="underline">
+          + Add new shipping address
+        </span>{" "}
         {!isLoading && <span className="ms-2">{data?.length}/5</span>}
       </p>
 

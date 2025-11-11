@@ -1,6 +1,7 @@
 "use client";
 
 import AddToCartButton from "@/components/Cart/AddToCartButton";
+import SafeImage from "@/components/UI/SafeImage";
 import Skeleton from "@/components/UI/Skeleton";
 import type { Product } from "@/types/product";
 import { generateSlug } from "@/utils";
@@ -54,25 +55,14 @@ export default function MarketCard({ item }: { item: Product }) {
       >
         <div className="relative aspect-[4/3] overflow-hidden">
           {/* 🩶 Skeleton while image loads */}
-          {!loaded && (
-            <Skeleton
-              width={250}
-              height={250}
-              className="absolute inset-0 w-full h-full rounded-sm"
-            />
-          )}
 
           {/* 🖼 Product Image */}
-          <Image
-            src={item.ImageUrl || "/placeholder.png"}
-            alt={item.Name_EN || "Product Image"}
+          <SafeImage
+            src={item.ImageUrl}
+            alt={item.Name_EN}
             fill
             sizes="250px"
-            className={`object-contain transition-opacity duration-300 ${
-              loaded ? "opacity-100" : "opacity-0"
-            }`}
-            // ✅ Replaced deprecated prop
-            onLoad={() => setLoaded(true)}
+            className="object-contain"
           />
 
           {/* 🔖 Discount tag */}
@@ -93,9 +83,7 @@ export default function MarketCard({ item }: { item: Product }) {
                   alt={item.Market}
                   width={50}
                   height={50}
-                  className={`object-contain transition-opacity duration-300 ${
-                    loaded ? "opacity-100" : "opacity-0"
-                  }`}
+                  className="object-contain"
                 />
               ) : (
                 <span className="text-xs">{style.icon}</span>

@@ -47,34 +47,44 @@ export function useShippingRates() {
     try {
       setLoading(true);
       setError(null);
-      // call api qua nextjs api route
 
-      const url = new URL("/api/dhl/rates", window.location.origin);
-      url.searchParams.append("originPostalCode", originPostalCode);
-      if (originCityName) url.searchParams.append("originCityName", originCityName);
-      url.searchParams.append("destinationPostalCode", destinationPostalCode);
-      if (destinationCityName) url.searchParams.append("destinationCityName", destinationCityName);
-      url.searchParams.append("destinationCountryCode", destinationCountryCode);
-      url.searchParams.append("weight", weight.toString());
-      url.searchParams.append("length", dimensions.length.toString());
-      url.searchParams.append("width", dimensions.width.toString());
-      url.searchParams.append("height", dimensions.height.toString());
-      url.searchParams.append("plannedShippingDate", plannedShippingDate || new Date().toISOString().split("T")[0]);
+      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+      if (!baseUrl) {
+        throw new Error("Missing NEXT_PUBLIC_BASE_URL");
+      }
 
-      const res = await fetch(url.toString(), {
+      const countryCode = mapCountryCode(destinationCountryCode);
+
+      const params = new URLSearchParams({
+        originPostalCode,
+        destinationPostalCode,
+        destinationCountryCode: countryCode,
+        weight: weight.toString(),
+        length: dimensions.length.toString(),
+        width: dimensions.width.toString(),
+        height: dimensions.height.toString(),
+        plannedShippingDate:
+          plannedShippingDate || new Date().toISOString().split("T")[0],
+      });
+
+      if (originCityName) params.append("originCityName", originCityName);
+      if (destinationCityName) params.append("destinationCityName", destinationCityName);
+
+      const res = await fetch(`${baseUrl}/api/DHL/rates?${params.toString()}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
         },
       });
 
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || `HTTP ${res.status}`);
+      const data = await res.json();
+
+      if (!res.ok || data.Success === false) {
+        throw new Error(data.Message || data.error || `HTTP ${res.status}`);
       }
 
-      const data = await res.json();
-      setRates(data.products || []);
+      const payload = data.Data || {};
+      setRates(payload.products || payload.rateResponse || []);
     } catch (err: any) {
       setError(err.message || "Failed to fetch rates");
     } finally {
@@ -83,4 +93,32 @@ export function useShippingRates() {
   };
 
   return { rates, loading, error, fetchRates };
+}
+
+function mapCountryCode(country: string): string {
+  const normalized = (country || "").toLowerCase();
+  switch (normalized) {
+    case "united states":
+    case "us":
+    case "usa":
+      return "US";
+    case "japan":
+    case "jp":
+      return "JP";
+    case "australia":
+    case "au":
+      return "AU";
+    case "vietnam":
+    case "vn":
+      return "VN";
+    case "china":
+    case "cn":
+      return "CN";
+    case "south korea":
+    case "korea":
+    case "kr":
+      return "KR";
+    default:
+      return country?.length === 2 ? country.toUpperCase() : "US";
+  }
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { addToCart, fetchCart } from "@/lib/store/cartSlice";
 import { useState, useEffect } from "react";
-import Notify from "../Common/Notify";
+import { RootState } from "@/lib/store";
+import { setNotifyMessage } from "@/lib/store/notifySlice";
 
 interface Props {
   productId: number;
@@ -14,7 +15,7 @@ export default function AddToCartButton({ productId, className = "" }: Props) {
   const dispatch = useDispatch<any>();
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
-  const [notifyMessage, setNotifyMessage] = useState("");
+  const { notifyMessage } = useSelector((state: RootState) => state.notify);
 
   const handleAddToCart = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -28,29 +29,27 @@ export default function AddToCartButton({ productId, className = "" }: Props) {
       setAdded(true);
       setTimeout(() => setAdded(false), 1500);
     } catch (error) {
-      setNotifyMessage("Product already in cart");
+      dispatch(
+        setNotifyMessage({
+          notifyMessage: "Product already in cart",
+          severity: "error",
+        })
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  // ✅ Auto-hide the Notify after 3 seconds
   useEffect(() => {
     if (!notifyMessage) return;
     const timer = setTimeout(() => {
-      setNotifyMessage("");
+      dispatch(setNotifyMessage({ notifyMessage: "", severity: "success" }));
     }, 3000);
     return () => clearTimeout(timer);
   }, [notifyMessage]);
 
   return (
     <>
-      <Notify
-        open={notifyMessage !== ""}
-        severity="error"
-        message={notifyMessage}
-        onClose={() => setNotifyMessage("")}
-      />
       <button
         onClick={(e: React.MouseEvent<HTMLButtonElement>) => handleAddToCart(e)}
         disabled={loading}

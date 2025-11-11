@@ -4,7 +4,8 @@ import Market from "@/components/Home/Market";
 import Promotion from "@/components/Home/Promotion";
 import ScrollToProducts from "@/components/Home/ScrollToProducts";
 import FCMNotificationToast from "@/components/Notification/FCMNotificationToast";
-import { getAllProducts } from "@/lib/api/products";
+import Loading from "@/components/UI/Loading";
+import { Suspense } from "react";
 
 export const metadata = {
   title: "Home | Pakku",
@@ -14,33 +15,8 @@ export const metadata = {
 
 export const revalidate = 120; // ISR: rebuild static HTML every 2 minutes
 
-async function getMarketProducts(market: string) {
-  try {
-    const res = await getAllProducts({
-      pageSize: "8",
-      pageIndex: "1",
-      market,
-    });
-
-    // validate structure safely
-    const data = res?.Data || [];
-    if (!Array.isArray(data)) throw new Error("Invalid response structure");
-    return data;
-  } catch (err) {
-    console.error(`❌ Failed to fetch ${market} products:`, err);
-    return []; // safe fallback — empty product list
-  }
-}
-
 export default async function HomePage() {
   const markets = ["Rakuten", "Yahoo"];
-
-  const data = await Promise.all(
-    markets.map(async (market) => ({
-      name: market,
-      products: await getMarketProducts(market),
-    }))
-  );
 
   return (
     <main>
@@ -50,22 +26,33 @@ export default async function HomePage() {
           <div className="max-w-[1150px] px-6 py-12 mx-auto">
             <Hero />
             <MainSearchInput />
-            <FCMNotificationToast />
+            {/* <FCMNotificationToast /> */}
             <ScrollToProducts />
           </div>
         </div>
 
-        {/* Markets Section */}
+        {/* Market Sections with streaming */}
         <div className="bg-gradient-to-br from-gray-900 via-blue-900 to-black w-full">
           <div className="max-w-[1150px] px-6 py-12 mx-auto space-y-16">
-            {data.map((m) => (
-              <Market key={m.name} market={m.name} products={m.products} />
+            {markets.map((market) => (
+              <Suspense
+                key={market}
+                fallback={
+                  <div className="flex justify-center items-center py-20">
+                    <Loading />
+                  </div>
+                }
+              >
+                <Market market={market} />
+              </Suspense>
             ))}
           </div>
         </div>
 
-        {/* Promotions */}
-        <Promotion />
+        {/* Promotion Section */}
+        <div>
+          <Promotion />
+        </div>
       </div>
     </main>
   );

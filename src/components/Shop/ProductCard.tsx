@@ -29,15 +29,17 @@ const ProductCard = ({ item }: { item: Product }) => {
 
           {/* Real Image */}
           <Image
-            src={item.ImageUrl}
-            alt={item.Name}
-            fill
-            sizes="250px"
-            className={`object-contain transition-all duration-500 ease-in-out ${
-              loaded ? "opacity-100 scale-100" : "opacity-0 scale-95"
-            } group-hover:scale-105`}
-            onLoadingComplete={() => setLoaded(true)}
-          />
+  src={item.ImageUrl}
+  alt={item.Name}
+  fill
+  sizes="250px"
+  loading="lazy"
+  className={`object-contain transition-all duration-500 ease-in-out ${
+    loaded ? "opacity-100 scale-100" : "opacity-0 scale-95"
+  } group-hover:scale-105`}
+  onLoad={() => setLoaded(true)}
+/>
+
 
           {/* Favorite button */}
           <button className="hover-lift press focus-glow ring-0 absolute top-3 right-3 p-2 bg-white/80 rounded-full hover:bg-white transition-colors">
@@ -103,12 +105,13 @@ const ProductCard = ({ item }: { item: Product }) => {
                 className={`${style.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-15 h-10`}
               >
                 <Image
-                  src={style.icon}
-                  alt={item.Name}
-                  width={50}
-                  height={50}
-                  className="object-contain"
-                />
+  src={style.icon}
+  alt={item.Name}
+  width={50}
+  height={50}
+  className="object-contain w-auto h-auto"
+/>
+
               </div>
             </a>
           </div>

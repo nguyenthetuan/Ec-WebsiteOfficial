@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import OrderSummary from "./OrderSummary";
 import ShippingEstimator from "./ShippingEstimator";
 import CheckoutCard from "./CheckoutCard";
 import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function Checkout() {
   const product = useSelector((state: RootState) => state.checkout.product);

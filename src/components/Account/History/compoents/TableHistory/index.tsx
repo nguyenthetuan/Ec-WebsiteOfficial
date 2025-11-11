@@ -12,6 +12,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAllCategories } from "@/lib/api/category";
 import useSWR from "swr";
+import Loading from "@/components/UI/Loading";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "";
 const TableHistory = (props) => {
@@ -64,9 +65,31 @@ const TableHistory = (props) => {
         const url = `${BASE_URL}${searchTerm}`;
         return <img src={url} className="h-20 w-20" />;
       case "word":
-        return <h5>{searchTerm}</h5>;
+        return (
+          <h5
+            style={{
+              whiteSpace: "normal", // ✅ Cho phép xuống dòng
+              wordWrap: "break-word", // ✅ Ngắt dòng nếu từ quá dài
+              overflow: "visible", // ✅ Không cắt nội dung
+              margin: 0,
+            }}
+          >
+            {searchTerm}
+          </h5>
+        );
       case "category":
-        return <h5>{getCategoryName.get(String(searchTerm)) || "—"}</h5>;
+        return (
+          <h5
+            style={{
+              whiteSpace: "normal", // ✅ Cho phép xuống dòng
+              wordWrap: "break-word", // ✅ Ngắt dòng nếu từ quá dài
+              overflow: "visible", // ✅ Không cắt nội dung
+              margin: 0,
+            }}
+          >
+            {getCategoryName.get(String(searchTerm)) || "—"}
+          </h5>
+        );
       case "url":
         return (
           <a
@@ -375,7 +398,7 @@ const TableHistory = (props) => {
         <div className="bg-gray-700 px-6 py-3 flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <span className="text-sm text-gray-300">
-              Showing 1 to 2 of 2 results
+              Showing 1 to {history.length} of {history.length} results
             </span>
           </div>
           <div className="flex items-center space-x-2">
@@ -426,10 +449,12 @@ const TableHistory = (props) => {
                 </button>
               </>
             )}
-            <span className="text-sm text-gray-300">
-              Page{pageIndex} of {totalPage}
-            </span>
-            {pageIndex !== totalPage && (
+            {totalPage !== 0 && (
+              <span className="text-sm text-gray-300">
+                Page{pageIndex} of {totalPage}
+              </span>
+            )}
+            {pageIndex !== totalPage && totalPage !== 0 && (
               <>
                 <button
                   onClick={() => {

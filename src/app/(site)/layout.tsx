@@ -23,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const locale = pathname?.split("/")[1] || "en"; // lấy locale từ url, ví dụ /vi/home
+  const locale = pathname?.split("/")[1] || "en"; // lấy locale từ url, ví dụ /vi/home\
 
   return (
     <html lang={locale} suppressHydrationWarning={true}>

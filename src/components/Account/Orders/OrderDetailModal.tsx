@@ -35,21 +35,31 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
   function getStatusStyle(status: string | number) {
     const name =
       typeof status === "number"
-        ? ["Processing", "Paid", "Shipped", "Completed"][
-            Math.max(0, Math.min(3, status))
-          ]
+        ? [
+            "Awaiting Arrival",
+            "In Warehouse",
+            "Awaiting Payment",
+            "Packing",
+            "Shipped",
+            "Cancelled",
+          ][Math.max(0, Math.min(5, status))]
         : status;
+
     switch (name) {
-      case "Processing":
-        return "bg-amber-500/20 text-amber-400";
-      case "Paid":
-        return "bg-teal-500/20 text-teal-400";
+      case "Awaiting Arrival":
+        return "bg-amber-500/20 text-amber-400"; // waiting for product
+      case "In Warehouse":
+        return "bg-cyan-500/20 text-cyan-400"; // item arrived, stored
+      case "Awaiting Payment":
+        return "bg-yellow-500/20 text-yellow-400"; // user needs to pay
+      case "Packing":
+        return "bg-blue-500/20 text-blue-400"; // being prepared
       case "Shipped":
-        return "bg-blue-500/20 text-blue-400";
-      case "Completed":
-        return "bg-green-500/20 text-green-400";
+        return "bg-indigo-500/20 text-indigo-400"; // shipped out
+      case "Cancelled":
+        return "bg-red-500/20 text-red-400"; // cancelled
       default:
-        return "bg-white/10 text-white/60";
+        return "bg-white/10 text-white/60"; // unknown
     }
   }
 
@@ -148,9 +158,14 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
                   )}`}
                 >
                   {typeof order.PaymentStatus === "number"
-                    ? ["Processing", "Paid", "Shipped", "Completed"][
-                        order.PaymentStatus
-                      ]
+                    ? [
+                        "Awaiting Arrival",
+                        "In Warehouse",
+                        "Awaiting Payment",
+                        "Packing",
+                        "Shipped",
+                        "Cancelled",
+                      ][order.PaymentStatus]
                     : order.PaymentStatus}
                 </span>
               </div>

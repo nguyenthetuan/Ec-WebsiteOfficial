@@ -209,13 +209,13 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
         }
       );
 
-      if (!dhlResponse.data?.success || !dhlResponse.data?.trackingNumber) {
+      if (!dhlResponse.data?.shipmentTrackingNumber) {
         alert("Failed to create DHL shipment. Please try again.");
         setIsProcessing(false);
         return;
       }
 
-      const trackingNumber = dhlResponse.data.trackingNumber;
+      const trackingNumber = dhlResponse.data.shipmentTrackingNumber;
 
       // Step 2: If PayPal, create PayPal order first to get payment link
       if (selectedPayment === "Paypal") {
