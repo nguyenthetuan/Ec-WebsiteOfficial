@@ -272,7 +272,9 @@ const OrderSummary = ({
                   {selectedRate.totalPrice && selectedRate.totalPrice[0]
                     ? `${
                         selectedRate.totalPrice[0].priceCurrency
-                      } ${selectedRate.totalPrice[0].price.toFixed(2)}`
+                      } ${selectedRate.totalPrice[0].price
+                        .toFixed(2)
+                        .toLocaleString()}`
                     : "$0.00"}
                 </span>
               </div>
