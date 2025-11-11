@@ -10,3 +10,11 @@ export interface Review {
   CreatedDate: string;
   ModifiedDate: string;
 }
+
+export interface CreateReview {
+  ProductId: number;
+  UserId?: number;
+  OrderId: number;
+  Rating: number;
+  Comment: string;
+}

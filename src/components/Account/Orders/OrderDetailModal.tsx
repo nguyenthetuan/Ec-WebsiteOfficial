@@ -1,8 +1,11 @@
 "use client";
 
 import Modal from "@/components/Common/Modal";
+import RatingStar from "@/components/Common/RatingStar";
 import Loading from "@/components/UI/Loading";
+import { setNotifyMessage } from "@/lib/store/notifySlice";
 import { OrderData, OrderProduct } from "@/types/order";
+import { CreateReview } from "@/types/review";
 import { formatDateTime } from "@/utils";
 import axios from "axios";
 import {
@@ -13,12 +16,19 @@ import {
   RefreshCcw,
   Clock,
   Star,
+  Send,
 } from "lucide-react";
 import Image from "next/image";
-import { useEffect } from "react";
+import { useState } from "react";
+import { useDispatch } from "react-redux";
 import useSWR from "swr";
+import useSWRMutation from "swr/mutation";
 
 const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
+const postReview = async (url: string, { arg }: { arg: CreateReview }) => {
+  const res = await axios.post(url, arg);
+  return res.data;
+};
 
 interface Props {
   isOpen: boolean;
@@ -27,10 +37,20 @@ interface Props {
 }
 
 export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
+  const dispatch = useDispatch();
   const { data, isLoading, error } = useSWR(
     isOpen && orderId ? `/api/order/${orderId}` : null,
     fetcher
   );
+
+  const { trigger, isMutating } = useSWRMutation(
+    "/api/review/create",
+    postReview
+  );
+
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const [openReview, setOpenReview] = useState(false);
 
   function getStatusStyle(status: string | number) {
     const name =
@@ -118,7 +138,34 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
   const order: OrderData = data?.Order || {};
   const product: OrderProduct = data?.Products?.[0] || {};
 
-  console.log("Order detail: ", { data, orderId });
+  const handleCreateReview = () => {
+    if (rating === 0 || comment.length === 0) {
+      dispatch(
+        setNotifyMessage({
+          notifyMessage: "Please leave your rating and comment",
+          severity: "error",
+        })
+      );
+    }
+    trigger(
+      {
+        ProductId: product.ID,
+        OrderId: order.ID,
+        Rating: rating,
+        Comment: comment,
+      },
+      {
+        onSuccess: () => {
+          setNotifyMessage({
+            notifyMessage:
+              "Review has been posted! Thank your for your sharing!",
+            severity: "success",
+          });
+          setOpenReview(false);
+        },
+      }
+    );
+  };
 
   return (
     <Modal isOpen={isOpen}>
@@ -203,9 +250,12 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
                 <p className="font-bold text-white">¥{product.TotalPrice}</p>
               </div>
 
-              {order.PaymentStatus === 3 && (
+              {order.Status === 4 && (
                 <div className="mt-3 pt-3 border-t border-white/10 space-y-3">
-                  <button className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 text-yellow-300 rounded-lg hover:from-yellow-500/30 hover:to-orange-500/30 transition-colors text-sm font-medium">
+                  <button
+                    onClick={() => setOpenReview(true)}
+                    className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 text-yellow-300 rounded-lg hover:from-yellow-500/30 hover:to-orange-500/30 transition-colors text-sm font-medium"
+                  >
                     <Star className="w-4 h-4" />
                     Share your Pakku experience
                   </button>
@@ -213,6 +263,46 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
               )}
             </div>
           </div>
+
+          {/* REVIEW */}
+          {openReview && (
+            <div className="bg-white/5 p-3 rounded-lg">
+              <div className="mb-5">
+                <label className="block text-sm font-medium text-white/80 mb-2">
+                  How would you rate your experience
+                </label>
+                <RatingStar rating={rating} onChange={setRating} size={40} />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-white/80 mb-2">
+                  Tell us about your experience
+                </label>
+                <textarea
+                  placeholder="What did you like or dislike about this item and our service?"
+                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/40 focus:border-cyan-400 focus:outline-none resize-none"
+                  rows={4}
+                  maxLength={500}
+                  onChange={(e) => setComment(e.target.value)}
+                />
+              </div>
+              <div className="border-t border-white/10 py-4 flex gap-3">
+                <button
+                  onClick={() => setOpenReview(false)}
+                  className="flex-1 px-4 py-3 border border-white/20 rounded-lg text-white hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  disabled={comment.length <= 10}
+                  className="flex-1 px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-bold rounded-lg hover:from-cyan-400 hover:to-blue-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  <Send className="w-4 h-4" />
+                  Submit Review
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* SHIPPING & COVERAGE */}
           <div className="grid grid-cols-2 gap-4">
