@@ -7,8 +7,10 @@ import Loading from "../UI/Loading";
 import { decreaseTotalItems } from "@/lib/store/cartSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
-import { OrderSummaryProps } from "@/types/order";
+import { Checkout, OrderSummaryProps } from "@/types/order";
 import useSWR from "swr";
+import useSWRMutation from "swr/mutation";
+import { setNotifyMessage } from "@/lib/store/notifySlice";
 
 const paymentOptions = [
   {
@@ -32,6 +34,10 @@ const paymentOptions = [
 ];
 
 const fetcher = (url) => axios.get(url).then((res) => res.data.data);
+const checkoutReq = async (url: string, { arg }: { arg: Checkout }) => {
+  const res = await axios.post(url, arg);
+  return res.data;
+};
 
 const OrderSummary = ({
   deliType,
@@ -51,7 +57,6 @@ const OrderSummary = ({
   const [hasEstimated, setHasEstimated] = useState(false);
 
   const { product } = useSelector((state: RootState) => state.checkout);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   const {
     data: locationData,
@@ -59,63 +64,78 @@ const OrderSummary = ({
     mutate,
   } = useSWR("/api/location/by-user", fetcher);
 
+  const { trigger, isMutating } = useSWRMutation("/api/checkout", checkoutReq);
+
   const handleCreateOrder = async () => {
-    if (isProcessing) return;
-    
+    const clearNotifyAfterDelay = () => {
+      setTimeout(() => {
+        dispatch(setNotifyMessage({ notifyMessage: "", severity: "" }));
+      }, 3000);
+    };
+
     try {
-      setIsProcessing(true);
-      
       const shippingCost =
         selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0]
           ? parseFloat(selectedRate.totalPrice[0].price)
           : 0;
-      
+
       const defaultLoc = locationData?.find(
         (location) => location.IsDefault === true
       );
 
       if (!defaultLoc) {
-        alert("Please select a default shipping address first");
-        setIsProcessing(false);
+        dispatch(
+          setNotifyMessage({
+            notifyMessage: "Please select a default shipping address first",
+            severity: "warning",
+          })
+        );
+        clearNotifyAfterDelay();
         return;
       }
 
-      // Prepare form data for the new API
-      const formData = new FormData();
-      formData.append("userId", "1"); // TODO: Get from auth context
-      formData.append("productId", product.ID.toString());
-      formData.append("shippingAddressId", defaultLoc.ID.toString());
-      formData.append("paymentMethod", selectedPayment);
-      formData.append("shipFee", shippingCost.toString());
-      formData.append("deliveryMethod", deliType === "direct" ? "1" : "2");
+      const response = await trigger({
+        productId: product.ID,
+        shippingAddressId: defaultLoc.ID,
+        paymentMethod: selectedPayment,
+        shipFee: shippingCost,
+        deliveryMethod: deliType === "direct" ? 1 : 2,
+      });
 
-      const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/createOrder`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-
-      if (!response.data?.Success) {
-        alert(response.data?.Message || "Order creation failed");
-        setIsProcessing(false);
+      if (!response?.success) {
+        dispatch(
+          setNotifyMessage({
+            notifyMessage: "Failed to checkout, please try again",
+            severity: "error",
+          })
+        );
         return;
       }
 
-      const orderData = response.data.Data;
+      const orderData = response.data;
 
       if (selectedPayment === "Paypal") {
         const paypalLink = orderData.PayPalApproveLink || orderData.approveLink;
-        
         if (paypalLink) {
-          window.location.href = paypalLink;
+          const width = 700;
+          const height = 750;
+          const left = window.screenX + (window.outerWidth - width) / 2;
+          const top = window.screenY + (window.outerHeight - height) / 2;
+
+          window.open(
+            paypalLink,
+            "PayPalPayment",
+            `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no`
+          );
           return;
         } else {
-          alert("Failed to create PayPal payment link");
-          setIsProcessing(false);
+          dispatch(
+            setNotifyMessage({
+              notifyMessage: "Failed to create PayPal payment link",
+              severity: "error",
+            })
+          );
+          clearNotifyAfterDelay();
           return;
         }
       }
@@ -124,8 +144,13 @@ const OrderSummary = ({
       router.push(`/thanks?orderCode=${orderData.OrderCode ?? ""}`);
     } catch (err: any) {
       console.error("Checkout error:", err);
-      alert(err.response?.data?.Message || "An error occurred during checkout");
-      setIsProcessing(false);
+      dispatch(
+        setNotifyMessage({
+          notifyMessage: "An error occurred during checkout",
+          severity: "error",
+        })
+      );
+      clearNotifyAfterDelay();
     }
   };
 
@@ -350,7 +375,8 @@ const OrderSummary = ({
           {selectedPayment === "Paypal" ? (
             <div className="space-y-3">
               <div className="rounded-lg border border-yellow-400/40 bg-yellow-500/10 p-3 text-sm text-white/80">
-                Secure payment with PayPal. Click "Checkout" button below to proceed to PayPal payment page.
+                Secure payment with PayPal. Click "Checkout" button below to
+                proceed to PayPal payment page.
               </div>
             </div>
           ) : selectedPayment === "CreditCard" ? (
@@ -390,10 +416,10 @@ const OrderSummary = ({
         <div className="space-y-4">
           <button
             onClick={handleCreateOrder}
-            disabled={isProcessing}
+            disabled={isMutating}
             className="hover-lift press focus-glow ring-0 w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isProcessing ? (
+            {isMutating ? (
               <div className="flex items-center gap-x-2 pixel-font">
                 <Loading height={30} color="#000" />
                 <span>PROCESSING...</span>
