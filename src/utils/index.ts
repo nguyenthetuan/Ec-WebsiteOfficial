@@ -1,4 +1,39 @@
 // utils/marketUtils.js
+export function getCountryCode(countryName: string) {
+  if (!countryName) return "";
+
+  const countries = {
+    Japan: "JP",
+    Vietnam: "VN",
+    "United States": "US",
+    "United Kingdom": "GB",
+    France: "FR",
+    Germany: "DE",
+    Canada: "CA",
+    Australia: "AU",
+    China: "CN",
+    India: "IN",
+    Thailand: "TH",
+    Singapore: "SG",
+    Malaysia: "MY",
+    Indonesia: "ID",
+    Philippines: "PH",
+    Korea: "KR",
+    "South Korea": "KR",
+    "North Korea": "KP",
+    Italy: "IT",
+    Spain: "ES",
+    Brazil: "BR",
+    Mexico: "MX",
+  };
+
+  const normalized = countryName.trim().toLowerCase();
+  const found = Object.entries(countries).find(
+    ([name]) => name.toLowerCase() === normalized
+  );
+
+  return found ? found[1] : "";
+}
 
 export function getMarketStyle(market) {
   switch (market) {
@@ -94,14 +129,16 @@ export function formatStatus(text) {
     .join(" "); // join with spaces
 }
 
-
 export function formatDHLDateTime(date: Date): string {
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}T10:00:00GMT+09:00`;
 }
-export function appendSearchParams(url: URL, params: Record<string, string | number | boolean | undefined>): void {
+export function appendSearchParams(
+  url: URL,
+  params: Record<string, string | number | boolean | undefined>
+): void {
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null) {
       url.searchParams.append(key, String(value));
