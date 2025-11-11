@@ -37,12 +37,6 @@ const MARKET_STYLES: Record<string, { color: string; icon: string }> = {
 };
 
 export default function MarketCard({ item }: { item: Product }) {
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    setLoaded(false); // reset shimmer when image changes
-  }, [item.ImageUrl]);
-
   const style = MARKET_STYLES[item.Market] || MARKET_STYLES.default;
 
   return (
