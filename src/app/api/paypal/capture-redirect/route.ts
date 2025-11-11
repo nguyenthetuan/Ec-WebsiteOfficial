@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
       // This is a consolidation shipment payment
       // Capture PayPal payment first
       const captureResponse = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/PayPal/capture-order/${token}`
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/PayPal/capture-order/${token}`
       );
 
       if (!captureResponse.data?.Success) {
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     // Original flow for regular orders
     // Capture PayPal payment using new warehouse API
     const captureResponse = await axios.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/OrderWarehouse/capture-paypal/${token}`
+      `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/capture-paypal/${token}`
     );
 
     if (!captureResponse.data?.Success) {
@@ -69,7 +69,7 @@ export async function GET(request: NextRequest) {
     try {
       console.log("Fetching order details...");
       const orderResponse = await axios.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/Order/getOrderDetail`,
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/Order/getOrderDetail`,
         {
           params: { orderId: orderId },
         }
@@ -92,7 +92,7 @@ export async function GET(request: NextRequest) {
 
         // Get shipping address
         const addressResponse = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/Location/${orderData.ShippingAddressId}`
+          `${process.env.NEXT_PUBLIC_BASE_URL}/api/Location/${orderData.ShippingAddressId}`
         );
 
         const shippingAddr =
@@ -153,7 +153,7 @@ export async function GET(request: NextRequest) {
             // Update tracking number in backend
             console.log("Updating tracking number in database...");
             const updateResult = await axios.post(
-              `${process.env.NEXT_PUBLIC_API_URL}/api/OrderWarehouse/update-tracking`,
+              `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/update-tracking`,
               {
                 OrderId: parseInt(orderId),
                 TrackingNumber: trackingNumber,

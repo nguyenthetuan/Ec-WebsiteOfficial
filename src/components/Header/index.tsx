@@ -6,8 +6,13 @@ import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import AccountDropdown from "./AccountDropdown";
 import axios from "axios";
+import { ChevronDown, MessageCircle, ShoppingCart, User } from "lucide-react";
 
 const Header = () => {
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
   const [showMenu, setShowMenu] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -102,7 +107,11 @@ const Header = () => {
     }
   };
 
+  if (!isMounted) return null;
+
   return (
+    <>
+    {isMounted && (
     <header className="bg-black/90 backdrop-blur-sm border-b border-cyan-500/30 sticky top-0 z-50 transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
@@ -268,7 +277,7 @@ const Header = () => {
               onClick={() => router.push("/cart")}
               className="font-orbitron hidden items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm md:flex space-x-2 pixel-button relative overflow-hidden group"
             >
-              <svg
+              {/* <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
                 height="24"
@@ -283,7 +292,8 @@ const Header = () => {
                 <circle cx="8" cy="21" r="1"></circle>
                 <circle cx="19" cy="21" r="1"></circle>
                 <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
-              </svg>
+              </svg> */}
+              <ShoppingCart className="w-4 h-4 text-white/80" />
               <span className="font-medium">{cart.TotalItems}</span>
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-500"></div>
             </button>
@@ -291,45 +301,8 @@ const Header = () => {
             {/* For Business */}
             <div className="relative" ref={dropdownRef}>
               <button className="hover-lift press focus-glow ring-0 hidden md:flex items-center space-x-2 p-2 hover:bg-white/10 rounded-lg transition-all duration-200">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="lucide lucide-building w-5 h-5 text-white/80"
-                >
-                  <rect width="16" height="20" x="4" y="2" rx="2" ry="2"></rect>
-                  <path d="M9 22v-4h6v4"></path>
-                  <path d="M8 6h.01"></path>
-                  <path d="M16 6h.01"></path>
-                  <path d="M12 6h.01"></path>
-                  <path d="M12 10h.01"></path>
-                  <path d="M12 14h.01"></path>
-                  <path d="M16 10h.01"></path>
-                  <path d="M16 14h.01"></path>
-                  <path d="M8 10h.01"></path>
-                  <path d="M8 14h.01"></path>
-                </svg>
-                <span className="text-white/80 text-sm">For Business</span>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="lucide lucide-chevron-down w-4 h-4 text-white/60 transition-transform"
-                >
-                  <path d="m6 9 6 6 6-6"></path>
-                </svg>
+                <MessageCircle className="w-4 h-4 text-white/80" />
+                <span className="font-medium">Reviews</span>
               </button>
             </div>
 
@@ -343,38 +316,9 @@ const Header = () => {
                     ref={buttonRef}
                     className="hover-lift press focus-glow ring-0 hidden md:flex items-center space-x-2 p-2 hover:bg-white/10 rounded-lg transition-all duration-200"
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      className="lucide lucide-user w-5 h-5 text-white/80"
-                    >
-                      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
+                    <User className="w-4 h-4 text-white/80" />  
                     <span className="text-white/80 text-sm">{email}</span>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      className={`lucide lucide-chevron-down w-4 h-4 text-white/60 transition-transform ${
-                        showDropdown && "rotate-180"
-                      }`}
-                    >
-                      <path d="m6 9 6 6 6-6"></path>
-                    </svg>
+                    <ChevronDown className="w-4 h-4 text-white/60 transition-transform" />
                   </button>
                   {showDropdown && (
                     <div
@@ -552,9 +496,11 @@ const Header = () => {
               </div>
             </div>
           </div>
-        )}
-      </div>
-    </header>
+          )}
+          </div>
+        </header>
+      )}
+    </>
   );
 };
 

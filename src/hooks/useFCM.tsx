@@ -23,22 +23,19 @@ export const useFCM = () => {
   const user = useSelector((state: any) => state.auth?.user);
 
   useEffect(() => {
-    // Only run on client side
     if (typeof window === 'undefined') return;
+    if (!user?.ID) return;
+
+    let isMounted = true;
 
     const setupFCM = async () => {
       try {
-        // Request FCM token
         const token = await requestFCMToken();
-        
-        if (token) {
+
+        if (token && isMounted) {
           setFcmToken(token);
           console.log('FCM Token received:', token);
-          
-          // Send token to backend if user is logged in
-          if (user?.ID) {
-            await updateFCMTokenOnServer(token, user.ID);
-          }
+          await updateFCMTokenOnServer(token, user.ID);
         }
       } catch (error) {
         console.error('Error setting up FCM:', error);
@@ -47,20 +44,20 @@ export const useFCM = () => {
 
     setupFCM();
 
-    // Listen for foreground messages
-    const unsubscribe = onMessageListener()
+    const unsubscribePromise = onMessageListener()
       .then((payload: any) => {
+        if (!isMounted) return;
+
         console.log('Foreground notification received:', payload);
-        
+
         const notificationData: FCMNotification = {
           title: payload.notification?.title || 'New Notification',
           body: payload.notification?.body || '',
           data: payload.data
         };
-        
+
         setNotification(notificationData);
 
-        // Show browser notification if permission granted
         if (Notification.permission === 'granted') {
           new Notification(notificationData.title, {
             body: notificationData.body,
@@ -72,14 +69,15 @@ export const useFCM = () => {
       .catch((err) => console.log('Failed to receive foreground message:', err));
 
     return () => {
-      // Cleanup if needed
+      isMounted = false;
+      unsubscribePromise.catch(() => {});
     };
-  }, [user]);
+  }, [user?.ID]);
 
   // Update FCM token on server
   const updateFCMTokenOnServer = async (token: string, userId: number) => {
     try {
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/User/update-fcm-token`, {
+      await axios.post(`${process.env.NEXT_PUBLIC_BASE_URL}/api/User/update-fcm-token`, {
         userId,
         fcmToken: token
       });

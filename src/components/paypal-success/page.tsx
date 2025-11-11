@@ -13,7 +13,7 @@ export default function PayPalSuccess() {
     const capture = async () => {
       if (!token) return;
       const res = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/paypal/capture-order/${token}`
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/paypal/capture-order/${token}`
       );
 
       if (res.data.status === "COMPLETED") {
