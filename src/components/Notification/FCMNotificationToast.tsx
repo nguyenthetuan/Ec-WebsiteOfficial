@@ -7,6 +7,8 @@ const FCMNotificationToast: React.FC = () => {
   const { notification, clearNotification } = useFCM();
   const [show, setShow] = React.useState(false);
 
+  console.log("notification", notification);
+
   useEffect(() => {
     if (notification) {
       setShow(true);

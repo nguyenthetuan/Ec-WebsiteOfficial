@@ -1,11 +1,22 @@
-import { AppDispatch } from "@/lib/store";
+import { useEffect } from "react";
+import { AppDispatch, RootState } from "@/lib/store";
 import { logoutUser } from "@/lib/store/authSlice";
 import { clearCart } from "@/lib/store/cartSlice";
+import { markAllNotificationsRead } from "@/lib/store/fcmSlice";
 import Link from "next/link";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 export default function AccountDropdown() {
   const dispatch = useDispatch<AppDispatch>();
+  const notifications = useSelector(
+    (state: RootState) => state.fcm.notifications
+  );
+
+  useEffect(() => {
+    if (notifications.length > 0) {
+      dispatch(markAllNotificationsRead());
+    }
+  }, [dispatch, notifications.length]);
 
   const handleLogout = async () => {
     try {

@@ -7,6 +7,8 @@ import { RootState } from "@/lib/store";
 import AccountDropdown from "./AccountDropdown";
 import axios from "axios";
 import { ChevronDown, MessageCircle, ShoppingCart, User } from "lucide-react";
+import NotificationDropdown from "./NotificationDropdown";
+import FCMNotificationToast from "../Notification/FCMNotificationToast";
 
 const Header = () => {
   const [isMounted, setIsMounted] = useState(false);
@@ -111,6 +113,7 @@ const Header = () => {
 
   return (
     <>
+      <FCMNotificationToast />
     {isMounted && (
     <header className="bg-black/90 backdrop-blur-sm border-b border-cyan-500/30 sticky top-0 z-50 transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -271,6 +274,8 @@ const Header = () => {
                 <path d="m21 21-4.3-4.3"></path>
               </svg>
             </button>
+
+            <NotificationDropdown />
 
             {/* Cart button */}
             <button

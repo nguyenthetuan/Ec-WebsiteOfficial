@@ -6,6 +6,7 @@ import {
 } from "@/types/dhl";
 import { appendSearchParams, formatDHLDateTime } from "@/utils";
 import axios from "axios";
+import { getLocationById } from "./location";
 
 const DHL_MOCK_API_BASE = "https://api-mock.dhl.com/mydhlapi";
 const DHL_CREDENTIALS = {
@@ -262,6 +263,9 @@ export async function getDHLTracking(trackingNumber: string): Promise<any> {
     throw error;
   }
 }
+
+const dataShipperDetails = getLocationById(33);
+console.log("dataShipperDetails", dataShipperDetails);
 
 export const getDHLShippingCost = async (data: RateData) => {
   const { shippingAddress, productInfo } = data;

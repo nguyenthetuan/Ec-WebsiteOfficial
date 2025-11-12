@@ -35,3 +35,8 @@ export async function setDefaultLocation(
     userID: 1,
   });
 }
+
+
+export async function getLocationById(id: number): Promise<ApiResponse<Location>> {
+  return await request.get<ApiResponse<Location>>(`${BASE_PATH}/${id}`);
+}

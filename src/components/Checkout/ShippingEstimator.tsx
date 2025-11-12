@@ -7,6 +7,7 @@ import axios from "axios";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import { getCountryCode } from "@/utils";
+import { getDHLDetails } from "@/lib/api/products";
 
 type ShippingEstimatorProps = {
   onClose: () => void;
@@ -39,6 +40,10 @@ interface RateData {
   };
 }
 
+
+// console.log("productId", ShippingEstimatorProps.productId);
+
+
 const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
 const postDHLRates = (url: string, { arg }: { arg: RateData }) =>
   axios.post(url, arg).then((res) => res.data);
@@ -48,6 +53,7 @@ export default function ShippingEstimator({
   initialCountry,
   initialZip,
   onApply,
+  productId,
 }: ShippingEstimatorProps) {
   const [activeTab, setActiveTab] = useState<"estimator" | "rateTable">(
     "estimator"
@@ -61,6 +67,28 @@ export default function ShippingEstimator({
   const [ratesError, setRatesError] = useState<string | null>(null);
   const [selectedRate, setSelectedRate] = useState<any>(null);
 
+  // useEffect(() => {
+  //   const loadProductDhl = async () => {
+  //     if (!productId) return;
+  //     const data: any = await getDHLDetails(String(productId));
+
+    
+  //     const detail = (data && (data.Data?.Data || data.Data || data)) || null;
+  //     console.log(detail);
+  //     if (detail) {
+  //       setProductDhl({
+  //         Weight: detail.Weight ,
+  //         Length: detail.Length ,
+  //         Width: detail.Width ,
+  //         Height: detail.Height,
+  //       });
+  //     } else {
+  //       setProductDhl(null);
+  //     }
+  //   };
+  //   loadProductDhl();
+  // }, [productId]);
+
   const [productDhl, setProductDhl] = useState({
     Weight: 1,
     Length: 1,
@@ -72,6 +100,18 @@ export default function ShippingEstimator({
     "/api/location/by-user",
     fetcher
   );
+  const {data: dhlData, isLoading: dhlDataIsLoading} = useSWR(
+    `/api/product/dhl-detail?id=${productId}`,
+    fetcher
+  );
+  // const cannang = async () => {
+  //   const data = await getDHLDetails(String(productDhl?.ID));
+  //   const detail = (data && (data.Data?.Data || data.Data || data)) || null;
+  //   console.log(detail);
+  //   if (detail) {
+  //     setProductDhl(detail);
+  //   }
+  // }
 
   const { trigger } = useSWRMutation("/api/dhl/rates", postDHLRates);
 
@@ -86,6 +126,7 @@ export default function ShippingEstimator({
     const defaultLoc = sorted.find((l) => l.IsDefault) || sorted[0];
     if (defaultLoc) setSelectedLocationId(String(defaultLoc.ID));
   }, [locData]);
+  console.log("DATA: ", productDhl.Data);
 
   // Trigger DHL rate calculation when product or selected location changes
   useEffect(() => {
@@ -107,20 +148,15 @@ export default function ShippingEstimator({
             countryCode: getCountryCode(dest.Country),
           },
           productInfo: {
-            weight: Number(productDhl.Weight),
+            weight: Number(productDhl.Data.Weight),
             dimensions: {
-              length: Number(productDhl.Length),
-              width: Number(productDhl.Width),
-              height: Number(productDhl.Height),
+              length: Number(productDhl.Data.Length),
+              width: Number(productDhl.Data.Width),
+              height: Number(productDhl.Data.Height),
             },
           },
         });
-        console.log("DATA: ", data);
-        console.log(rates)
-        
-        // API trả về object hoặc array, cần normalize thành array
-        const normalizedRates = Array.isArray(data) ? data : (data ? [data] : []);
-        setRates(normalizedRates);
+        setRates(data);
       } catch (err) {
         setRatesError("Failed to fetch DHL shipping rates.");
       } finally {
@@ -130,6 +166,12 @@ export default function ShippingEstimator({
 
     fetchRates();
   }, [productDhl, selectedLocationId, locations]);
+
+  useEffect(() => {
+    if (dhlData) {
+      setProductDhl(dhlData);
+    }
+  }, [dhlData]);
 
   return (
     <div className="w-full max-w-3xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl">
