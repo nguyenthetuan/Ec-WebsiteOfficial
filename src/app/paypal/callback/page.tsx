@@ -21,8 +21,8 @@ export default function PayPalCallback() {
       setStatus("success");
       setMessage("Payment completed successfully!");
 
-      // Gửi message về parent window
-      if (window.opener) {
+      // Gửi message về parent window (nếu là popup)
+      if (window.opener && !window.opener.closed) {
         window.opener.postMessage(
           {
             type: "PAYPAL_PAYMENT_SUCCESS",
@@ -31,36 +31,47 @@ export default function PayPalCallback() {
           },
           window.location.origin
         );
+        
+        // Tự động đóng popup sau 2 giây
+        setTimeout(() => {
+          window.close();
+        }, 2000);
+      } else {
+        // Nếu không phải popup (redirect trực tiếp), redirect thẳng về thanks page
+        // Thanks page sẽ tự động xử lý consolidation order nếu có
+        setTimeout(() => {
+          window.location.href = `/thanks?orderCode=${orderCode || ""}`;
+        }, 2000);
       }
-
-      // Tự động đóng sau 2 giây
-      setTimeout(() => {
-        window.close();
-      }, 2000);
     } else if (paymentStatus === "cancelled" || searchParams.get("cancelled") === "true") {
       setStatus("cancelled");
       setMessage("Payment was cancelled");
 
-      // Gửi message về parent window
-      if (window.opener) {
+      // Gửi message về parent window (nếu là popup)
+      if (window.opener && !window.opener.closed) {
         window.opener.postMessage(
           {
             type: "PAYPAL_PAYMENT_CANCELLED",
           },
           window.location.origin
         );
+        
+        // Tự động đóng popup sau 2 giây
+        setTimeout(() => {
+          window.close();
+        }, 2000);
+      } else {
+        // Nếu không phải popup, redirect về warehouse hoặc cart
+        setTimeout(() => {
+          window.location.href = "/account/warehouse";
+        }, 2000);
       }
-
-      // Tự động đóng sau 2 giây
-      setTimeout(() => {
-        window.close();
-      }, 2000);
     } else if (paymentStatus === "error") {
       setStatus("error");
       setMessage("Payment failed. Please try again.");
 
-      // Gửi message về parent window
-      if (window.opener) {
+      // Gửi message về parent window (nếu là popup)
+      if (window.opener && !window.opener.closed) {
         window.opener.postMessage(
           {
             type: "PAYPAL_PAYMENT_FAILED",
@@ -68,18 +79,23 @@ export default function PayPalCallback() {
           },
           window.location.origin
         );
+        
+        // Tự động đóng popup sau 3 giây
+        setTimeout(() => {
+          window.close();
+        }, 3000);
+      } else {
+        // Nếu không phải popup, redirect về warehouse hoặc cart
+        setTimeout(() => {
+          window.location.href = "/account/warehouse";
+        }, 3000);
       }
-
-      // Tự động đóng sau 3 giây
-      setTimeout(() => {
-        window.close();
-      }, 3000);
     } else {
       // Nếu không có status rõ ràng, kiểm tra các params khác
       setStatus("error");
       setMessage("Invalid payment status");
 
-      if (window.opener) {
+      if (window.opener && !window.opener.closed) {
         window.opener.postMessage(
           {
             type: "PAYPAL_PAYMENT_FAILED",
@@ -87,11 +103,15 @@ export default function PayPalCallback() {
           },
           window.location.origin
         );
+        
+        setTimeout(() => {
+          window.close();
+        }, 3000);
+      } else {
+        setTimeout(() => {
+          window.location.href = "/account/warehouse";
+        }, 3000);
       }
-
-      setTimeout(() => {
-        window.close();
-      }, 3000);
     }
   }, [searchParams]);
 

@@ -116,7 +116,11 @@ export default function ShippingEstimator({
           },
         });
         console.log("DATA: ", data);
-        setRates(data);
+        console.log(rates)
+        
+        // API trả về object hoặc array, cần normalize thành array
+        const normalizedRates = Array.isArray(data) ? data : (data ? [data] : []);
+        setRates(normalizedRates);
       } catch (err) {
         setRatesError("Failed to fetch DHL shipping rates.");
       } finally {

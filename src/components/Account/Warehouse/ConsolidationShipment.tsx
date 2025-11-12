@@ -9,9 +9,10 @@ import Image from "next/image";
 import axios from "axios";
 import { getLocationsByUser } from "@/lib/api/location";
 import SelectAddress from "./SelectAddress";
-import { useShippingRates } from "@/hooks/useShippingRates";
 import Loading from "@/components/UI/Loading";
 import { DHLShipmentRequest } from "@/types/dhl";
+import useSWRMutation from "swr/mutation";
+import { getCountryCode } from "@/utils";
 
 interface ConsolidationShipmentProps {
   isOpen: boolean;
@@ -21,6 +22,25 @@ interface ConsolidationShipmentProps {
   totalChargeableWeight: number;
   totalVolumetricWeight: number;
 }
+
+interface RateData {
+  shippingAddress: {
+    postalCode: string;
+    countryCode: string;
+    cityName: string;
+  };
+  productInfo: {
+    weight: number;
+    dimensions: {
+      length: number;
+      width: number;
+      height: number;
+    };
+  };
+}
+
+const postDHLRates = (url: string, { arg }: { arg: RateData }) =>
+  axios.post(url, arg).then((res) => res.data);
 
 const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
   isOpen,
@@ -37,7 +57,11 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
   const [selectedRate, setSelectedRate] = useState<any>(null);
   const [selectedPayment, setSelectedPayment] = useState("COD");
   const [isProcessing, setIsProcessing] = useState(false);
-  const { rates, loading: ratesLoading, error: ratesError, fetchRates } = useShippingRates();
+  const [rates, setRates] = useState<any[]>([]);
+  const [ratesLoading, setRatesLoading] = useState(false);
+  const [ratesError, setRatesError] = useState<string | null>(null);
+
+  const { trigger } = useSWRMutation("/api/dhl/rates", postDHLRates);
 
   const paymentOptions = [
     {
@@ -76,47 +100,56 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
   }, []);
 
   useEffect(() => {
-    if (currentStep === 3 && selectedAddress) {
+    const fetchRates = async () => {
+      if (currentStep !== 3 || !selectedAddress) return;
+
       setSelectedRate(null);
-      const calculateDimensions = () => {
-        const itemsWithDimensions = selectedItems.filter((item) => item.Dimensions);
-        if (itemsWithDimensions.length > 0) {
-          const dims = itemsWithDimensions[0].Dimensions.split("x").map(Number);
-          if (dims.length === 3 && dims.every((d) => !isNaN(d) && d > 0)) {
-            return { length: dims[0], width: dims[1], height: dims[2] };
+      setRatesLoading(true);
+      setRatesError(null);
+
+      try {
+        const calculateDimensions = () => {
+          const itemsWithDimensions = selectedItems.filter((item) => item.Dimensions);
+          if (itemsWithDimensions.length > 0) {
+            const dims = itemsWithDimensions[0].Dimensions.split("x").map(Number);
+            if (dims.length === 3 && dims.every((d) => !isNaN(d) && d > 0)) {
+              return { length: dims[0], width: dims[1], height: dims[2] };
+            }
           }
-        }
-        return { length: 30, width: 20, height: 10 };
-      };
+          return { length: 30, width: 20, height: 10 };
+        };
 
-      const dimensions = calculateDimensions();
-      const weight = totalChargeableWeight > 0 
-        ? totalChargeableWeight 
-        : Math.max(totalWeight, totalVolumetricWeight);
+        const dimensions = calculateDimensions();
+        const weight = totalChargeableWeight > 0 
+          ? totalChargeableWeight 
+          : Math.max(totalWeight, totalVolumetricWeight);
 
-      fetchRates({
-        originPostalCode: "1000001", // Tokyo warehouse
-        originCityName: "Tokyo",
-        destinationPostalCode: selectedAddress.PostalCode,
-        destinationCityName: selectedAddress.City,
-        destinationCountryCode: getCountryCode(selectedAddress.Country),
-        weight: weight,
-        dimensions: dimensions,
-        plannedShippingDate: new Date().toISOString().split("T")[0],
-      });
-    }
-  }, [currentStep, selectedAddress]);
+        const data = await trigger({
+          shippingAddress: {
+            cityName: selectedAddress.City || "",
+            postalCode: selectedAddress.PostalCode,
+            countryCode: getCountryCode(selectedAddress.Country),
+          },
+          productInfo: {
+            weight: weight,
+            dimensions: dimensions,
+          },
+        });
 
-  const getCountryCode = (country: string): string => {
-    const countryMap: Record<string, string> = {
-      "Vietnam": "VN",
-      "United States": "US",
-      "Japan": "JP",
-      "China": "CN",
-      "South Korea": "KR",
+        // API trả về object hoặc array, cần normalize thành array
+        const normalizedRates = Array.isArray(data) ? data : (data ? [data] : []);
+        setRates(normalizedRates);
+      } catch (err: any) {
+        console.error("Failed to fetch rates:", err);
+        setRatesError("Failed to fetch DHL shipping rates. Please try again.");
+      } finally {
+        setRatesLoading(false);
+      }
     };
-    return countryMap[country] || "VN";
-  };
+
+    fetchRates();
+  }, [currentStep, selectedAddress, selectedItems, totalWeight, totalChargeableWeight, totalVolumetricWeight, trigger]);
+
 
   const handleStepChange = (step: number) => {
     setCurrentStep(step);
@@ -170,21 +203,19 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
         ? totalChargeableWeight 
         : Math.max(totalWeight, totalVolumetricWeight);
 
-      // Generate order code for DHL shipment
-      const orderCode = `CONSOL-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
 
       // Prepare DHL shipment request
       const dhlShipmentRequest: DHLShipmentRequest = {
         orderId: 0, // Will be set after combine-orders
-        orderCode: orderCode,
+        orderCode: selectedItems[0].OrderCode,
         receiver: {
-          name: selectedAddress.Address1, // Use address line as name placeholder
+          name: selectedAddress.FullName || selectedAddress.Address1, // Use full name or address line as name placeholder
           postalCode: selectedAddress.PostalCode,
           cityName: selectedAddress.City,
           countryCode: getCountryCode(selectedAddress.Country),
           addressLine1: selectedAddress.Address1 + (selectedAddress.Address2 ? `, ${selectedAddress.Address2}` : ""),
-          email: "customer@example.com", // TODO: Get from user context
-          phone: "+84123456789", // TODO: Get from user context
+          email: selectedAddress.Email || "customer@example.com",
+          phone: selectedAddress.PhoneNumber || "+84123456789",
         },
         packages: selectedItems.map((item) => ({
           productName: item.ProductName,
@@ -209,14 +240,18 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
         }
       );
 
-      if (!dhlResponse.data?.shipmentTrackingNumber) {
+      console.log("DHL Response:", dhlResponse.data);
+
+      // Check success và tracking number (có thể là trackingNumber hoặc shipmentTrackingNumber)
+      if (!dhlResponse.data?.success || 
+          (!dhlResponse.data?.trackingNumber && !dhlResponse.data?.shipmentTrackingNumber)) {
         alert("Failed to create DHL shipment. Please try again.");
         setIsProcessing(false);
         return;
       }
 
-      const trackingNumber = dhlResponse.data.shipmentTrackingNumber;
-
+      const trackingNumber = dhlResponse.data.trackingNumber || dhlResponse.data.shipmentTrackingNumber;
+      console.log("Tracking Number:", trackingNumber);
       // Step 2: If PayPal, create PayPal order first to get payment link
       if (selectedPayment === "Paypal") {
         try {
@@ -225,7 +260,7 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
             {
               amount: shippingCost.toFixed(2),
               userId: 1, // TODO: Get from auth context
-              referenceId: `CONSOL-${Date.now()}-${trackingNumber}`, // Include tracking number in reference
+              referenceId: selectedItems[0].OrderCode, // Include tracking number in reference
             },
             {
               headers: {
@@ -263,11 +298,21 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
       }
 
       // Step 3: For non-PayPal payments, combine orders directly
+      // Store data in sessionStorage để xử lý sau (giống PayPal flow)
+      sessionStorage.setItem("pendingConsolidation", JSON.stringify({
+        warehouseItemIds: selectedItems.map((item) => item.ID),
+        totalCombineShippingCost: shippingCost,
+        trackingNumber: trackingNumber,
+        shippingAddressId: selectedAddress.ID,
+        paymentMethod: selectedPayment,
+      }));
+
+      // Gọi API combine-orders
       const requestBody = {
-        UserId: 1, // TODO: Get from auth context
+        UserId: 7, // TODO: Get from auth context
         WarehouseItemIds: selectedItems.map((item) => item.ID),
         TotalCombineShippingCost: shippingCost,
-        TrackingNumber: trackingNumber, // Real tracking number from DHL
+        TrackingNumber: trackingNumber,
         ShippingAddressId: selectedAddress.ID,
         PaymentMethod: selectedPayment,
       };
@@ -283,10 +328,14 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
       );
 
       if (!response.data?.Success) {
+        sessionStorage.removeItem("pendingConsolidation");
         alert(response.data?.Message || "Order creation failed");
         setIsProcessing(false);
         return;
       }
+
+      // Xóa sessionStorage sau khi thành công
+      sessionStorage.removeItem("pendingConsolidation");
 
       const orderData = response.data.Data;
 
