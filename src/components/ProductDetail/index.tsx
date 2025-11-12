@@ -91,16 +91,16 @@ export default function ProductDetail({ product, reviews }: Props) {
               </div>
 
               {/* Buttons */}
-              <div className="mt-6 flex flex-col sm:flex-row flex-wrap items-center gap-4">
+              <div className="mt-6 mx-auto md:mx-0 flex flex-col flex-wrap items-center gap-4 w-full max-w-xs">
                 <AddToCartButton productId={product.ID} />
                 {linkBtn && (
                   <a
                     href={product.Link}
                     target="_blank"
-                    className={`${linkBtn.color} hover-lift press focus-glow ring-0 text-black rounded text-sm font-medium transition-all flex items-center space-x-1 pixel-button`}
+                    className={`${linkBtn.color} w-full hover-lift press focus-glow ring-0 text-black rounded text-sm font-medium transition-all flex items-center space-x-1 pixel-button`}
                   >
                     <div
-                      className={`${linkBtn.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-20 h-14`}
+                      className={`${linkBtn.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-full px-2 h-12`}
                     >
                       <Image
                         src={linkBtn.icon}
@@ -112,7 +112,7 @@ export default function ProductDetail({ product, reviews }: Props) {
                     </div>
                   </a>
                 )}
-                <button className="hover-lift press focus-glow ring-0 border border-gray-600 text-white px-6 py-3 rounded-lg hover:border-gray-500 transition-all pixel-button font-medium w-full sm:w-auto">
+                <button className="hover-lift w-full press focus-glow ring-0 border border-gray-600 text-white px-6 py-3 rounded-lg hover:border-gray-500 transition-all pixel-button font-medium">
                   ADD TO WISHLIST
                 </button>
               </div>

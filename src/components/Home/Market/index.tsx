@@ -17,7 +17,7 @@ export default async function MarketSection({ market }: { market: string }) {
 
     return (
       <section className="py-8" data-evt="shop_section_impression">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col space-y-4 md:flex-row items-center justify-between mb-6">
           <div className="flex items-center space-x-3">
             <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center text-xl shadow-lg">
               🛒

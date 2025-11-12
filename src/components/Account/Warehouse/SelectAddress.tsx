@@ -1,6 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import Loading from "@/components/UI/Loading";
+import axios from "axios";
+import React, { useEffect, useState } from "react";
+import useSWR from "swr";
 
 type Address = {
   ID: number;
@@ -16,31 +19,71 @@ type Address = {
   ModifiedDate: string;
 };
 
+const fetcher = async (url: string) => {
+  const res = await axios.get(url);
+  return res.data.data;
+};
+
 interface SelectAddressProps {
-  addresses: Address[];
   onSelect?: (address: Address) => void;
 }
 
-const SelectAddress: React.FC<SelectAddressProps> = ({ addresses, onSelect }) => {
-  // Chọn địa chỉ mặc định ban đầu
-  const defaultAddress = addresses.find((a) => a.IsDefault) || addresses[0];
-  const [selectedId, setSelectedId] = useState<number>(defaultAddress?.ID || 0);
+const SelectAddress: React.FC<SelectAddressProps> = ({ onSelect }) => {
+  const { data, isLoading, error } = useSWR("/api/location/by-user", fetcher);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
   const handleSelect = (address: Address) => {
     setSelectedId(address.ID);
     onSelect?.(address);
   };
 
+  useEffect(() => {
+    if (!isLoading && data?.length) {
+      const defaultAddress = data.find((a) => a.IsDefault);
+      if (defaultAddress) {
+        setSelectedId(defaultAddress.ID);
+        onSelect?.(defaultAddress);
+      } else {
+        setSelectedId(data[0].ID);
+      }
+    }
+  }, [data, isLoading, onSelect]);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center py-8">
+        <Loading />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-red-400 bg-red-500/10 border border-red-500/30 p-4 rounded-lg text-sm">
+        Failed to load addresses. Please try again later.
+      </div>
+    );
+  }
+
+  if (!data || data.length === 0) {
+    return (
+      <div className="text-center text-white/60 py-6">
+        No saved addresses found. Please add one first.
+      </div>
+    );
+  }
   return (
-    <div className="w-full max-w-3xl bg-gray-900 border border-white/10 rounded-2xl p-6 space-y-4">
-      <h2 className="text-xl font-bold text-white mb-4">Select Delivery Address</h2>
+    <div className="w-full max-w-3xl bg-gray-900 rounded-2x space-y-4">
+      <h2 className="text-xl font-bold text-white mb-4">
+        Select Delivery Address
+      </h2>
 
       <div className="space-y-3">
-        {addresses.map((addr) => (
+        {data?.map((addr) => (
           <button
             key={addr.ID}
             onClick={() => handleSelect(addr)}
-            className={`w-full text-left p-4 rounded-lg border transition-all flex justify-between items-start ${
+            className={`w-full relative text-left p-4 rounded-lg border transition-all flex justify-between items-start ${
               selectedId === addr.ID
                 ? "border-cyan-400 bg-cyan-500/10"
                 : "border-white/10 hover:border-cyan-400/50 hover:bg-white/5"
@@ -62,30 +105,15 @@ const SelectAddress: React.FC<SelectAddressProps> = ({ addresses, onSelect }) =>
               )}
             </div>
 
-            {/* Radio indicator */}
-            <div
-              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                selectedId === addr.ID
-                  ? "border-cyan-400"
-                  : "border-white/30"
-              }`}
-            >
-              {selectedId === addr.ID && (
-                <div className="w-3 h-3 bg-cyan-400 rounded-full" />
-              )}
-            </div>
+            {selectedId === addr.ID && (
+              <div className="absolute top-0 right-0 p-3">
+                <span className="w-5 h-5 bg-cyan-500 rounded-full flex items-center justify-center">
+                  <span className="text-black text-xs">✓</span>
+                </span>
+              </div>
+            )}
           </button>
         ))}
-      </div>
-
-      {/* Footer buttons */}
-      <div className="pt-4 flex justify-end gap-3 border-t border-white/10 mt-4">
-        <button className="px-5 py-2 rounded-lg border border-white/20 text-white hover:bg-white/10 transition">
-          Cancel
-        </button>
-        <button className="px-6 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-bold hover:from-cyan-400 hover:to-blue-400 transition">
-          Continue
-        </button>
       </div>
     </div>
   );

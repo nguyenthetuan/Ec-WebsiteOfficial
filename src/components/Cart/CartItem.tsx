@@ -25,7 +25,7 @@ const CartItem = ({ item, onDelete }: CartItemProps) => {
     <div className="flex flex-col md:grid md:grid-cols-12 gap-4 md:gap-x-6 py-6 border-b border-white/20 last:border-b-0">
       {/* 🖼 Product Image */}
       <div className="flex justify-center md:justify-start md:col-span-2">
-        <div className="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center bg-gray-800 rounded-md overflow-hidden">
+        <div className="w-full h-32 sm:w-32 flex items-center justify-center bg-gray-800 rounded-md overflow-hidden">
           <SafeImage
             src={item.ImageUrl}
             alt={item.Name}

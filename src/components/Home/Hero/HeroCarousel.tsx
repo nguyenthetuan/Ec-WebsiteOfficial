@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import data from "@/data/mock-data.json";
@@ -30,25 +29,21 @@ const HeroCarousal = () => {
       >
         {banners.map((banner, i) => (
           <SwiperSlide key={i} className="h-full">
-            <div className="relative h-full px-4 sm:px-8">
-              <Image
-                fill
-                sizes="100vw"
-                src={banner["banner-img"]}
-                alt={banner.title.text}
-                priority={i === 0}
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent" />
+            <div
+              className="relative h-full bg-cover bg-center px-4 sm:px-8 before:absolute before:inset-0 before:bg-gradient-to-r before:from-black/60 before:to-transparent"
+              style={{ backgroundImage: `url(${banner["banner-img"]})` }}
+            >
+              {/* Overlay */}
               <div
-                className="absolute inset-0 bg-black/10 pointer-events-none"
+                className="absolute inset-0 bg-black/10 z-10 pointer-events-none"
                 aria-hidden="true"
               />
 
-              <div className="relative z-20 grid grid-cols-12 h-full items-end p-[40px]">
+              {/* Content */}
+              <div className="relative z-20 grid grid-cols-12 h-full items-end p-2 md:p-[40px]">
                 <div className="col-span-12 md:col-span-8">
                   <h1
-                    className="text-2xl md:text-4xl font-bold font-orbitron"
+                    className="text-lg md:text-4xl font-bold font-orbitron"
                     style={
                       banner?.title?.color
                         ? { color: banner.title.color }
@@ -59,7 +54,7 @@ const HeroCarousal = () => {
                   </h1>
 
                   <p
-                    className="text-white/90 text-base md:text-xl leading-relaxed mt-[16px]"
+                    className="text-white/90 text-sm md:text-xl leading-relaxed mt-1 md:mt-4"
                     style={
                       banner?.description?.color
                         ? { color: banner.description.color }
@@ -69,7 +64,7 @@ const HeroCarousal = () => {
                     {banner.description.text}
                   </p>
 
-                  <div className="mt-4 sm:mt-8">
+                  <div className="mt-2 sm:mt-8">
                     <button className="btn-primary">
                       {banner.button.text}
                     </button>
@@ -81,6 +76,7 @@ const HeroCarousal = () => {
         ))}
       </Swiper>
 
+      {/* Navigation Buttons */}
       <div className="flex gap-x-2 absolute bottom-3 sm:bottom-5 right-3 sm:right-5 z-30">
         <button
           className="swiper-btn"

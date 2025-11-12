@@ -3,18 +3,28 @@ import Image from "next/image";
 import WarehouseItemDetail from "./WarehouseItemDetail";
 import ConsolidationShipment from "./ConsolidationShipment";
 import { useState } from "react";
-import { Calendar, Eye, Package, Weight } from "lucide-react";
+import {
+  Calendar,
+  CheckCircle2,
+  Eye,
+  Package,
+  Truck,
+  Weight,
+} from "lucide-react";
 
 interface WarehouseTableProps {
   items: WarehouseItem[];
+  onShowConsolidation: (items: WarehouseItem[]) => void;
 }
 
-export default function WarehouseTable({ items }: WarehouseTableProps) {
+export default function WarehouseTable({
+  items,
+  onShowConsolidation,
+}: WarehouseTableProps) {
   const [showDetail, setShowDetail] = useState(false);
   const [wId, setWId] = useState<number | null>(null);
   const [selectedItems, setSelectedItems] = useState<number[]>([]);
-  const [showConsolidation, setShowConsolidation] = useState(false);
-  
+
   // Toggle select/deselect item
   const handleSelect = (id: number) => {
     if (selectedItems.includes(id)) {
@@ -31,7 +41,10 @@ export default function WarehouseTable({ items }: WarehouseTableProps) {
 
   // Open consolidation shipment modal
   const handleShipSelected = () => {
-    setShowConsolidation(true);
+    const selectedItemsData = items.filter((item) =>
+      selectedItems.includes(item.ID)
+    );
+    onShowConsolidation(selectedItemsData);
   };
 
   const openDetail = (id: number) => {
@@ -40,9 +53,17 @@ export default function WarehouseTable({ items }: WarehouseTableProps) {
   };
 
   // Calculate totals for selected items
-  const selectedItemsData = items.filter((item) => selectedItems.includes(item.ID));
-  const totalWeight = selectedItemsData.reduce((sum, item) => sum + (item.Weight || 0), 0);
-  const totalChargeableWeight = selectedItemsData.reduce((sum, item) => sum + (item.ChargeableWeight || 0), 0);
+  const selectedItemsData = items.filter((item) =>
+    selectedItems.includes(item.ID)
+  );
+  const totalWeight = selectedItemsData.reduce(
+    (sum, item) => sum + (item.Weight || 0),
+    0
+  );
+  const totalChargeableWeight = selectedItemsData.reduce(
+    (sum, item) => sum + (item.ChargeableWeight || 0),
+    0
+  );
   // Volumetric weight calculation: for now, using max of weight and chargeable weight
   const totalVolumetricWeight = Math.max(totalWeight, totalChargeableWeight);
 
@@ -62,98 +83,67 @@ export default function WarehouseTable({ items }: WarehouseTableProps) {
 
   return (
     <>
-    {selectedItems.length > 0 && (
-<div className="mb-6 bg-black/30 border border-cyan-400/30 rounded-2xl p-6">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        {/* Left Section */}
-        <div className="flex items-center gap-6">
-          {/* Deselect Button */}
-          <button 
-            onClick={handleDeselectAll}
-            className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
-          >
-            <div className="w-5 h-5 border-2 rounded bg-cyan-500 border-cyan-500 flex items-center justify-center">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-check-circle2 w-4 h-4 text-black"
+      {selectedItems.length > 0 && (
+        <div className="mb-6 bg-black/30 border border-cyan-400/30 rounded-2xl p-6">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            {/* Left Section */}
+            <div className="flex items-center gap-6">
+              {/* Deselect Button */}
+              <button
+                onClick={handleDeselectAll}
+                className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
               >
-                <circle cx="12" cy="12" r="10" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-            </div>
-            <span className="text-sm font-medium">Deselect All</span>
-          </button>
+                <div className="w-5 h-5 border-2 rounded bg-cyan-500 border-cyan-500 flex items-center justify-center">
+                  <CheckCircle2 className="w-4 h-4 text-black" />
+                </div>
+                <span className="text-sm font-medium">Deselect All</span>
+              </button>
 
-          {/* Info Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div>
-              <p className="text-xs text-white/60">Selected Items</p>
-              <p className="text-lg font-bold text-cyan-400">{selectedItems.length}</p>
+              {/* Info Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                  <p className="text-xs text-white/60">Selected Items</p>
+                  <p className="text-lg font-bold text-cyan-400">
+                    {selectedItems.length}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-white/60">Actual Weight</p>
+                  <p className="text-lg font-bold text-white">
+                    {totalWeight.toFixed(2)} kg
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-white/60">Volumetric Weight</p>
+                  <p className="text-lg font-bold text-white">
+                    {totalVolumetricWeight.toFixed(2)} kg
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-white/60">Chargeable Weight</p>
+                  <p className="text-lg font-bold text-cyan-400">
+                    {totalChargeableWeight.toFixed(2)} kg
+                  </p>
+                </div>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-white/60">Actual Weight</p>
-              <p className="text-lg font-bold text-white">{totalWeight.toFixed(2)} kg</p>
-            </div>
-            <div>
-              <p className="text-xs text-white/60">Volumetric Weight</p>
-              <p className="text-lg font-bold text-white">{totalVolumetricWeight.toFixed(2)} kg</p>
-            </div>
-            <div>
-              <p className="text-xs text-white/60">Chargeable Weight</p>
-              <p className="text-lg font-bold text-cyan-400">{totalChargeableWeight.toFixed(2)} kg</p>
-            </div>
+
+            {/* Ship Button */}
+            <button
+              onClick={handleShipSelected}
+              disabled={selectedItems.length === 0}
+              className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-bold rounded-lg hover:from-cyan-400 hover:to-blue-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 justify-center"
+            >
+              <Truck className="w-5 h-5" />
+              <span>Ship Selected Items</span>
+            </button>
           </div>
         </div>
-
-        {/* Ship Button */}
-        <button
-          onClick={handleShipSelected}
-          disabled={selectedItems.length === 0}
-          className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-bold rounded-lg hover:from-cyan-400 hover:to-blue-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 justify-center"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="lucide lucide-truck w-5 h-5"
-          >
-            <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
-            <path d="M15 18H9" />
-            <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
-            <circle cx="17" cy="18" r="2" />
-            <circle cx="7" cy="18" r="2" />
-          </svg>
-          <span>Ship Selected Items</span>
-        </button>
-        </div>
-      </div>
-    )}
+      )}
       <WarehouseItemDetail
         wId={wId}
         isOpen={showDetail}
         onClose={() => setShowDetail(false)}
-      />
-      <ConsolidationShipment
-        isOpen={showConsolidation}
-        onClose={() => setShowConsolidation(false)}
-        selectedItems={selectedItemsData}
-        totalWeight={totalWeight}
-        totalChargeableWeight={totalChargeableWeight}
-        totalVolumetricWeight={totalVolumetricWeight}
       />
       {/* ✅ Added proper scroll container */}
       <div className="bg-black/30 border border-white/10 rounded-2xl overflow-hidden">
@@ -235,8 +225,12 @@ export default function WarehouseTable({ items }: WarehouseTableProps) {
                     <button
                       className="w-5 h-5 border-2 rounded flex items-center justify-center hover:border-cyan-400 transition-colors"
                       style={{
-                        borderColor: selectedItems.includes(item.ID) ? "#06b6d4" : "rgba(255, 255, 255, 0.4)",
-                        backgroundColor: selectedItems.includes(item.ID) ? "#06b6d4" : "transparent",
+                        borderColor: selectedItems.includes(item.ID)
+                          ? "#06b6d4"
+                          : "rgba(255, 255, 255, 0.4)",
+                        backgroundColor: selectedItems.includes(item.ID)
+                          ? "#06b6d4"
+                          : "transparent",
                       }}
                       onClick={() => handleSelect(item.ID)}
                     >
