@@ -201,10 +201,10 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
               <div className="flex items-center gap-2">
                 <span
                   className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusStyle(
-                    order.PaymentStatus
+                    order.Status
                   )}`}
                 >
-                  {typeof order.PaymentStatus === "number"
+                  {typeof order.Status === "number"
                     ? [
                         "Awaiting Arrival",
                         "In Warehouse",
@@ -212,8 +212,8 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
                         "Packing",
                         "Shipped",
                         "Cancelled",
-                      ][order.PaymentStatus]
-                    : order.PaymentStatus}
+                      ][order.Status]
+                    : order.Status}
                 </span>
               </div>
             </div>

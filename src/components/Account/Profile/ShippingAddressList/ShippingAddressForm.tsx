@@ -306,7 +306,7 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
                       ? "border-red-500 focus:border-red-500"
                       : "border-white/20 focus:border-cyan-400"
                   }`}
-                  placeholder="US"
+                  placeholder="USA"
                 />
                 {errors.Country && (
                   <p className="text-red-400 text-xs mt-1">{errors.Country}</p>
