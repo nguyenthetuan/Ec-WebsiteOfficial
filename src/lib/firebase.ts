@@ -77,16 +77,18 @@ export const requestFCMToken = async (): Promise<string | null> => {
 };
 
 // Function to listen for foreground messages
-export const onMessageListener = () =>
-  new Promise((resolve) => {
-    if (!messaging) {
-      console.error('Firebase messaging not initialized');
-      return;
-    }
-    
-    onMessage(messaging, (payload) => {
-      console.log('Message received in foreground:', payload);
-      resolve(payload);
-    });
+// This sets up a continuous listener that calls the callback for each message
+// Note: onMessage doesn't return an unsubscribe function, it sets up a permanent listener
+export const onMessageListener = (callback: (payload: any) => void) => {
+  if (!messaging) {
+    console.error('Firebase messaging not initialized');
+    return;
+  }
+  
+  // onMessage sets up a permanent listener that will call the callback for each message
+  onMessage(messaging, (payload) => {
+    console.log('Message received in foreground:', payload);
+    callback(payload);
   });
+};
 

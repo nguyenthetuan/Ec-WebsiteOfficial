@@ -11,6 +11,9 @@ import { Checkout, OrderSummaryProps } from "@/types/order";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import { setNotifyMessage } from "@/lib/store/notifySlice";
+import { createDHLShipment } from "@/lib/api/dhl";
+import { DHLShipmentRequest } from "@/types/dhl";
+import { getCountryCode } from "@/utils";
 
 const paymentOptions = [
   {
@@ -140,7 +143,7 @@ const OrderSummary = ({
   const handleCreateOrder = async () => {
     const clearNotifyAfterDelay = () => {
       setTimeout(() => {
-        dispatch(setNotifyMessage({ notifyMessage: "", severity: "" }));
+        dispatch(setNotifyMessage({ notifyMessage: "", severity: "info" }));
       }, 3000);
     };
 
@@ -165,12 +168,89 @@ const OrderSummary = ({
         return;
       }
 
+      // Nếu là Direct shipping, tạo DHL shipment trước để lấy tracking number
+      let trackingNumber = "";
+      if (deliType === "direct" && selectedRate) {
+        try {
+          dispatch(
+            setNotifyMessage({
+              notifyMessage: "Creating DHL shipment...",
+              severity: "info",
+            })
+          );
+
+          // Tạo DHL shipment request
+          const dhlShipmentRequest: DHLShipmentRequest = {
+            orderId: 0, // Will be set after order creation
+            orderCode: `TEMP-${Date.now()}`, // Temporary order code
+            receiver: {
+              name: defaultLoc.FullName || defaultLoc.Address1 || "Customer",
+              postalCode: defaultLoc.PostalCode || "700000",
+              cityName: defaultLoc.City || "Ho Chi Minh City",
+              countryCode: getCountryCode(defaultLoc.Country) || "VN",
+              addressLine1: defaultLoc.Address1 || defaultLoc.Address || "123 Main Street",
+              email: defaultLoc.Email || "customer@example.com",
+              phone: defaultLoc.PhoneNumber || defaultLoc.Phone || "+84-90-0000-000",
+            },
+            packages: [
+              {
+                productName: product.Name || "Product",
+                description: product.Name || "Product",
+                quantity: 1,
+                unitPrice: Math.max(1, Math.round((product.Price || 0) / 25000)),
+                weight: estimatorData.weight > 0 ? estimatorData.weight : 1,
+                dimensions: estimatorData.length > 0 ? {
+                  length: estimatorData.length,
+                  width: estimatorData.width,
+                  height: estimatorData.height,
+                } : {
+                  length: 30,
+                  width: 20,
+                  height: 10,
+                },
+              },
+            ],
+            declaredValueCurrency: selectedRate?.totalPrice?.[0]?.priceCurrency || "USD",
+            productCode: selectedRate?.productCode || "P",
+          };
+
+          // Tạo DHL shipment
+          const dhlResponse = await axios.post(
+            "/api/dhl/shipments",
+            dhlShipmentRequest,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          if (dhlResponse.data?.success && (dhlResponse.data?.trackingNumber || dhlResponse.data?.shipmentTrackingNumber)) {
+            trackingNumber = dhlResponse.data.trackingNumber || dhlResponse.data.shipmentTrackingNumber;
+            console.log("DHL Tracking Number created:", trackingNumber);
+          } else {
+            console.warn("Failed to create DHL shipment, proceeding without tracking number");
+            // Vẫn tiếp tục tạo order nhưng không có tracking number
+          }
+        } catch (dhlError: any) {
+          console.error("DHL shipment creation error:", dhlError);
+          // Vẫn tiếp tục tạo order nhưng không có tracking number
+          dispatch(
+            setNotifyMessage({
+              notifyMessage: "Warning: Could not create DHL shipment. Order will be created without tracking number.",
+              severity: "warning",
+            })
+          );
+        }
+      }
+
       const response = await trigger({
         productId: product.ID,
         shippingAddressId: defaultLoc.ID,
         paymentMethod: selectedPayment,
         shipFee: shippingCost,
         deliveryMethod: deliType === "direct" ? 1 : 2,
+        trackingNumber: trackingNumber || undefined, // Gửi tracking number nếu có
       });
 
       if (!response?.success) {

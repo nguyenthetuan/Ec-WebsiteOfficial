@@ -120,9 +120,15 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
         };
 
         const dimensions = calculateDimensions();
-        const weight = totalChargeableWeight > 0 
-          ? totalChargeableWeight 
-          : Math.max(totalWeight, totalVolumetricWeight);
+        // Thêm 0.2kg cho thùng giấy khi đựng hàng
+        const BOX_WEIGHT = 0.2;
+        const totalWeightWithBox = totalWeight + BOX_WEIGHT;
+        const totalVolumetricWeightWithBox = totalVolumetricWeight + BOX_WEIGHT;
+        const totalChargeableWeightWithBox = totalChargeableWeight > 0 
+          ? totalChargeableWeight + BOX_WEIGHT
+          : Math.max(totalWeightWithBox, totalVolumetricWeightWithBox);
+        
+        const weight = totalChargeableWeightWithBox;
 
         const data = await trigger({
           shippingAddress: {
@@ -199,10 +205,15 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
       };
 
       const dimensions = calculateDimensions();
-      const weight = totalChargeableWeight > 0 
-        ? totalChargeableWeight 
-        : Math.max(totalWeight, totalVolumetricWeight);
-
+      // Thêm 0.2kg cho thùng giấy khi đựng hàng
+      const BOX_WEIGHT = 0.2;
+      const totalWeightWithBox = totalWeight + BOX_WEIGHT;
+      const totalVolumetricWeightWithBox = totalVolumetricWeight + BOX_WEIGHT;
+      const totalChargeableWeightWithBox = totalChargeableWeight > 0 
+        ? totalChargeableWeight + BOX_WEIGHT
+        : Math.max(totalWeightWithBox, totalVolumetricWeightWithBox);
+      
+      const weight = totalChargeableWeightWithBox;
 
       // Prepare DHL shipment request
       const dhlShipmentRequest: DHLShipmentRequest = {
@@ -222,7 +233,7 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
           description: item.ProductName,
           quantity: 1,
           unitPrice: 0, // Price will be calculated from warehouse items
-          weight: item.Weight || weight / selectedItems.length,
+          weight: (item.Weight || weight / selectedItems.length) + (BOX_WEIGHT / selectedItems.length), // Chia đều box weight cho các items
           dimensions: dimensions,
         })),
         declaredValueCurrency: selectedRate?.totalPrice?.[0]?.priceCurrency || "USD",
@@ -255,12 +266,17 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
       // Step 2: If PayPal, create PayPal order first to get payment link
       if (selectedPayment === "Paypal") {
         try {
+          // Tạo referenceId với format CONSOL-{timestamp}-{firstOrderCode} để backend có thể identify consolidation payment
+          const timestamp = Date.now();
+          const consolidationReferenceId = `CONSOL-${timestamp}-${selectedItems[0].OrderCode}`;
+          
           const paypalResponse = await axios.post(
-            `${process.env.NEXT_PUBLIC_BASE_URL}/api/PayPal/create-order`,
+            `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/create-paypal-order`,
             {
-              amount: shippingCost.toFixed(2),
-              userId: 1, // TODO: Get from auth context
-              referenceId: selectedItems[0].OrderCode, // Include tracking number in reference
+              Amount: parseFloat(shippingCost.toFixed(2)),
+              UserId: 7, // TODO: Get from auth context
+              ReferenceId: consolidationReferenceId, // Format: CONSOL-{timestamp}-{orderCode}
+              Description: `Consolidation shipment for ${selectedItems.length} items`,
             },
             {
               headers: {
@@ -269,7 +285,9 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
             }
           );
 
-          if (paypalResponse.data?.approveLink) {
+          // Backend trả về format: { Success: true, Data: { orderId, approveLink, referenceId } }
+          const responseData = paypalResponse.data?.Data || paypalResponse.data?.data;
+          if (responseData?.approveLink) {
             // Store data in sessionStorage to use after PayPal payment
             sessionStorage.setItem("pendingConsolidation", JSON.stringify({
               warehouseItemIds: selectedItems.map((item) => item.ID),
@@ -277,12 +295,12 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
               trackingNumber: trackingNumber,
               shippingAddressId: selectedAddress.ID,
               paymentMethod: selectedPayment,
-              paypalOrderId: paypalResponse.data.orderId,
-              paypalReferenceId: paypalResponse.data.referenceId,
+              paypalOrderId: responseData.orderId,
+              paypalReferenceId: responseData.referenceId,
             }));
 
             // Redirect to PayPal
-            window.location.href = paypalResponse.data.approveLink;
+            window.location.href = responseData.approveLink;
             return;
           } else {
             alert("Failed to create PayPal payment link");
@@ -448,29 +466,41 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
               ))}
             </div>
           </div>
-
-          {/* Weight Summary */}
-          <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4">
-            <h4 className="font-semibold text-cyan-300 mb-3">Weight Summary</h4>
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <p className="text-xs text-white/60">Actual Weight</p>
-                <p className="text-lg font-bold text-white">{totalWeight.toFixed(2)} kg</p>
+          {/* Weight Summary - đã bao gồm 0.2kg cho thùng giấy */}
+          {(() => {
+            const BOX_WEIGHT = 0.2;
+            const totalWeightWithBox = totalWeight + BOX_WEIGHT;
+            const totalVolumetricWeightWithBox = totalVolumetricWeight + BOX_WEIGHT;
+            const totalChargeableWeightWithBox = totalChargeableWeight > 0 
+              ? totalChargeableWeight + BOX_WEIGHT
+              : Math.max(totalWeightWithBox, totalVolumetricWeightWithBox);
+            
+            return (
+              <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4">
+                <h4 className="font-semibold text-cyan-300 mb-3">Weight Summary</h4>
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <p className="text-xs text-white/60">Actual Weight</p>
+                    <p className="text-lg font-bold text-white">{totalWeightWithBox.toFixed(2)} kg</p>
+                    <p className="text-xs text-white/40">(+{BOX_WEIGHT}kg box)</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-white/60">Volumetric Weight</p>
+                    <p className="text-lg font-bold text-white">{totalVolumetricWeightWithBox.toFixed(2)} kg</p>
+                    <p className="text-xs text-white/40">(+{BOX_WEIGHT}kg box)</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-white/60">Chargeable Weight</p>
+                    <p className="text-lg font-bold text-cyan-400">{totalChargeableWeightWithBox.toFixed(2)} kg</p>
+                    <p className="text-xs text-white/40">(+{BOX_WEIGHT}kg box)</p>
+                  </div>
+                </div>
+                <p className="text-xs text-white/60 mt-3">
+                  * Chargeable weight is the greater of actual weight and volumetric weight (includes 0.2kg box weight)
+                </p>
               </div>
-              <div>
-                <p className="text-xs text-white/60">Volumetric Weight</p>
-                <p className="text-lg font-bold text-white">{totalVolumetricWeight.toFixed(2)} kg</p>
-              </div>
-              <div>
-                <p className="text-xs text-white/60">Chargeable Weight</p>
-                <p className="text-lg font-bold text-cyan-400">{totalChargeableWeight.toFixed(2)} kg</p>
-              </div>
-            </div>
-            <p className="text-xs text-white/60 mt-3">
-              * Chargeable weight is the greater of actual weight and volumetric
-              weight
-            </p>
-          </div>
+            );
+          })()}
         </div>
       </div>
       )}
@@ -519,28 +549,39 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
               </div>
             )}
 
-            {/* Weight Summary */}
-            <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4">
-              <h4 className="font-semibold text-cyan-300 mb-3">Shipment Details</h4>
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <p className="text-xs text-white/60">Weight</p>
-                  <p className="text-lg font-bold text-white">
-                    {totalChargeableWeight > 0 
-                      ? totalChargeableWeight.toFixed(2) 
-                      : Math.max(totalWeight, totalVolumetricWeight).toFixed(2)} kg
-                  </p>
+            {/* Weight Summary - đã bao gồm 0.2kg cho thùng giấy */}
+            {(() => {
+              const BOX_WEIGHT = 0.2;
+              const totalWeightWithBox = totalWeight + BOX_WEIGHT;
+              const totalVolumetricWeightWithBox = totalVolumetricWeight + BOX_WEIGHT;
+              const totalChargeableWeightWithBox = totalChargeableWeight > 0 
+                ? totalChargeableWeight + BOX_WEIGHT
+                : Math.max(totalWeightWithBox, totalVolumetricWeightWithBox);
+              
+              return (
+                <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4">
+                  <h4 className="font-semibold text-cyan-300 mb-3">Shipment Details</h4>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div>
+                      <p className="text-xs text-white/60">Weight</p>
+                      <p className="text-lg font-bold text-white">
+                        {totalChargeableWeightWithBox.toFixed(2)} kg
+                      </p>
+                      <p className="text-xs text-white/40">(+{BOX_WEIGHT}kg box)</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-white/60">Items</p>
+                      <p className="text-lg font-bold text-white">{selectedItems.length}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-white/60">Total Weight</p>
+                      <p className="text-lg font-bold text-cyan-400">{totalWeightWithBox.toFixed(2)} kg</p>
+                      <p className="text-xs text-white/40">(+{BOX_WEIGHT}kg box)</p>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs text-white/60">Items</p>
-                  <p className="text-lg font-bold text-white">{selectedItems.length}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-white/60">Total Weight</p>
-                  <p className="text-lg font-bold text-cyan-400">{totalWeight.toFixed(2)} kg</p>
-                </div>
-              </div>
-            </div>
+              );
+            })()}
 
             {/* Shipping Rates */}
             {ratesLoading ? (

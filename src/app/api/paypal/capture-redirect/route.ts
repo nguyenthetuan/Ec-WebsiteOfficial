@@ -24,29 +24,83 @@ export async function GET(request: NextRequest) {
         return NextResponse.redirect(new URL('/account/warehouse?error=payment_failed', request.url));
       }
 
-      // Extract tracking number from referenceId (format: CONSOL-{timestamp}-{trackingNumber})
-      const parts = referenceId.split('-');
-      const trackingNumber = parts.length > 2 ? parts.slice(2).join('-') : '';
-      
-      // Note: Consolidation data is stored in sessionStorage on client-side
-      // We'll redirect to warehouse page and client will handle combining orders
+      // Note: Tracking number is stored in sessionStorage on client-side (saved when DHL shipment was created)
+      // We'll redirect to warehouse page and client will handle combining orders with tracking number
       // This is because we don't have access to sessionStorage in server-side route
       const warehouseUrl = new URL('/account/warehouse', request.url);
       warehouseUrl.searchParams.set('paypalSuccess', 'true');
       warehouseUrl.searchParams.set('token', token);
       warehouseUrl.searchParams.set('referenceId', referenceId);
-      warehouseUrl.searchParams.set('trackingNumber', trackingNumber);
       if (userId) {
         warehouseUrl.searchParams.set('userId', userId);
       }
       return NextResponse.redirect(warehouseUrl);
     }
     
-    // Original flow for regular orders
-    // Capture PayPal payment using new warehouse API
-    const captureResponse = await axios.post(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/capture-paypal/${token}`
-    );
+    // Determine if this is a Direct International Shipping order
+    // First, try to get order by referenceId (OrderCode) to check delivery method
+    let isDirectShipping = false;
+    let orderDataForCheck = null;
+    
+    try {
+      // Try to find order by referenceId (OrderCode) to check delivery method
+      if (referenceId) {
+        console.log("=== Checking order delivery method ===");
+        console.log("ReferenceId (OrderCode):", referenceId);
+        
+        const orderCheckResponse = await axios.get(
+          `${process.env.NEXT_PUBLIC_BASE_URL}/api/Order/GetOrderByCode/${referenceId}`
+        );
+        
+        orderDataForCheck = orderCheckResponse.data?.Data?.Order || orderCheckResponse.data?.data?.Order;
+        if (orderDataForCheck) {
+          const deliveryMethod = orderDataForCheck.DeliveryMethod?.toLowerCase();
+          isDirectShipping = deliveryMethod === "direct" || deliveryMethod === "1";
+          console.log("✅ Order found - DeliveryMethod:", deliveryMethod, "isDirectShipping:", isDirectShipping);
+          console.log("Order PaymentStatus:", orderDataForCheck.PaymentStatus);
+        } else {
+          console.warn("⚠️ Order data not found in response");
+        }
+      } else {
+        console.warn("⚠️ No referenceId provided, cannot check delivery method");
+      }
+    } catch (error: any) {
+      console.error("❌ Could not check order delivery method:", error.message);
+      console.error("Error details:", error.response?.data || error);
+    }
+
+    // Capture PayPal payment
+    // Use capture-direct-order for Direct International Shipping, otherwise use warehouse API
+    let captureResponse;
+    if (isDirectShipping && referenceId && token) {
+      console.log("=== Using capture-direct-order for Direct International Shipping ===");
+      console.log("Token (PayPal Order ID):", token);
+      console.log("ReferenceId (OrderCode):", referenceId);
+      
+      try {
+        captureResponse = await axios.post(
+          `${process.env.NEXT_PUBLIC_BASE_URL}/api/PayPal/capture-direct-order`,
+          null,
+          {
+            params: {
+              token: token, // PayPal Order ID
+              referenceId: referenceId // OrderCode
+            }
+          }
+        );
+        console.log("✅ capture-direct-order response:", captureResponse.data);
+      } catch (error: any) {
+        console.error("❌ capture-direct-order failed:", error.message);
+        console.error("Error details:", error.response?.data || error);
+        throw error;
+      }
+    } else {
+      console.log("=== Using capture-paypal for Warehouse order ===");
+      console.log("isDirectShipping:", isDirectShipping, "referenceId:", referenceId, "token:", token);
+      captureResponse = await axios.post(
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/capture-paypal/${token}`
+      );
+    }
 
     if (!captureResponse.data?.Success) {
       console.error("PayPal capture failed:", captureResponse.data);
@@ -58,12 +112,13 @@ export async function GET(request: NextRequest) {
     const responseData = captureResponse.data.Data;
     const orderId = responseData.OrderId?.toString() || "";
     const orderCode =
-      responseData.OrderCode || responseData.PayPalOrderId || token;
+      responseData.OrderCode || responseData.PayPalOrderId || referenceId || token;
     let trackingNumber = responseData.TrackingNumber || "";
 
     console.log("=== PayPal Capture Success ===");
     console.log("OrderId:", orderId);
     console.log("OrderCode:", orderCode);
+    console.log("PaymentStatus:", responseData.PaymentStatus || "N/A");
 
     // Create DHL shipment and get tracking number
     try {

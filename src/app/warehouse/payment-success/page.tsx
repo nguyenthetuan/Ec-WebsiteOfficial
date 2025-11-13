@@ -82,7 +82,7 @@ const PaymentSuccessPage: React.FC = () => {
         setMessage("Finalizing your consolidation...");
 
         const combineBody = {
-          UserId: 1, // TODO: replace with real user id from auth context
+          UserId: 7, // TODO: replace with real user id from auth context
           WarehouseItemIds: pending.warehouseItemIds,
           TotalCombineShippingCost: pending.totalCombineShippingCost,
           TrackingNumber: pending.trackingNumber,

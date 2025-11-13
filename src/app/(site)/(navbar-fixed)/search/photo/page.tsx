@@ -7,7 +7,7 @@ const SearchPhoto = () => {
 
   const find = async (image) => {
     const formData = new FormData();
-    formData.append("UserId", "1");
+    formData.append("UserId", "7");
     formData.append("SearchType", "image");
     formData.append("SearchTerm", "");
     formData.append("ImageFile", image);

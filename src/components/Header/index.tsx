@@ -36,7 +36,7 @@ const Header = () => {
       case "word":
       case "url": {
         const formData = new FormData();
-        formData.append("UserId", "1");
+        formData.append("UserId", "7");
         formData.append("SearchType", searchType);
         formData.append("SearchTerm", searchQuery);
         try {

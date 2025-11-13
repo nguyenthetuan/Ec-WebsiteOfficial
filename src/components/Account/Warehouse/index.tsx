@@ -44,9 +44,8 @@ export default function WarehouseInventory() {
       const paypalSuccess = searchParams.get('paypalSuccess');
       const token = searchParams.get('token');
       const referenceId = searchParams.get('referenceId');
-      const trackingNumber = searchParams.get('trackingNumber');
 
-      if (paypalSuccess === 'true' && token && referenceId && trackingNumber) {
+      if (paypalSuccess === 'true' && token && referenceId) {
         setIsProcessingPayPal(true);
 
         try {
@@ -60,14 +59,23 @@ export default function WarehouseInventory() {
 
           const pendingData = JSON.parse(pendingDataStr);
 
+          // Lấy tracking number từ sessionStorage (đã được lưu khi tạo DHL shipment)
+          const finalTrackingNumber = pendingData.trackingNumber;
+          
+          if (!finalTrackingNumber) {
+            alert('Tracking number not found. Please try again.');
+            router.push('/account/warehouse');
+            return;
+          }
+
           // Combine orders with PayPal payment
           const response = await axios.post(
             `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/combine-orders`,
             {
-              UserId: 1, // TODO: Get from auth context
+              UserId: 7, 
               WarehouseItemIds: pendingData.warehouseItemIds,
               TotalCombineShippingCost: pendingData.totalCombineShippingCost,
-              TrackingNumber: trackingNumber,
+              TrackingNumber: finalTrackingNumber,
               ShippingAddressId: pendingData.shippingAddressId,
               PaymentMethod: 'Paypal',
               PayPalOrderId: token, // PayPal order ID

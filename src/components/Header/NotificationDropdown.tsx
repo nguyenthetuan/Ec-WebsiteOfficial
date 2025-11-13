@@ -38,6 +38,8 @@ const getNotificationIcon = (notificationType?: string) => {
   switch (notificationType) {
     case "warehouse_bill":
       return <DollarSign className="w-5 h-5 text-amber-400" />;
+    case "warehouse_bill_created":
+      return <DollarSign className="w-5 h-5 text-green-400" />;
     case "shipping_update":
       return <Truck className="w-5 h-5 text-green-400" />;
     case "warehouse_update":
