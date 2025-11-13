@@ -23,6 +23,7 @@ const post = async (url: string, { arg }) => {
   const res = await axios.post(url, arg);
   return res.data;
 };
+const formatWeight = (val: number) => parseFloat(val.toFixed(3));
 
 const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
   isOpen,
@@ -201,7 +202,8 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
           description: item.ProductName,
           quantity: 1,
           unitPrice: 0, // Price will be calculated from warehouse items
-          weight: item.Weight || weight / selectedItems.length,
+          weight: formatWeight(item.Weight || weight / selectedItems.length),
+
           dimensions: dimensions,
         })),
         declaredValueCurrency:
@@ -219,14 +221,9 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
           },
         }
       );
+ 
 
-      if (!dhlResponse.data?.shipmentTrackingNumber) {
-        alert("Failed to create DHL shipment. Please try again.");
-        setIsProcessing(false);
-        return;
-      }
-
-      const trackingNumber = dhlResponse.data.shipmentTrackingNumber;
+      const trackingNumber = dhlResponse.data.Data.shipmentTrackingNumber;
 
       // Step 2: If PayPal, create PayPal order first to get payment link
       if (selectedPayment === "Paypal") {
@@ -235,7 +232,7 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
             `${process.env.NEXT_PUBLIC_BASE_URL}/api/PayPal/create-order`,
             {
               amount: shippingCost.toFixed(2),
-              userId: 1, // TODO: Get from auth context
+              userId: 7, // TODO: Get from auth context
               referenceId: `CONSOL-${Date.now()}-${trackingNumber}`, // Include tracking number in reference
             },
             {
@@ -843,7 +840,7 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
             disabled={
               (currentStep === 1 && selectedItems.length === 0) ||
               (currentStep === 2 && !selectedAddress) ||
-              (currentStep === 3 && (!selectedRate || rates.length === 0)) ||
+              (currentStep === 3 && (!selectedRate )) ||
               (currentStep === 4 && isProcessing)
             }
             onClick={() => {

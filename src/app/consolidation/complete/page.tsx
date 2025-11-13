@@ -9,7 +9,6 @@ export default function ConsolidationCompletePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<"processing" | "success" | "error">("processing");
-  const [message, setMessage] = useState("Processing your order...");
 
   useEffect(() => {
     const completeConsolidation = async () => {
@@ -19,7 +18,6 @@ export default function ConsolidationCompletePage() {
         
         if (!pendingDataStr) {
           setStatus("error");
-          setMessage("No pending consolidation found. Please try again.");
           setTimeout(() => {
             router.push("/account/warehouse");
           }, 3000);
@@ -57,8 +55,6 @@ export default function ConsolidationCompletePage() {
         );
 
         if (!response.data?.Success) {
-          setStatus("error");
-          setMessage(response.data?.Message || "Failed to complete order. Please contact support.");
           setTimeout(() => {
             router.push("/account/warehouse");
           }, 3000);
@@ -72,7 +68,6 @@ export default function ConsolidationCompletePage() {
         const finalOrderCode = orderCode || orderData?.OrderCode || "";
 
         setStatus("success");
-        setMessage("Order completed successfully!");
 
         // Redirect về trang thanks sau 2 giây
         setTimeout(() => {
@@ -81,7 +76,6 @@ export default function ConsolidationCompletePage() {
       } catch (err: any) {
         console.error("Consolidation completion error:", err);
         setStatus("error");
-        setMessage(err.response?.data?.Message || "An error occurred. Please try again.");
         setTimeout(() => {
           router.push("/account/warehouse");
         }, 3000);
@@ -101,7 +95,6 @@ export default function ConsolidationCompletePage() {
               <h2 className="text-2xl font-bold text-white mt-6 pixel-font">
                 Processing Order
               </h2>
-              <p className="text-white/70 mt-2">{message}</p>
             </>
           )}
 
@@ -113,7 +106,6 @@ export default function ConsolidationCompletePage() {
               <h2 className="text-2xl font-bold text-green-400 pixel-font">
                 Order Completed!
               </h2>
-              <p className="text-white/70 mt-2">{message}</p>
               <p className="text-white/50 mt-4 text-sm">
                 Redirecting to order confirmation...
               </p>
@@ -128,7 +120,6 @@ export default function ConsolidationCompletePage() {
               <h2 className="text-2xl font-bold text-red-400 pixel-font">
                 Error
               </h2>
-              <p className="text-white/70 mt-2">{message}</p>
               <p className="text-white/50 mt-4 text-sm">
                 Redirecting back to warehouse...
               </p>

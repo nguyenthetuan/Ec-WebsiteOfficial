@@ -7,7 +7,6 @@ import Loading from "@/components/UI/Loading";
 export default function PayPalCallback() {
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<"processing" | "success" | "error" | "cancelled">("processing");
-  const [message, setMessage] = useState("Processing payment...");
 
   useEffect(() => {
     const paymentStatus = searchParams.get("status");
@@ -19,7 +18,7 @@ export default function PayPalCallback() {
     // Xác định trạng thái thanh toán
     if (paymentStatus === "success" || (token && payerId)) {
       setStatus("success");
-      setMessage("Payment completed successfully!");
+      // setMessage("Payment completed successfully!");
 
       // Gửi message về parent window (nếu là popup)
       if (window.opener && !window.opener.closed) {
@@ -45,7 +44,6 @@ export default function PayPalCallback() {
       }
     } else if (paymentStatus === "cancelled" || searchParams.get("cancelled") === "true") {
       setStatus("cancelled");
-      setMessage("Payment was cancelled");
 
       // Gửi message về parent window (nếu là popup)
       if (window.opener && !window.opener.closed) {
@@ -68,7 +66,6 @@ export default function PayPalCallback() {
       }
     } else if (paymentStatus === "error") {
       setStatus("error");
-      setMessage("Payment failed. Please try again.");
 
       // Gửi message về parent window (nếu là popup)
       if (window.opener && !window.opener.closed) {
@@ -93,7 +90,6 @@ export default function PayPalCallback() {
     } else {
       // Nếu không có status rõ ràng, kiểm tra các params khác
       setStatus("error");
-      setMessage("Invalid payment status");
 
       if (window.opener && !window.opener.closed) {
         window.opener.postMessage(
@@ -125,7 +121,6 @@ export default function PayPalCallback() {
               <h2 className="text-2xl font-bold text-white mt-6 pixel-font">
                 Processing Payment
               </h2>
-              <p className="text-white/70 mt-2">{message}</p>
             </>
           )}
 
@@ -137,7 +132,6 @@ export default function PayPalCallback() {
               <h2 className="text-2xl font-bold text-green-400 pixel-font">
                 Payment Successful!
               </h2>
-              <p className="text-white/70 mt-2">{message}</p>
               <p className="text-white/50 mt-4 text-sm">
                 This window will close automatically...
               </p>
@@ -152,7 +146,6 @@ export default function PayPalCallback() {
               <h2 className="text-2xl font-bold text-yellow-400 pixel-font">
                 Payment Cancelled
               </h2>
-              <p className="text-white/70 mt-2">{message}</p>
               <p className="text-white/50 mt-4 text-sm">
                 This window will close automatically...
               </p>
@@ -166,8 +159,7 @@ export default function PayPalCallback() {
               </div>
               <h2 className="text-2xl font-bold text-red-400 pixel-font">
                 Payment Failed
-              </h2>
-              <p className="text-white/70 mt-2">{message}</p>
+              </h2> 
               <p className="text-white/50 mt-4 text-sm">
                 This window will close automatically...
               </p>

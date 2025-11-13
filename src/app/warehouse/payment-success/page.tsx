@@ -9,7 +9,6 @@ const PaymentSuccessPage: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<"init" | "capturing" | "combining" | "done" | "error">("init");
-  const [message, setMessage] = useState<string>("Preparing...");
 
   useEffect(() => {
     const run = async () => {
@@ -19,20 +18,17 @@ const PaymentSuccessPage: React.FC = () => {
 
       if (!paypalOrderId) {
         setStatus("error");
-        setMessage("Missing PayPal order information. Please try again.");
         return;
       }
 
       try {
         setStatus("capturing");
-        setMessage("Confirming your PayPal payment...");
 
         // 1) Resume consolidation from sessionStorage
         const pendingRaw = typeof window !== "undefined" ? sessionStorage.getItem("pendingConsolidation") : null;
         if (!pendingRaw) {
           // If we can't find the pending payload, just go back to warehouse page
           setStatus("done");
-          setMessage("Payment confirmed. Redirecting...");
           router.replace("/account/warehouse?paid=1");
           return;
         }
@@ -79,7 +75,6 @@ const PaymentSuccessPage: React.FC = () => {
         }
 
         setStatus("combining");
-        setMessage("Finalizing your consolidation...");
 
         const combineBody = {
           UserId: 7, // TODO: replace with real user id from auth context
@@ -104,7 +99,6 @@ const PaymentSuccessPage: React.FC = () => {
         } catch {}
 
         setStatus("done");
-        setMessage("Consolidation complete. Redirecting...");
 
         // If your Thanks page expects orderCode, we don't have it here from combine API.
         // Redirect to warehouse overview instead.
@@ -112,7 +106,6 @@ const PaymentSuccessPage: React.FC = () => {
       } catch (err: any) {
         console.error("Payment success flow error:", err);
         setStatus("error");
-        setMessage(err?.response?.data?.Message || err?.message || "Something went wrong during finalization.");
       }
     };
 
@@ -133,7 +126,6 @@ const PaymentSuccessPage: React.FC = () => {
           {status === "error" && "We Hit a Snag"}
           {status === "init" && "Please wait..."}
         </h1>
-        <p className="text-white/70">{message}</p>
         {status === "error" && (
           <div className="mt-6">
             <button

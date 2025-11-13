@@ -9,7 +9,6 @@ const CaptureWarehousePaymentPage: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<"init" | "capturing" | "done" | "error">("init");
-  const [message, setMessage] = useState<string>("Preparing...");
 
   useEffect(() => {
     const run = async () => {
@@ -18,7 +17,6 @@ const CaptureWarehousePaymentPage: React.FC = () => {
 
       if (!token) {
         setStatus("error");
-        setMessage("Missing PayPal order token.");
         return;
       }
 
@@ -45,13 +43,11 @@ const CaptureWarehousePaymentPage: React.FC = () => {
 
       if (!warehouseItemIds.length) {
         setStatus("error");
-        setMessage("No warehouse items provided to capture.");
         return;
       }
 
       try {
         setStatus("capturing");
-        setMessage("Capturing PayPal payment for your items...");
 
         for (const wid of warehouseItemIds) {
           const capRes = await axios.post(
@@ -71,12 +67,10 @@ const CaptureWarehousePaymentPage: React.FC = () => {
         }
 
         setStatus("done");
-        setMessage("Payment captured successfully. Redirecting...");
         router.replace("/account/warehouse?paid=1");
       } catch (err: any) {
         console.error("Capture warehouse payment error:", err);
         setStatus("error");
-        setMessage(err?.response?.data?.Message || err?.message || "Failed to capture warehouse payment.");
       }
     };
 
@@ -96,7 +90,6 @@ const CaptureWarehousePaymentPage: React.FC = () => {
           {status === "error" && "We Hit a Snag"}
           {status === "init" && "Please wait..."}
         </h1>
-        <p className="text-white/70">{message}</p>
         {status === "error" && (
           <div className="mt-6">
             <button

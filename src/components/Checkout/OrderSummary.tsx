@@ -11,7 +11,6 @@ import { Checkout, OrderSummaryProps } from "@/types/order";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import { setNotifyMessage } from "@/lib/store/notifySlice";
-import { createDHLShipment } from "@/lib/api/dhl";
 import { DHLShipmentRequest } from "@/types/dhl";
 import { getCountryCode } from "@/utils";
 
@@ -80,12 +79,12 @@ const OrderSummary = ({
         }
 
         // Hiển thị thông báo thành công
-        dispatch(
-          setNotifyMessage({
-            notifyMessage: "Payment completed successfully!",
-            severity: "success",
-          })
-        );
+        // dispatch(
+        //   setNotifyMessage({
+        //     notifyMessage: "Payment completed successfully!",
+        //     severity: "success",
+        //   })
+        // );
 
         // Giảm số lượng items trong cart
         dispatch(decreaseTotalItems());
@@ -100,14 +99,7 @@ const OrderSummary = ({
           paypalWindowRef.current.close();
           paypalWindowRef.current = null;
         }
-
-        // Hiển thị thông báo hủy
-        dispatch(
-          setNotifyMessage({
-            notifyMessage: "Payment was cancelled",
-            severity: "warning",
-          })
-        );
+      
       } else if (event.data.type === "PAYPAL_PAYMENT_FAILED") {
         // Đóng popup
         if (paypalWindowRef.current) {
@@ -115,13 +107,7 @@ const OrderSummary = ({
           paypalWindowRef.current = null;
         }
 
-        // Hiển thị thông báo lỗi
-        dispatch(
-          setNotifyMessage({
-            notifyMessage: event.data.message || "Payment failed. Please try again.",
-            severity: "error",
-          })
-        );
+      
       }
     };
 
@@ -137,130 +123,90 @@ const OrderSummary = ({
   }, [dispatch, router]);
 
   const handleCreateOrder = async () => {
-    const clearNotifyAfterDelay = () => {
-      setTimeout(() => {
-        dispatch(setNotifyMessage({ notifyMessage: "", severity: "info" }));
-      }, 3000);
-    };
-
     try {
       const shippingCost =
-        selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0]
+        selectedRate?.totalPrice?.[0]?.price
           ? parseFloat(selectedRate.totalPrice[0].price)
           : 0;
-
-      const defaultLoc = locationData?.find(
-        (location) => location.IsDefault === true
-      );
-
+  
+      const defaultLoc = locationData?.find((loc) => loc.IsDefault === true);
       if (!defaultLoc) {
         dispatch(
           setNotifyMessage({
-            notifyMessage: "Please select a default shipping address first",
+            notifyMessage: "Please add a default shipping address before checkout!",
+            severity: "error",
+          })
+        );
+        return;
+      }
+  
+      if (deliType === "direct" && !selectedRate) {
+        dispatch(
+          setNotifyMessage({
+            notifyMessage: "Please estimate and select a shipping rate.",
             severity: "warning",
           })
         );
-        clearNotifyAfterDelay();
         return;
       }
-
-      // Nếu là Direct shipping, tạo DHL shipment trước để lấy tracking number
+  
       let trackingNumber = "";
       if (deliType === "direct" && selectedRate) {
         try {
-          dispatch(
-            setNotifyMessage({
-              notifyMessage: "Creating DHL shipment...",
-              severity: "info",
-            })
-          );
-
-          // Tạo DHL shipment request
           const dhlShipmentRequest: DHLShipmentRequest = {
-            orderId: 0, // Will be set after order creation
-            orderCode: `TEMP-${Date.now()}`, // Temporary order code
-            receiver: {
-              name: defaultLoc.FullName || defaultLoc.Address1 || "Customer",
-              postalCode: defaultLoc.PostalCode || "700000",
-              cityName: defaultLoc.City || "Ho Chi Minh City",
-              countryCode: getCountryCode(defaultLoc.Country) || "VN",
-              addressLine1: defaultLoc.Address1 || defaultLoc.Address || "123 Main Street",
-              email: defaultLoc.Email || "customer@example.com",
-              phone: defaultLoc.PhoneNumber || defaultLoc.Phone || "+84-90-0000-000",
+            senderAddress: {
+              countryCode: "JP",
+              postalCode: "1000001",
+              city: "Tokyo",
+              addressLine1: "1-1 Chiyoda",
+              name: "Your Company",
+              phone: "+81 90 1234 5678",
+            },
+            receiverAddress: {
+              countryCode: getCountryCode(defaultLoc.Country),
+              postalCode: defaultLoc.PostalCode,
+              city: defaultLoc.City,
+              addressLine1: defaultLoc.Address,
+              name: defaultLoc.FullName,
+              phone: defaultLoc.Phone,
             },
             packages: [
               {
-                productName: product.Name || "Product",
-                description: product.Name || "Product",
-                quantity: 1,
-                unitPrice: Math.max(1, Math.round((product.Price || 0) / 25000)),
-                weight: estimatorData.weight > 0 ? estimatorData.weight : 1,
-                dimensions: estimatorData.length > 0 ? {
-                  length: estimatorData.length,
-                  width: estimatorData.width,
-                  height: estimatorData.height,
-                } : {
-                  length: 30,
-                  width: 20,
-                  height: 10,
-                },
+                weight: estimatorData.weight,
+                leght: estimatorData.length,
+                width: estimatorData.width,
+                height: estimatorData.height,
               },
             ],
-            declaredValueCurrency: selectedRate?.totalPrice?.[0]?.priceCurrency || "USD",
-            productCode: selectedRate?.productCode || "P",
+            serviceType: selectedRate?.localProductCode || "P",
           };
-
-          // Tạo DHL shipment
-          const dhlResponse = await axios.post(
-            "/api/dhl/shipments",
-            dhlShipmentRequest,
-            {
-              headers: {
-                "Content-Type": "application/json",
-              },
-            }
-          );
-
-          if (dhlResponse.data?.success && (dhlResponse.data?.trackingNumber || dhlResponse.data?.shipmentTrackingNumber)) {
-            trackingNumber = dhlResponse.data.trackingNumber || dhlResponse.data.shipmentTrackingNumber;
-            console.log("DHL Tracking Number created:", trackingNumber);
-          } else {
-            console.warn("Failed to create DHL shipment, proceeding without tracking number");
-            // Vẫn tiếp tục tạo order nhưng không có tracking number
+          
+          const dhlResponse = await axios.post("/api/dhl/shipments", dhlShipmentRequest, {
+            headers: { "Content-Type": "application/json" },
+          });
+          if (dhlResponse.data?.trackingNumber) {
+            trackingNumber = dhlResponse.data.trackingNumber;
           }
-        } catch (dhlError: any) {
-          console.error("DHL shipment creation error:", dhlError);
-          // Vẫn tiếp tục tạo order nhưng không có tracking number
-          dispatch(
-            setNotifyMessage({
-              notifyMessage: "Warning: Could not create DHL shipment. Order will be created without tracking number.",
-              severity: "warning",
-            })
-          );
+        } catch (err) {
+          console.warn("DHL shipment failed", err);
         }
       }
-
+  
       const response = await trigger({
         productId: product.ID,
         shippingAddressId: defaultLoc.ID,
         paymentMethod: selectedPayment,
         shipFee: shippingCost,
         deliveryMethod: deliType === "direct" ? 1 : 2,
-        trackingNumber: trackingNumber || undefined, // Gửi tracking number nếu có
+        trackingNumber: trackingNumber || undefined,
       });
-
-      if (!response?.success) {
-        dispatch(
-          setNotifyMessage({
-            notifyMessage: "Failed to checkout, please try again",
-            severity: "error",
-          })
-        );
-        return;
+  
+      if (!response?.success || !response.data) {
+        throw new Error("Checkout failed");
       }
-
+  
       const orderData = response.data;
-
+  
       if (selectedPayment === "Paypal") {
         const paypalLink = orderData.PayPalApproveLink || orderData.approveLink;
         if (paypalLink) {
@@ -268,50 +214,37 @@ const OrderSummary = ({
           const height = 750;
           const left = window.screenX + (window.outerWidth - width) / 2;
           const top = window.screenY + (window.outerHeight - height) / 2;
-
-          // Mở popup và lưu reference
-          const paypalWindow = window.open(
+  
+          paypalWindowRef.current = window.open(
             paypalLink,
             "PayPalPayment",
             `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no`
           );
-          
-          paypalWindowRef.current = paypalWindow;
-          
-          // Hiển thị thông báo đang xử lý
-          dispatch(
-            setNotifyMessage({
-              notifyMessage: "Redirecting to PayPal...",
-              severity: "info",
-            })
-          );
-          
           return;
         } else {
           dispatch(
             setNotifyMessage({
-              notifyMessage: "Failed to create PayPal payment link",
+              notifyMessage: "PayPal link not found. Please try again.",
               severity: "error",
             })
           );
-          clearNotifyAfterDelay();
           return;
         }
       }
-
+  
       dispatch(decreaseTotalItems());
       router.push(`/thanks?orderCode=${orderData.OrderCode ?? ""}`);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Checkout error:", err);
       dispatch(
         setNotifyMessage({
-          notifyMessage: "An error occurred during checkout",
+          notifyMessage: "An unexpected error occurred. Please try again.",
           severity: "error",
         })
       );
-      clearNotifyAfterDelay();
     }
   };
+  
 
   return (
     <>
