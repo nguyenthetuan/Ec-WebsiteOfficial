@@ -1,5 +1,4 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import Cookies from "js-cookie";
 
 interface AuthState {
   email: string | null;
@@ -33,8 +32,14 @@ export const loginUser = createAsyncThunk(
 );
 
 export const logoutUser = createAsyncThunk("auth/logoutUser", async () => {
-  Cookies.remove("token");
-  Cookies.remove("userId");
+  const res = await fetch("/api/auth/logout", {
+    method: "POST",
+  });
+  const data = await res.json();
+
+  if (!res.ok) throw new Error(data.message || "Login failed");
+  window.location.href = "/";
+  return data;
 });
 
 const authSlice = createSlice({

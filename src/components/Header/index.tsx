@@ -6,7 +6,16 @@ import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import AccountDropdown from "./AccountDropdown";
 import axios from "axios";
-import { ChevronDown, MessageCircle, ShoppingCart, User } from "lucide-react";
+import {
+  ChevronDown,
+  ExternalLink,
+  Menu,
+  MessageCircle,
+  Search,
+  ShoppingCart,
+  User,
+  X,
+} from "lucide-react";
 
 const Header = () => {
   const [isMounted, setIsMounted] = useState(false);
@@ -155,20 +164,7 @@ const Header = () => {
                       >
                         <span>📝</span>
                         <span>{searchType}</span>
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="lucide lucide-chevron-down w-4 h-4 text-white/60 transition-transform"
-                        >
-                          <path d="m6 9 6 6 6-6"></path>
-                        </svg>
+                        <ChevronDown className="w-4 h-4 text-white/60 transition-transform" />
                       </button>
                       {showSearchType && (
                         <div className="absolute left-0 top-full mt-2 w-48 bg-black/90 border-cyan-500/30 border rounded-lg overflow-hidden z-50">
@@ -229,21 +225,7 @@ const Header = () => {
                           type="submit"
                           className="h-10 px-4 inline-flex items-center justify-center bg-gradient-to-r from-cyan-500 to-blue-500 text-black rounded-r-lg hover:from-cyan-400 hover:to-blue-400 transition-all"
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="lucide lucide-search w-4 h-4"
-                          >
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <path d="m21 21-4.3-4.3"></path>
-                          </svg>
+                          <Search className="w-4 h-4" />
                         </button>
                       </div>
                     </form>
@@ -255,21 +237,7 @@ const Header = () => {
               <div className="flex items-center space-x-4">
                 {/* Mobile search */}
                 <button className="md:hidden hover-lift press focus-glow ring-0 p-2 hover:bg-white/10 rounded-lg transition-all duration-200">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="lucide lucide-search w-5 h-5 text-white/80"
-                  >
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <path d="m21 21-4.3-4.3"></path>
-                  </svg>
+                  <Search className="w-5 h-5 text-white/80" />
                 </button>
 
                 {/* Cart button */}
@@ -355,38 +323,9 @@ const Header = () => {
                   aria-label="Toggle mobile menu"
                 >
                   {showMenu ? (
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      className="lucide lucide-x w-6 h-6 text-white/80"
-                    >
-                      <path d="M18 6 6 18"></path>
-                      <path d="m6 6 12 12"></path>
-                    </svg>
+                    <X className="w-6 h-6 text-white/80" />
                   ) : (
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="lucide lucide-menu w-6 h-6 text-white/80"
-                    >
-                      <line x1="4" x2="20" y1="12" y2="12"></line>
-                      <line x1="4" x2="20" y1="6" y2="6"></line>
-                      <line x1="4" x2="20" y1="18" y2="18"></line>
-                    </svg>
+                    <Menu className="w-6 h-6 text-white/80" />
                   )}
                 </button>
               </div>
@@ -429,22 +368,7 @@ const Header = () => {
                         <span>🤝</span>
                         <span>Pakku Connect</span>
                       </div>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="lucide lucide-external-link w-4 h-4"
-                      >
-                        <path d="M15 3h6v6" />
-                        <path d="M10 14L21 3" />
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                      </svg>
+                      <ExternalLink className="w-4 h-4" />
                     </button>
                   </div>
 
@@ -454,21 +378,7 @@ const Header = () => {
                       onClick={() => router.push("/signin")}
                       className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="lucide lucide-user w-5 h-5"
-                      >
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                      </svg>
+                      <User className="w-5 h-5" />
                       <span>Sign In</span>
                     </button>
 
