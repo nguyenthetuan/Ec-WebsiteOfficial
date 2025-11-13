@@ -3,8 +3,13 @@ import { AddCartResponse, CartData } from "@/types/cart";
 
 const BASE_PATH = "/api/Cart";
 
-export async function getCart(userId: number) {
-  return request.get<CartData>(`${BASE_PATH}/getCartDetail`, { userId });
+export async function getCart(userId: number, token: string) {
+  console.log("TOKEN: ", token);
+  return await request.get<CartData>(
+    `${BASE_PATH}/getCartDetail`,
+    { userId },
+    { headers: { Token: token } }
+  );
 }
 
 export async function addProductToCart(userId: number, productId: number) {

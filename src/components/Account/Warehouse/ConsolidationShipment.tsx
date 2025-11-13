@@ -7,18 +7,22 @@ import { WarehouseItem } from "@/types/warehouse";
 import { Location } from "@/types/location";
 import Image from "next/image";
 import axios from "axios";
-import { getLocationsByUser } from "@/lib/api/location";
 import SelectAddress from "./SelectAddress";
-import { useShippingRates } from "@/hooks/useShippingRates";
 import Loading from "@/components/UI/Loading";
 import { DHLShipmentRequest } from "@/types/dhl";
 import { Package, X } from "lucide-react";
+import useSWRMutation from "swr/mutation";
 
 interface ConsolidationShipmentProps {
   isOpen: boolean;
   onClose: () => void;
   selectedItems: WarehouseItem[];
 }
+
+const post = async (url: string, { arg }) => {
+  const res = await axios.post(url, arg);
+  return res.data;
+};
 
 const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
   isOpen,
@@ -31,12 +35,13 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
   const [selectedRate, setSelectedRate] = useState<any>(null);
   const [selectedPayment, setSelectedPayment] = useState("COD");
   const [isProcessing, setIsProcessing] = useState(false);
+
   const {
-    rates,
-    loading: ratesLoading,
+    data: ratesData,
+    trigger: ratesTrigger,
+    isMutating: ratesIsMutating,
     error: ratesError,
-    fetchRates,
-  } = useShippingRates();
+  } = useSWRMutation("/api/dhl/rates", post);
 
   const totalWeight = selectedItems.reduce(
     (sum, item) => sum + (item.Weight || 0),
@@ -92,15 +97,14 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
           ? totalChargeableWeight
           : Math.max(totalWeight, totalVolumetricWeight);
 
-      fetchRates({
-        originPostalCode: "1000001", // Tokyo warehouse
-        originCityName: "Tokyo",
-        destinationPostalCode: selectedAddress.PostalCode,
-        destinationCityName: selectedAddress.City,
-        destinationCountryCode: getCountryCode(selectedAddress.Country),
-        weight: weight,
-        dimensions: dimensions,
-        plannedShippingDate: new Date().toISOString().split("T")[0],
+      ratesTrigger({
+        DestinationPostalCode: selectedAddress.PostalCode,
+        DestinationCountryCode: getCountryCode(selectedAddress.Country),
+        DestinationCityName: selectedAddress.City || "",
+        Weight: weight,
+        Length: dimensions.length,
+        Width: dimensions.width,
+        Height: dimensions.height,
       });
     }
   }, [currentStep, selectedAddress]);
@@ -317,6 +321,9 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
     onClose();
   };
 
+  useEffect(() => {
+    console.log("RATES DATA: ", ratesData);
+  }, [ratesData]);
   return (
     <Modal isOpen={isOpen}>
       <div className="w-full max-w-4xl bg-gray-900 border border-white/10 rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -453,7 +460,10 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
         {currentStep === 2 && (
           <div className="p-6 space-y-6">
             <div className="space-y-6">
-              <SelectAddress onSelect={handleSelect} />
+              <SelectAddress
+                onSelect={handleSelect}
+                selectedAddressId={selectedAddress?.ID || null}
+              />
             </div>
           </div>
         )}
@@ -514,7 +524,7 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
               </div>
 
               {/* Shipping Rates */}
-              {ratesLoading ? (
+              {ratesIsMutating ? (
                 <div className="flex items-center justify-center py-8">
                   <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-cyan-400"></div>
                   <span className="ml-3 text-white">
@@ -523,14 +533,14 @@ const ConsolidationShipment: React.FC<ConsolidationShipmentProps> = ({
                 </div>
               ) : ratesError ? (
                 <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
-                  <p className="text-red-400">{ratesError}</p>
+                  <p className="text-red-400">Failed to get shipping method</p>
                 </div>
-              ) : rates.length > 0 ? (
+              ) : ratesData ? (
                 <div className="space-y-3">
                   <h4 className="font-semibold text-white mb-3">
                     Available Shipping Options
                   </h4>
-                  {rates.map((rate, index) => {
+                  {ratesData.map((rate, index) => {
                     const isSelected =
                       selectedRate?.productCode === rate.productCode;
                     return (

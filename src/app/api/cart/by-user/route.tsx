@@ -5,7 +5,9 @@ import { NextResponse } from "next/server";
 export async function GET() {
   try {
     const userId = (await config()).USER_ID;
-    const data = await getCart(Number(userId));
+    const token = (await config()).TOKEN;
+
+    const data = await getCart(Number(userId), token);
     return NextResponse.json({ ...data }, { status: 200 });
   } catch (error: any) {
     return NextResponse.json(

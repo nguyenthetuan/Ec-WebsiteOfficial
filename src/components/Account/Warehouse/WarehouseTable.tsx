@@ -222,35 +222,37 @@ export default function WarehouseTable({
                     className="px-4 py-4"
                     style={{ width: "50px", minWidth: "50px" }}
                   >
-                    <button
-                      className="w-5 h-5 border-2 rounded flex items-center justify-center hover:border-cyan-400 transition-colors"
-                      style={{
-                        borderColor: selectedItems.includes(item.ID)
-                          ? "#06b6d4"
-                          : "rgba(255, 255, 255, 0.4)",
-                        backgroundColor: selectedItems.includes(item.ID)
-                          ? "#06b6d4"
-                          : "transparent",
-                      }}
-                      onClick={() => handleSelect(item.ID)}
-                    >
-                      {selectedItems.includes(item.ID) && (
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="w-3 h-3 text-black"
-                        >
-                          <path d="M20 6 9 17l-5-5" />
-                        </svg>
-                      )}
-                    </button>
+                    {item.Status === "in_warehouse" && (
+                      <button
+                        className="w-5 h-5 border-2 rounded flex items-center justify-center hover:border-cyan-400 transition-colors"
+                        style={{
+                          borderColor: selectedItems.includes(item.ID)
+                            ? "#06b6d4"
+                            : "rgba(255, 255, 255, 0.4)",
+                          backgroundColor: selectedItems.includes(item.ID)
+                            ? "#06b6d4"
+                            : "transparent",
+                        }}
+                        onClick={() => handleSelect(item.ID)}
+                      >
+                        {selectedItems.includes(item.ID) && (
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="w-3 h-3 text-black"
+                          >
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                        )}
+                      </button>
+                    )}
                   </td>
 
                   {/* Product */}

@@ -26,9 +26,13 @@ const fetcher = async (url: string) => {
 
 interface SelectAddressProps {
   onSelect?: (address: Address) => void;
+  selectedAddressId?: number | null;
 }
 
-const SelectAddress: React.FC<SelectAddressProps> = ({ onSelect }) => {
+const SelectAddress: React.FC<SelectAddressProps> = ({
+  onSelect,
+  selectedAddressId,
+}) => {
   const { data, isLoading, error } = useSWR("/api/location/by-user", fetcher);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
@@ -38,16 +42,20 @@ const SelectAddress: React.FC<SelectAddressProps> = ({ onSelect }) => {
   };
 
   useEffect(() => {
-    if (!isLoading && data?.length) {
-      const defaultAddress = data.find((a) => a.IsDefault);
-      if (defaultAddress) {
-        setSelectedId(defaultAddress.ID);
-        onSelect?.(defaultAddress);
-      } else {
-        setSelectedId(data[0].ID);
-      }
+    if (!data || data.length === 0) return;
+
+    if (selectedAddressId) {
+      setSelectedId(selectedAddressId);
+      return;
     }
-  }, [data, isLoading, onSelect]);
+
+    if (selectedId === null) {
+      const defaultAddress = data.find((a) => a.IsDefault);
+      const selected = defaultAddress || data[0];
+      setSelectedId(selected.ID);
+      onSelect?.(selected);
+    }
+  }, [data, selectedAddressId]);
 
   if (isLoading) {
     return (
@@ -72,48 +80,50 @@ const SelectAddress: React.FC<SelectAddressProps> = ({ onSelect }) => {
       </div>
     );
   }
+
   return (
-    <div className="w-full max-w-3xl bg-gray-900 rounded-2x space-y-4">
+    <div className="w-full max-w-3xl bg-gray-900 rounded-2xl space-y-4">
       <h2 className="text-xl font-bold text-white mb-4">
         Select Delivery Address
       </h2>
 
       <div className="space-y-3">
-        {data?.map((addr) => (
-          <button
-            key={addr.ID}
-            onClick={() => handleSelect(addr)}
-            className={`w-full relative text-left p-4 rounded-lg border transition-all flex justify-between items-start ${
-              selectedId === addr.ID
-                ? "border-cyan-400 bg-cyan-500/10"
-                : "border-white/10 hover:border-cyan-400/50 hover:bg-white/5"
-            }`}
-          >
-            <div>
-              <p className="text-white font-semibold">
-                {addr.Address1}
-                {addr.Address2 && `, ${addr.Address2}`}
-              </p>
-              <p className="text-sm text-white/70">
-                {addr.City}, {addr.State}, {addr.Country}
-              </p>
-              <p className="text-xs text-white/50">Postal: {addr.PostalCode}</p>
-              {addr.IsDefault && (
-                <span className="mt-1 inline-block px-2 py-0.5 text-xs font-semibold bg-cyan-500 text-black rounded-full">
-                  Default
-                </span>
-              )}
-            </div>
-
-            {selectedId === addr.ID && (
-              <div className="absolute top-0 right-0 p-3">
-                <span className="w-5 h-5 bg-cyan-500 rounded-full flex items-center justify-center">
-                  <span className="text-black text-xs">✓</span>
-                </span>
+        {data.map((addr: Address) => {
+          const isSelected = selectedId === addr.ID;
+          return (
+            <button
+              key={addr.ID}
+              type="button"
+              onClick={() => handleSelect(addr)}
+              className={`w-full relative text-left p-4 rounded-lg border transition-all flex justify-between items-start ${
+                isSelected
+                  ? "border-cyan-400 bg-cyan-500/10 shadow-lg shadow-cyan-400/10"
+                  : "border-white/10 hover:border-cyan-400/50 hover:bg-white/5"
+              }`}
+            >
+              <div>
+                <p className="text-white font-semibold">
+                  {addr.Address1}
+                  {addr.Address2 && `, ${addr.Address2}`}
+                </p>
+                <p className="text-sm text-white/70">
+                  {addr.City}, {addr.State}, {addr.Country}
+                </p>
+                <p className="text-xs text-white/50">
+                  Postal: {addr.PostalCode}
+                </p>
               </div>
-            )}
-          </button>
-        ))}
+
+              {isSelected && (
+                <div className="absolute top-3 right-3">
+                  <span className="w-5 h-5 bg-cyan-500 rounded-full flex items-center justify-center">
+                    <span className="text-black text-xs">✓</span>
+                  </span>
+                </div>
+              )}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
