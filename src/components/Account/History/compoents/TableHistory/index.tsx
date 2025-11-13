@@ -106,19 +106,68 @@ const TableHistory = (props) => {
     }
   };
 
-  const handleSearch = (item) => {
+  const handleSearch = async (item) => {
     if (item.SearchTerm !== "") {
-      switch (item.SearchType) {
+      const type = item.SearchType;
+      switch (type) {
         case "word":
-          router.push(`/search?nameSearch=${item.SearchTerm}`);
+        case "url":
+          router.push(
+            `/search?nameSearch=${item.SearchTerm}&searchType=${type}`
+          );
+          break;
         case "category":
           router.push(`/search?categoryId=${item.SearchTerm}`);
+          break;
+        case "image":
+          try {
+            const imageUrl = `${BASE_URL}${item.SearchTerm}`;
+            const urlWithTimestamp = `${imageUrl}?t=${Date.now()}`;
+            const response = await fetch(urlWithTimestamp, {
+              cache: "no-cache",
+            });
 
+            if (!response.ok) {
+              throw new Error(`Failed to fetch image: ${response.status}`);
+            }
+            const blob = await response.blob();
+            const fileName = item.SearchTerm.split("/").pop() || "image.jpg";
+            const file = new File([blob], fileName, {
+              type: blob.type || "image/jpeg",
+            });
+            localStorage.removeItem("searchImageData");
+            localStorage.removeItem("searchImageFile");
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const base64String = reader.result as string;
+              localStorage.setItem("searchImageData", base64String);
+              localStorage.setItem(
+                "searchImageFile",
+                JSON.stringify({
+                  name: file.name,
+                  type: file.type,
+                  size: file.size,
+                })
+              );
+              router.push(`/search?searchType=photo`);
+            };
+            reader.onerror = () => {
+              console.error("Error reading file");
+              router.push(`/search?searchType=photo`);
+            };
+            reader.readAsDataURL(file);
+          } catch (error) {
+            console.error("Error loading image:", error);
+            // Vẫn router để user có thể thử lại
+            router.push(`/search?searchType=photo`);
+          }
+          break;
         default:
           break;
       }
     }
   };
+
   return (
     <div>
       <div className="bg-gray-800 border border-gray-700 rounded-lg overflow-hidden">
