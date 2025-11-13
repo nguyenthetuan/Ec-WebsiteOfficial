@@ -9,9 +9,11 @@ import axios from "axios";
 import useSWR, { mutate } from "swr";
 const fetcher = (url) => axios.get(url).then((res) => res);
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "";
-import { ChevronDown, MessageCircle, ShoppingCart, User } from "lucide-react";
+import { ChevronDown, ExternalLink, Menu, MessageCircle, Search, ShoppingCart, User, X } from "lucide-react";
 
 const Header = () => {
+
+
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
     setIsMounted(true);
@@ -300,39 +302,83 @@ const Header = () => {
                     </h1>
                   </button>
 
-                  <nav className="hidden lg:flex space-x-6">
-                    <button className="font-orbitron hover-lift press focus-glow ring-0 text-white hover:text-cyan-400 font-medium transition-all duration-200 hover:scale-105 pixel-text relative group">
-                      🔥 New Arrivals
-                      <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 transition-all duration-200 group-hover:w-full"></span>
-                    </button>
-                  </nav>
-                </div>
-                <div className="hidden md:flex flex-1 max-w-2xl mx-8 items-center gap-4">
-                  <div className="w-full relative">
-                    <div className="relative flex items-stretch max-w-xl">
-                      <div className="relative">
+              {/* Middle Section: Search */}
+              <div className="hidden md:flex flex-1 max-w-2xl mx-8 items-center gap-4">
+                <div className="w-full relative">
+                  <div className="relative flex items-stretch max-w-xl">
+                    <div className="relative">
+                      <button
+                        onClick={() => setShowSearchType(!showSearchType)}
+                        type="button"
+                        className="h-10 px-3 text-sm bg-white/10 border border-white/20 text-white/80 rounded-l-lg hover:bg-white/20 inline-flex items-center gap-2 whitespace-nowrap"
+                        title="Change search type"
+                      >
+                        <span>📝</span>
+                        <span>{searchType}</span>
+                        <ChevronDown className="w-4 h-4 text-white/60 transition-transform" />
+                      </button>
+                      {showSearchType && (
+                        <div className="absolute left-0 top-full mt-2 w-48 bg-black/90 border-cyan-500/30 border rounded-lg overflow-hidden z-50">
+                          <button
+                            onClick={() => handleSeach("word")}
+                            className={`w-full text-left px-3 py-2 text-sm hover:bg-white/10 ${
+                              searchType === "word"
+                                ? "text-cyan-400"
+                                : "text-white/80"
+                            }`}
+                          >
+                            <span className="mr-2">📝</span>Word
+                          </button>
+                          <button
+                            onClick={() => handleSeach("photo")}
+                            className={`w-full text-left px-3 py-2 text-sm hover:bg-white/10 ${
+                              searchType === "photo"
+                                ? "text-cyan-400"
+                                : "text-white/80"
+                            }`}
+                          >
+                            <span className="mr-2">📸</span>Photo
+                          </button>
+                          <button
+                            onClick={() => handleSeach("category")}
+                            className={`w-full text-left px-3 py-2 text-sm hover:bg-white/10 ${
+                              searchType === "category"
+                                ? "text-cyan-400"
+                                : "text-white/80"
+                            }`}
+                          >
+                            <span className="mr-2">📂</span>Categories
+                          </button>
+                          <button
+                            onClick={() => handleSeach("url")}
+                            className={`w-full text-left px-3 py-2 text-sm hover:bg-white/10 ${
+                              searchType === "url"
+                                ? "text-cyan-400"
+                                : "text-white/80"
+                            }`}
+                          >
+                            <span className="mr-2">🔗</span>URL
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="flex-1">
+                      <div className="flex">
+                        <input
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder='Enter keywords like "Pokemon cards", "Sony camera"...'
+                          className="h-10 flex-1 px-4 bg-white/10 border-y border-r border-l-0 border-white/20 text-white text-sm placeholder-white/40 focus-glow ring-0 rounded-r-none"
+                        />
                         <button
                           onClick={() => setShowSearchType(!showSearchType)}
                           type="button"
                           className="h-10 px-3 text-sm bg-white/10 border border-white/20 text-white/80 rounded-l-lg hover:bg-white/20 inline-flex items-center gap-2 whitespace-nowrap"
                           title="Change search type"
                         >
-                          <span>📝</span>
-                          <span>{searchType}</span>
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="lucide lucide-chevron-down w-4 h-4 text-white/60 transition-transform"
-                          >
-                            <path d="m6 9 6 6 6-6"></path>
-                          </svg>
+                          <Search className="w-4 h-4" />
                         </button>
                         {showSearchType && (
                           <div className="absolute left-0 top-full mt-2 w-48 bg-black/90 border-cyan-500/30 border rounded-lg overflow-hidden z-50">
@@ -660,12 +706,19 @@ const Header = () => {
                     </svg>
                   </button>
 
-                  {/* Cart button */}
-                  <button
-                    onClick={() => router.push("/cart")}
-                    className="font-orbitron hidden items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm md:flex space-x-2 pixel-button relative overflow-hidden group"
-                  >
-                    {/* <svg
+              {/* Right Section: Buttons */}
+              <div className="flex items-center space-x-4">
+                {/* Mobile search */}
+                <button className="md:hidden hover-lift press focus-glow ring-0 p-2 hover:bg-white/10 rounded-lg transition-all duration-200">
+                  <Search className="w-5 h-5 text-white/80" />
+                </button>
+
+                {/* Cart button */}
+                <button
+                  onClick={() => router.push("/cart")}
+                  className="font-orbitron hidden items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm md:flex space-x-2 pixel-button relative overflow-hidden group"
+                >
+                  {/* <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
                 height="24"
@@ -775,6 +828,61 @@ const Header = () => {
                     )}
                   </button>
                 </div>
+
+                {/* Auth buttons */}
+
+                <div className="hidden md:flex items-center space-x-3">
+                  {email ? (
+                    <div className="relative">
+                      <button
+                        onClick={toggleDropdown}
+                        ref={buttonRef}
+                        className="hover-lift press focus-glow ring-0 hidden md:flex items-center space-x-2 p-2 hover:bg-white/10 rounded-lg transition-all duration-200"
+                      >
+                        <User className="w-4 h-4 text-white/80" />
+                        <span className="text-white/80 text-sm">{email}</span>
+                        <ChevronDown className="w-4 h-4 text-white/60 transition-transform" />
+                      </button>
+                      {showDropdown && (
+                        <div
+                          ref={dropdownRef}
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute right-0 mt-2"
+                        >
+                          <AccountDropdown />
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      <button
+                        onClick={() => router.push("/signin")}
+                        className="hover-lift press focus-glow ring-0 text-white/80 hover:text-cyan-400 font-medium transition-all duration-200 px-4 py-2"
+                      >
+                        Sign In
+                      </button>
+                      <button
+                        onClick={() => router.push("/register")}
+                        className="uppercase font-orbitron inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button"
+                      >
+                        Register
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {/* Mobile Menu */}
+                <button
+                  onClick={toggleMenu}
+                  className="hover-lift press focus-glow ring-0 md:hidden p-2 hover:bg-white/10 rounded-lg transition-all duration-200"
+                  aria-label="Toggle mobile menu"
+                >
+                  {showMenu ? (
+                    <X className="w-6 h-6 text-white/80" />
+                  ) : (
+                    <Menu className="w-6 h-6 text-white/80" />
+                  )}
+                </button>
               </div>
             </div>
             {showMenu && (
@@ -815,22 +923,7 @@ const Header = () => {
                         <span>🤝</span>
                         <span>Pakku Connect</span>
                       </div>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="lucide lucide-external-link w-4 h-4"
-                      >
-                        <path d="M15 3h6v6" />
-                        <path d="M10 14L21 3" />
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                      </svg>
+                      <ExternalLink className="w-4 h-4" />
                     </button>
                   </div>
 
@@ -840,21 +933,7 @@ const Header = () => {
                       onClick={() => router.push("/signin")}
                       className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="lucide lucide-user w-5 h-5"
-                      >
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                      </svg>
+                      <User className="w-5 h-5" />
                       <span>Sign In</span>
                     </button>
 
