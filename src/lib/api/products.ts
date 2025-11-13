@@ -30,3 +30,18 @@ export async function getProductDetail(
 export async function getDHLDetails(id: string): Promise<ApiResponse<Product>> {
   return await request.get(`${BASE_PATH}/getProductDetailDHL?id=${id}`);
 }
+
+/* -----------------------------  SEARCH PRODUCTS BY IMAGE  ----------------------------- */
+export async function searchProductsByImage(
+  imageFile: File,
+  pageIndex: string = "1",
+  pageSize: string = "20"
+): Promise<ApiResponse<Product[]>> {
+  const formData = new FormData();
+  formData.append("SearchType", "photo");
+  formData.append("ImageFile", imageFile);
+  formData.append("pageIndex", pageIndex);
+  formData.append("pageSize", pageSize);
+
+  return await request.post(`http://192.168.2.79:8001/api/findPhoto`, formData);
+}

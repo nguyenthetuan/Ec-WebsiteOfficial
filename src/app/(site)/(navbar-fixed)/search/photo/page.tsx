@@ -4,22 +4,41 @@ import { useRouter } from "next/navigation";
 
 const SearchPhoto = () => {
   const router = useRouter();
+  const find = async (image: File) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      localStorage.setItem("searchImageData", base64String);
+      localStorage.setItem(
+        "searchImageFile",
+        JSON.stringify({
+          name: image.name,
+          type: image.type,
+          size: image.size,
+        })
+      );
+      const formData = new FormData();
+      formData.append("SearchType", "image");
+      formData.append("SearchTerm", "");
+      formData.append("ImageFile", image);
 
-  const find = async (image) => {
-    const formData = new FormData();
-    formData.append("UserId", "1");
-    formData.append("SearchType", "image");
-    formData.append("SearchTerm", "");
-    formData.append("ImageFile", image);
-
-    try {
-      const res = await axios.post("/api/account/history/create", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-    } catch (error) {}
+      axios
+        .post("/api/account/history/create", formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        })
+        .then((res) => {
+          router.push(`/search?searchType=photo`);
+        })
+        .catch((error) => {
+          console.error("Error uploading image:", error);
+          router.push(`/search?searchType=photo`);
+        });
+    };
+    reader.readAsDataURL(image);
   };
+
   return (
     <div className="max-w-4xl mx-auto px-4 relative z-10">
       <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-3xl p-8 shadow-2xl">

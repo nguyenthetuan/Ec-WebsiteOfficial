@@ -33,7 +33,6 @@ const SearchCategories = () => {
   const toCategory = async (cat) => {
     router.push(`/search?categoryId=${cat.ID}`);
     const formData = new FormData();
-    formData.append("UserId", "1");
     formData.append("SearchType", "category");
     formData.append("SearchTerm", cat.ID);
     try {

@@ -19,7 +19,6 @@ export default function Pagination({
   const router = useRouter();
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const clampedCurrent = Math.min(Math.max(1, currentPage), totalPages);
-
   if (totalPages <= 1) return null;
 
   const clean: Record<string, string> = {};

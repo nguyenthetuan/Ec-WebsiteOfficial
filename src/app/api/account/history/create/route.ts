@@ -8,14 +8,12 @@ export async function POST(request: Request) {
     console.log("formData", formData);
 
     // Lấy từng field
-    const userId = Number(formData.get("UserId"));
     const searchType = String(formData.get("SearchType") || "");
     const searchTerm = String(formData.get("SearchTerm") || "");
     const imageFile = formData.get("ImageFile");
 
     // 🧠 Chuẩn bị body để truyền xuống API backend
     const payload: any = {
-      UserId: userId,
       SearchType: searchType,
       SearchTerm: searchTerm,
     };
