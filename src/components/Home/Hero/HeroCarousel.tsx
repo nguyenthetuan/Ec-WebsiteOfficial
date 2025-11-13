@@ -40,10 +40,10 @@ const HeroCarousal = () => {
               />
 
               {/* Content */}
-              <div className="relative z-20 grid grid-cols-12 h-full items-end p-[40px]">
+              <div className="relative z-20 grid grid-cols-12 h-full items-end p-2 md:p-[40px]">
                 <div className="col-span-12 md:col-span-8">
                   <h1
-                    className="text-2xl md:text-4xl font-bold font-orbitron"
+                    className="text-lg md:text-4xl font-bold font-orbitron"
                     style={
                       banner?.title?.color
                         ? { color: banner.title.color }
@@ -54,7 +54,7 @@ const HeroCarousal = () => {
                   </h1>
 
                   <p
-                    className="text-white/90 text-base md:text-xl leading-relaxed mt-[16px]"
+                    className="text-white/90 text-sm md:text-xl leading-relaxed mt-1 md:mt-4"
                     style={
                       banner?.description?.color
                         ? { color: banner.description.color }
@@ -64,7 +64,7 @@ const HeroCarousal = () => {
                     {banner.description.text}
                   </p>
 
-                  <div className="mt-4 sm:mt-8">
+                  <div className="mt-2 sm:mt-8">
                     <button className="btn-primary">
                       {banner.button.text}
                     </button>

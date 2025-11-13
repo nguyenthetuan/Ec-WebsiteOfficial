@@ -33,10 +33,11 @@ const ProductCard = ({ item }: { item: Product }) => {
             alt={item.Name}
             fill
             sizes="250px"
+            loading="lazy"
             className={`object-contain transition-all duration-500 ease-in-out ${
               loaded ? "opacity-100 scale-100" : "opacity-0 scale-95"
             } group-hover:scale-105`}
-            onLoadingComplete={() => setLoaded(true)}
+            onLoad={() => setLoaded(true)}
           />
 
           {/* Favorite button */}
@@ -58,11 +59,11 @@ const ProductCard = ({ item }: { item: Product }) => {
           </button>
 
           {/* Tag */}
-          <div className="absolute top-3 left-3">
+          {/* <div className="absolute top-3 left-3">
             <span className="bg-cyan-500 text-black px-2 py-1 rounded text-xs font-bold pixel-badge">
               🏆 BEST PRICE
             </span>
-          </div>
+          </div> */}
 
           {/* Hover gradient overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -76,14 +77,14 @@ const ProductCard = ({ item }: { item: Product }) => {
             <div className="flex items-center space-x-2">
               <span className="text-lg font-bold neo-gradient pixel-font">
                 ¥
-                {(item.Price * 0.8).toLocaleString(undefined, {
+                {item.Price.toLocaleString(undefined, {
                   maximumFractionDigits: 0,
                 })}
               </span>
               <span className="text-lg">🛒</span>
-              <span className="text-sm text-white/50 line-through">
+              {/* <span className="text-sm text-white/50 line-through">
                 ¥{item.Price.toLocaleString()}
-              </span>
+              </span> */}
             </div>
             <div className="text-xs text-white/60 mt-1 pixel-text">
               Best price from {item.Market}
@@ -107,7 +108,7 @@ const ProductCard = ({ item }: { item: Product }) => {
                   alt={item.Name}
                   width={50}
                   height={50}
-                  className="object-contain"
+                  className="object-contain w-auto h-auto"
                 />
               </div>
             </a>

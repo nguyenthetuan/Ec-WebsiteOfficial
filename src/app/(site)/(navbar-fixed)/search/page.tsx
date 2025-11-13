@@ -9,7 +9,9 @@ export async function generateMetadata(
   { searchParams }: Props,
   parent: ResolvingMetadata
 ): Promise<Metadata> {
-  const query = searchParams?.nameSearch?.trim() || "";
+  // Sửa lại để await searchParams
+  const params = await searchParams; // <-- đây
+  const query = params?.nameSearch?.trim() || "";
 
   if (!query) {
     return {
@@ -29,6 +31,7 @@ export async function generateMetadata(
     },
   };
 }
+
 
 export default function ProductSearchPage() {
   return (

@@ -1,6 +1,6 @@
 import request from "@/service/request";
 import { ApiResponse } from "@/types/api";
-import { Review } from "@/types/review";
+import { CreateReview, Review } from "@/types/review";
 
 const BASE_PATH = "/api/Review";
 
@@ -8,5 +8,9 @@ const BASE_PATH = "/api/Review";
 export async function getReviewsByProductId(
   productId: string
 ): Promise<Review[]> {
-  return request.get(`${BASE_PATH}/getReviewsByProductId`, { productId });
+  return await request.get(`${BASE_PATH}/getReviewsByProductId`, { productId });
+}
+
+export async function createReview(data: CreateReview) {
+  return await request.post(`${BASE_PATH}/createReview`, data);
 }

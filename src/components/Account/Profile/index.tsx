@@ -1,8 +1,127 @@
 "use client";
 
+import { useState, useEffect } from "react";
+import { Globe, ShieldCheck, Smartphone, Bell } from "lucide-react";
 import ShippingAddressList from "./ShippingAddressList";
+import useSWR from "swr";
+import axios from "axios";
+import Loading from "@/components/UI/Loading";
 
-const Profile = () => {
+const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
+
+export default function Profile() {
+  const { data, isLoading, mutate } = useSWR(
+    "/api/account/get-profile",
+    fetcher
+  );
+
+  const [profile, setProfile] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+  });
+
+  const [security, setSecurity] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (data) {
+      setProfile({
+        firstName: data.FirstName || "",
+        lastName: data.LastName || "",
+        email: data.Email || "",
+        phone: data.Phone || "",
+      });
+    }
+  }, [data]);
+
+  const handleProfileChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
+    setProfile({ ...profile, [e.target.name]: e.target.value });
+  };
+
+  const handleSecurityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSecurity({ ...security, [e.target.name]: e.target.value });
+  };
+
+  const validateProfile = () => {
+    if (!profile.name.trim()) return "Name is required.";
+    if (!profile.email.match(/^\S+@\S+\.\S+$/)) return "Invalid email format.";
+    if (!profile.phone.match(/^[0-9+\-() ]+$/)) return "Invalid phone number.";
+    return "";
+  };
+
+  const validateSecurity = () => {
+    if (!security.currentPassword) return "Current password is required.";
+    if (security.newPassword.length < 6)
+      return "New password must be at least 6 characters.";
+    if (security.newPassword !== security.confirmPassword)
+      return "New password and confirmation do not match.";
+    return "";
+  };
+
+  const handleProfileSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const error = validateProfile();
+    if (error) return setErrorMsg(error);
+
+    try {
+      setLoading(true);
+      setErrorMsg(null);
+      setSuccessMsg(null);
+      await axios.post("/api/account/update-profile", profile);
+      setSuccessMsg("Profile updated successfully!");
+      mutate();
+    } catch (err: any) {
+      setErrorMsg(err.response?.data?.message || "Failed to update profile.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSecuritySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const error = validateSecurity();
+    if (error) return setErrorMsg(error);
+
+    try {
+      setLoading(true);
+      setErrorMsg(null);
+      setSuccessMsg(null);
+      await axios.post("/api/account/change-password", {
+        currentPassword: security.currentPassword,
+        newPassword: security.newPassword,
+      });
+      setSuccessMsg("Password updated successfully!");
+      setSecurity({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+    } catch (err: any) {
+      setErrorMsg(err.response?.data?.message || "Failed to change password.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center min-h-[60vh]">
+        <Loading height={60} color="#00ffff" />
+      </div>
+    );
+  }
+
   return (
     <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -20,104 +139,95 @@ const Profile = () => {
         </div>
       </div>
 
-      {/* Shipping Address */}
       <ShippingAddressList />
 
-      {/* Profile + Security Section */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Profile Form */}
-        <form className="space-y-4 rounded-2xl border p-6 border-white/10 bg-white/5">
-          <div className="flex items-center justify-between">
+        <form
+          onSubmit={handleProfileSubmit}
+          className="space-y-4 rounded-2xl border p-6 border-white/10 bg-white/5"
+        >
+          <div className="flex items-center justify-between mb-2">
             <h2 className="text-xl font-bold pixel-font text-white">Profile</h2>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-globe h-5 w-5 text-cyan-300"
-            >
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
-              <path d="M2 12h20"></path>
-            </svg>
+            <Globe className="h-5 w-5 text-cyan-300" />
           </div>
 
+          {successMsg && <p className="text-green-400 text-sm">{successMsg}</p>}
+          {errorMsg && <p className="text-red-400 text-sm">{errorMsg}</p>}
+
           <label className="block text-sm text-white/60">
-            Name
+            First Name
             <input
+              name="firstName"
+              value={profile.firstName}
+              onChange={handleProfileChange}
               type="text"
-              className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
-              defaultValue="Demo User"
+              className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
+            />
+          </label>
+
+          <label className="block text-sm text-white/60">
+            Lastss Name
+            <input
+              name="lastName"
+              value={profile.lastName}
+              onChange={handleProfileChange}
+              type="text"
+              className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
             />
           </label>
 
           <label className="block text-sm text-white/60">
             Email
             <input
+              name="email"
+              value={profile.email}
+              onChange={handleProfileChange}
               type="email"
-              className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
-              defaultValue="demo@pakku.test"
+              className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
             />
           </label>
 
           <label className="block text-sm text-white/60">
-            Phone (for delivery updates)
+            Phone
             <input
+              name="phone"
+              value={profile.phone}
+              onChange={handleProfileChange}
               type="tel"
-              className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
-              defaultValue="+1 202-555-0123"
+              className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
             />
-          </label>
-
-          <label className="block text-sm text-white/60">
-            Display language
-            <select className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400">
-              <option value="ja">Japanese</option>
-              <option value="en">English</option>
-            </select>
           </label>
 
           <button
-            className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm w-full"
             type="submit"
+            disabled={loading}
+            className="w-full bg-cyan-500 text-black font-bold py-3 rounded-xl hover:bg-cyan-400 transition-colors disabled:opacity-60"
           >
-            Save changes
+            {loading ? <Loading height={22} /> : "Save changes"}
           </button>
         </form>
 
         {/* Security Form */}
-        <form className="space-y-4 rounded-2xl border p-6 border-white/10 bg-white/5">
-          <div className="flex items-center justify-between">
+        <form
+          onSubmit={handleSecuritySubmit}
+          className="space-y-4 rounded-2xl border p-6 border-white/10 bg-white/5"
+        >
+          <div className="flex items-center justify-between mb-2">
             <h2 className="text-xl font-bold pixel-font text-white">
               Security & Alerts
             </h2>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-shield-check h-5 w-5 text-cyan-300"
-            >
-              <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
-              <path d="m9 12 2 2 4-4"></path>
-            </svg>
+            <ShieldCheck className="h-5 w-5 text-cyan-300" />
           </div>
 
           <label className="block text-sm text-white/60">
             Current password
             <input
+              name="currentPassword"
+              value={security.currentPassword}
+              onChange={handleSecurityChange}
               type="password"
-              className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
+              className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
             />
           </label>
 
@@ -125,48 +235,40 @@ const Profile = () => {
             <label className="block text-sm text-white/60">
               New password
               <input
+                name="newPassword"
+                value={security.newPassword}
+                onChange={handleSecurityChange}
                 type="password"
-                className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
+                className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
               />
             </label>
             <label className="block text-sm text-white/60">
               Confirm new password
               <input
+                name="confirmPassword"
+                value={security.confirmPassword}
+                onChange={handleSecurityChange}
                 type="password"
-                className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
+                className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
               />
             </label>
           </div>
 
           <div className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm border-white/15 bg-white/5 text-white/70">
             <div className="flex items-center gap-3">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-smartphone h-4 w-4 text-cyan-300"
-              >
-                <rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect>
-                <path d="M12 18h.01"></path>
-              </svg>
+              <Smartphone className="h-4 w-4 text-cyan-300" />
               <div>
                 <p className="font-semibold text-white">
                   Two-factor authentication
                 </p>
                 <p className="text-xs text-white/50">
-                  Pakku Authenticator app or SMS code required on each login.
+                  SMS code required on each login.
                 </p>
               </div>
             </div>
             <button
               type="button"
-              className="rounded-full px-4 py-2 text-xs font-semibold transition-colors bg-cyan-500 text-white"
+              className="rounded-full px-4 py-2 text-xs font-semibold bg-cyan-500 text-white"
             >
               ON
             </button>
@@ -175,39 +277,22 @@ const Profile = () => {
           <label className="flex items-center gap-2 text-sm text-white/60">
             <input
               type="checkbox"
-              className="h-4 w-4 rounded border-white/20 bg-black/40"
               defaultChecked
+              className="h-4 w-4 rounded border-white/20 bg-black/40"
             />
-            <span>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-bell mr-2 inline h-4 w-4 text-cyan-300"
-              >
-                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
-                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
-              </svg>
-              Receive shipment notifications
-            </span>
+            <Bell className="h-4 w-4 text-cyan-300" />
+            <span>Receive shipment notifications</span>
           </label>
 
           <button
-            className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-white/10 text-white border-white/20 hover:bg-white/20 hover:border-cyan-400/40 px-6 py-3 text-sm w-full"
             type="submit"
+            disabled={loading}
+            className="w-full font-bold py-3 rounded-xl bg-white/10 text-white border border-white/20 hover:bg-white/20 transition-colors disabled:opacity-60"
           >
-            Save security settings
+            {loading ? <Loading height={22} /> : "Save security settings"}
           </button>
         </form>
       </div>
     </div>
   );
-};
-
-export default Profile;
+}

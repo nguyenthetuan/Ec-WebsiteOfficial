@@ -44,3 +44,18 @@ export interface WarehouseItemDetail {
   PaymentAmount: number;
   PaymentStatus: string;
 }
+
+export interface CombineOrdersBody {
+  UserId: number;
+  WarehouseItemIds: number[];
+  TotalCombineShippingCost: number;
+  TrackingNumber: string;
+}
+
+export interface CombineOrdersResponse {
+  groupId: string;
+  trackingNumber: string;
+  totalShippingCost: number;
+  itemCount: number;
+  message: string;
+}

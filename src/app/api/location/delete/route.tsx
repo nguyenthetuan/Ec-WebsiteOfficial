@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     if (!data?.Success) {
       return NextResponse.json(
         { success: false, message: "Failed to delete location" },
-        { status: 401 }
+        { status: 400 }
       );
     }
 

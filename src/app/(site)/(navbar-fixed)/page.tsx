@@ -1,6 +1,7 @@
 import Hero from "@/components/Home/Hero";
 import MainSearchInput from "@/components/Home/MainSearchInput";
 import Market from "@/components/Home/Market";
+import MarketGridFallback from "@/components/Home/Market/MarketGridFallback";
 import Promotion from "@/components/Home/Promotion";
 import ScrollToProducts from "@/components/Home/ScrollToProducts";
 import FCMNotificationToast from "@/components/Notification/FCMNotificationToast";
@@ -26,7 +27,7 @@ export default async function HomePage() {
           <div className="max-w-[1150px] px-6 py-12 mx-auto">
             <Hero />
             <MainSearchInput />
-            <FCMNotificationToast />
+            {/* <FCMNotificationToast /> */}
             <ScrollToProducts />
           </div>
         </div>
@@ -38,8 +39,21 @@ export default async function HomePage() {
               <Suspense
                 key={market}
                 fallback={
-                  <div className="flex justify-center items-center py-20">
-                    <Loading />
+                  <div>
+                    <div className="flex items-center space-x-3 mb-8">
+                      <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center text-xl shadow-lg">
+                        🛒
+                      </div>
+                      <div>
+                        <h2 className="text-2xl font-bold text-cyan-400 pixel-font">
+                          Featured from {market}
+                        </h2>
+                        <p className="text-white/70 text-sm">
+                          Handpicked deals and trending items
+                        </p>
+                      </div>
+                    </div>
+                    <MarketGridFallback />
                   </div>
                 }
               >

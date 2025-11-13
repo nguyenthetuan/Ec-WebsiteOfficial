@@ -2,16 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import useSWRMutation from "swr/mutation";
 import axios from "axios";
 import Loading from "../UI/Loading";
 import { decreaseTotalItems } from "@/lib/store/cartSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
-import PayPalButton from "../PayPal/PayPalButton";
-import PayPalProvider from "../PayPal/PayPalProvider";
-import { Checkout, CheckoutResponse, OrderSummaryProps } from "@/types/order";
+import { Checkout, OrderSummaryProps } from "@/types/order";
 import useSWR from "swr";
+import useSWRMutation from "swr/mutation";
 import { setNotifyMessage } from "@/lib/store/notifySlice";
 
 const paymentOptions = [
@@ -35,11 +33,11 @@ const paymentOptions = [
   },
 ];
 
-async function checkoutRequest(url: string, { arg }: { arg: Checkout }) {
-  const res = await axios.post<CheckoutResponse>(url, arg);
-  return res.data;
-}
 const fetcher = (url) => axios.get(url).then((res) => res.data.data);
+const checkoutReq = async (url: string, { arg }: { arg: Checkout }) => {
+  const res = await axios.post(url, arg);
+  return res.data;
+};
 
 const OrderSummary = ({
   deliType,
@@ -60,50 +58,39 @@ const OrderSummary = ({
 
   const { product } = useSelector((state: RootState) => state.checkout);
 
-  const { trigger, isMutating } = useSWRMutation(
-    "/api/checkout",
-    checkoutRequest
-  );
-  const {
-    data: locationData,
-    isLoading: locationDataIsLoading,
-    mutate,
-  } = useSWR("/api/location/by-user", fetcher, {
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
-    refreshInterval: 0, // ensure no background refetching
-  });
+  const { data: locationData } = useSWR("/api/location/by-user", fetcher);
+
+  const { trigger, isMutating } = useSWRMutation("/api/checkout", checkoutReq);
 
   const handleCreateOrder = async () => {
+    const clearNotifyAfterDelay = () => {
+      setTimeout(() => {
+        dispatch(setNotifyMessage({ notifyMessage: "", severity: "" }));
+      }, 3000);
+    };
+
     try {
-      if (locationData.length === 0) {
-        dispatch(
-          setNotifyMessage({
-            notifyMessage: "Please provide shipping address",
-            severity: "warning",
-          })
-        );
-        setTimeout(() => {
-          dispatch(
-            setNotifyMessage({
-              notifyMessage: "",
-              severity: "info",
-            })
-          );
-        }, 3000);
-
-        return;
-      }
-
       const shippingCost =
         selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0]
           ? parseFloat(selectedRate.totalPrice[0].price)
           : 0;
+
       const defaultLoc = locationData?.find(
         (location) => location.IsDefault === true
       );
 
-      const data = await trigger({
+      if (!defaultLoc) {
+        dispatch(
+          setNotifyMessage({
+            notifyMessage: "Please select a default shipping address first",
+            severity: "warning",
+          })
+        );
+        clearNotifyAfterDelay();
+        return;
+      }
+
+      const response = await trigger({
         productId: product.ID,
         shippingAddressId: defaultLoc.ID,
         paymentMethod: selectedPayment,
@@ -111,14 +98,55 @@ const OrderSummary = ({
         deliveryMethod: deliType === "direct" ? 1 : 2,
       });
 
-      if (!data?.success) {
+      if (!response?.success) {
+        dispatch(
+          setNotifyMessage({
+            notifyMessage: "Failed to checkout, please try again",
+            severity: "error",
+          })
+        );
         return;
       }
 
+      const orderData = response.data;
+
+      if (selectedPayment === "Paypal") {
+        const paypalLink = orderData.PayPalApproveLink || orderData.approveLink;
+        if (paypalLink) {
+          const width = 700;
+          const height = 750;
+          const left = window.screenX + (window.outerWidth - width) / 2;
+          const top = window.screenY + (window.outerHeight - height) / 2;
+
+          window.open(
+            paypalLink,
+            "PayPalPayment",
+            `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no`
+          );
+          return;
+        } else {
+          dispatch(
+            setNotifyMessage({
+              notifyMessage: "Failed to create PayPal payment link",
+              severity: "error",
+            })
+          );
+          clearNotifyAfterDelay();
+          return;
+        }
+      }
+
       dispatch(decreaseTotalItems());
-      router.push(`/thanks?orderCode=${data.data?.OrderCode ?? ""}`);
+      router.push(`/thanks?orderCode=${orderData.OrderCode ?? ""}`);
     } catch (err: any) {
       console.error("Checkout error:", err);
+      dispatch(
+        setNotifyMessage({
+          notifyMessage: "An error occurred during checkout",
+          severity: "error",
+        })
+      );
+      clearNotifyAfterDelay();
     }
   };
 
@@ -265,7 +293,9 @@ const OrderSummary = ({
                   {selectedRate.totalPrice && selectedRate.totalPrice[0]
                     ? `${
                         selectedRate.totalPrice[0].priceCurrency
-                      } ${selectedRate.totalPrice[0].price.toFixed(2)}`
+                      } ${selectedRate.totalPrice[0].price
+                        .toFixed(2)
+                        .toLocaleString()}`
                     : "$0.00"}
                 </span>
               </div>
@@ -289,18 +319,6 @@ const OrderSummary = ({
               </span>
             </div>
           </div>
-        </div>
-
-        <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-white/80">
-          <div className="flex items-center justify-between">
-            <span>Payment status</span>
-            <span className="rounded-full px-3 py-1 text-xs font-semibold bg-white/10 text-white/60">
-              Waiting
-            </span>
-          </div>
-          <p className="mt-2 text-white/60">
-            Select a payment method and proceed to Checkout.
-          </p>
         </div>
 
         <div className="space-y-4 my-6">
@@ -341,45 +359,9 @@ const OrderSummary = ({
           {selectedPayment === "Paypal" ? (
             <div className="space-y-3">
               <div className="rounded-lg border border-yellow-400/40 bg-yellow-500/10 p-3 text-sm text-white/80">
-                Secure payment with PayPal. You'll be redirected to PayPal to
-                complete your payment.
+                Secure payment with PayPal. Click "Checkout" button below to
+                proceed to PayPal payment page.
               </div>
-              <PayPalProvider>
-                <PayPalButton
-                  amount={
-                    product.Price +
-                    (selectedRate &&
-                    selectedRate.totalPrice &&
-                    selectedRate.totalPrice[0]
-                      ? parseFloat(selectedRate.totalPrice[0].price)
-                      : 0)
-                  }
-                  userId={1}
-                  shippingMethod={
-                    selectedRate
-                      ? selectedRate.productName ||
-                        selectedRate.localProductCode ||
-                        "DHL Service"
-                      : "N/A"
-                  }
-                  shippingCost={
-                    selectedRate &&
-                    selectedRate.totalPrice &&
-                    selectedRate.totalPrice[0]
-                      ? parseFloat(selectedRate.totalPrice[0].price)
-                      : 0
-                  }
-                  paymentMethod={selectedPayment}
-                  onSuccess={(orderId) => {
-                    console.log("PayPal payment successful:", orderId);
-                  }}
-                  onError={(error) => {
-                    console.error("PayPal payment error:", error);
-                    alert("PayPal payment failed: " + error);
-                  }}
-                  className="w-full"
-                />
-              </PayPalProvider>
             </div>
           ) : selectedPayment === "CreditCard" ? (
             <div className="space-y-3">

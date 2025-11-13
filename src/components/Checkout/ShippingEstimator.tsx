@@ -1,12 +1,13 @@
 "use client";
 
-import { getDHLDetails } from "@/lib/api/products";
 import { useEffect, useState } from "react";
 import RateTable from "./RateTable";
 import type { Location } from "@/types/location";
-import { useShippingRates } from "@/hooks/useShippingRates";
-import useSWR from "swr";
 import axios from "axios";
+import useSWR from "swr";
+import useSWRMutation from "swr/mutation";
+import { getCountryCode } from "@/utils";
+import Loading from "../UI/Loading";
 
 type ShippingEstimatorProps = {
   onClose: () => void;
@@ -14,9 +15,6 @@ type ShippingEstimatorProps = {
   initialCountry?: string;
   initialZip?: string;
   onApply?: (data: {
-    country: string;
-    city: string;
-    zip: string;
     weight: number;
     length: number;
     width: number;
@@ -26,139 +24,133 @@ type ShippingEstimatorProps = {
   }) => void;
 };
 
-const fetcher = (url) => axios.get(url).then((res) => res.data.data);
+interface RateData {
+  shippingAddress: {
+    postalCode: string;
+    countryCode: string;
+    cityName: string;
+  };
+  productInfo: {
+    weight: number;
+    dimensions: {
+      length: number;
+      width: number;
+      height: number;
+    };
+  };
+}
+
+const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
+const postDHLRates = (url: string, { arg }: { arg: RateData }) =>
+  axios.post(url, arg).then((res) => res.data);
 
 export default function ShippingEstimator({
   onClose,
-  productId,
-  initialCountry,
-  initialZip,
   onApply,
+  productId,
 }: ShippingEstimatorProps) {
   const [activeTab, setActiveTab] = useState<"estimator" | "rateTable">(
     "estimator"
   );
-  const [country, setCountry] = useState<string>(
-    initialCountry || "United States"
-  );
-  const [zip, setZip] = useState<string>(initialZip || "");
-  const [city, setCity] = useState<string>("");
-  const [productDhl, setProductDhl] = useState<any>(null);
-  const [error, setError] = useState<string>("");
-  const [active, setActive] = useState<string>("");
+  const [active, setActive] = useState("");
   const [locations, setLocations] = useState<Location[]>([]);
-
-  const [selectedLocationId, setSelectedLocationId] = useState<string>("");
-
-  const {
-    data: locData,
-    isLoading: locDataIsLoading,
-    error: locDataError,
-  } = useSWR("/api/location/by-user", fetcher);
-
-  const {
-    rates,
-    loading: ratesLoading,
-    error: ratesError,
-    fetchRates,
-  } = useShippingRates();
+  const [selectedLocationId, setSelectedLocationId] = useState("");
+  const [rates, setRates] = useState<any[]>([]);
+  const [ratesError, setRatesError] = useState<string | null>(null);
   const [selectedRate, setSelectedRate] = useState<any>(null);
 
-  useEffect(() => {
-    const loadProductDhl = async () => {
-      if (!productId) return;
-      const data: any = await getDHLDetails(String(productId));
-      const detail = (data && (data.Data?.Data || data.Data || data)) || null;
-      if (detail) {
-        setProductDhl({
-          Weight: detail.Weight,
-          Length: detail.Length,
-          Width: detail.Width,
-          Height: detail.Height,
-        });
-      } else {
-        setProductDhl(null);
-      }
-    };
-    loadProductDhl();
-  }, [productId]);
+  const [productDhl, setProductDhl] = useState({
+    Weight: 1,
+    Length: 1,
+    Width: 1,
+    Height: 1,
+  });
+
+  const { data: locData, isLoading: locDataIsLoading } = useSWR(
+    "/api/location/by-user",
+    fetcher
+  );
+
+  const { data: dhlDetail, isLoading: dhlDetailIsLoading } = useSWR(
+    productId ? `/api/product/dhl-detail?id=${productId}` : null,
+    fetcher
+  );
+
+  const { trigger, isMutating } = useSWRMutation(
+    "/api/dhl/rates",
+    postDHLRates
+  );
 
   useEffect(() => {
-    const sorted = locData.sort(
-      (a, b) => (b.IsDefault === true) - (a.IsDefault === true)
+    if (!locData) return;
+    const sorted = [...locData].sort(
+      (a, b) => (b.IsDefault === true ? 1 : 0) - (a.IsDefault === true ? 1 : 0)
     );
-    console.log(sorted);
     setLocations(sorted);
+
+    const defaultLoc = sorted.find((l) => l.IsDefault) || sorted[0];
+    if (defaultLoc) setSelectedLocationId(String(defaultLoc.ID));
   }, [locData]);
 
   useEffect(() => {
-    const autoCalculateRates = async () => {
-      if (!zip || !country || !productDhl) return;
-      if (
-        !productDhl.Weight ||
-        !productDhl.Length ||
-        !productDhl.Width ||
-        !productDhl.Height
-      )
-        return;
+    if (!dhlDetail || !dhlDetail.Data) return;
+    setProductDhl({
+      Weight: dhlDetail.Data.Weight ?? 1,
+      Length: dhlDetail.Data.Length ?? 1,
+      Width: dhlDetail.Data.Width ?? 1,
+      Height: dhlDetail.Data.Height ?? 1,
+    });
+  }, [dhlDetail]);
 
-      const today = new Date();
-      const futureDate = new Date(today);
-      futureDate.setDate(today.getDate() + 2);
-      const plannedShippingDate = futureDate.toISOString().split("T")[0];
+  useEffect(() => {
+    const fetchRates = async () => {
+      const dest = locations.find((l) => String(l.ID) === selectedLocationId);
+      if (!dest || !selectedLocationId || !productDhl) return;
+      setRatesError(null);
 
-      await fetchRates({
-        originPostalCode: "1000001",
-        originCityName: "Tokyo",
-        destinationPostalCode: zip,
-        destinationCityName: city || "",
-        destinationCountryCode: country,
-        weight: parseFloat(String(productDhl?.Weight || 1)),
-        dimensions: {
-          length: parseFloat(String(productDhl?.Length || 30)),
-          width: parseFloat(String(productDhl?.Width || 20)),
-          height: parseFloat(String(productDhl?.Height || 10)),
-        },
-        plannedShippingDate,
-      });
+      try {
+        const rateData = await trigger({
+          shippingAddress: {
+            cityName: dest.City || "",
+            postalCode: dest.PostalCode,
+            countryCode: getCountryCode(dest.Country),
+          },
+          productInfo: {
+            weight: Number(productDhl.Weight),
+            dimensions: {
+              length: Number(productDhl.Length),
+              width: Number(productDhl.Width),
+              height: Number(productDhl.Height),
+            },
+          },
+        });
+        setRates(rateData);
+      } catch {
+        setRatesError("Error while getting estimated shipping cost.");
+      }
     };
 
-    // Debounce: wait 800ms before calculating when user types
-    const timer = setTimeout(() => {
-      autoCalculateRates();
-    }, 800);
-
-    return () => clearTimeout(timer);
-  }, [
-    zip,
-    country,
-    city,
-    productDhl?.Weight,
-    productDhl?.Length,
-    productDhl?.Width,
-    productDhl?.Height,
-  ]);
+    if (selectedLocationId && locations.length > 0) fetchRates();
+  }, [selectedLocationId, locations, productDhl, trigger]);
 
   return (
-    <div className="w-full max-w-3xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl">
+    <div className="w-full max-w-3xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl mx-auto my-4 sm:my-6 overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-        <div className="flex space-x-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 sm:px-6 py-4 border-b border-white/10 gap-3 sm:gap-0">
+        <div className="flex space-x-2 sm:space-x-4">
           <button
-            type="button"
             onClick={() => setActiveTab("estimator")}
-            className={`px-4 py-2 rounded-lg font-medium transition-all ${
+            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all text-sm sm:text-base ${
               activeTab === "estimator"
                 ? "bg-cyan-500 text-black"
                 : "text-white/70 hover:text-white hover:bg-white/10"
             }`}
           >
-            Shipping Cost Estimator
+            Shipping Estimator
           </button>
           <button
-            type="button"
             onClick={() => setActiveTab("rateTable")}
-            className={`px-4 py-2 rounded-lg font-medium transition-all ${
+            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all text-sm sm:text-base ${
               activeTab === "rateTable"
                 ? "bg-cyan-500 text-black"
                 : "text-white/70 hover:text-white hover:bg-white/10"
@@ -167,7 +159,10 @@ export default function ShippingEstimator({
             Rate Table
           </button>
         </div>
-        <button className="text-white/60 hover:text-white" onClick={onClose}>
+        <button
+          onClick={onClose}
+          className="text-white/60 hover:text-white text-xl sm:text-2xl"
+        >
           ✕
         </button>
       </div>
@@ -175,265 +170,155 @@ export default function ShippingEstimator({
       {/* Content */}
       {activeTab === "rateTable" ? (
         <RateTable
-          onSelectRate={(service, price, weight) => {
-            console.log("Selected:", service, price, weight);
-            // You can handle the selected rate here if needed
-          }}
+          onSelectRate={(service, price, weight) =>
+            console.log("Selected:", service, price, weight)
+          }
         />
       ) : (
-        <div className="p-6">
-          <div className="space-y-4">
-            {error && (
-              <div className="p-3 rounded border border-red-500/30 bg-red-500/10 text-red-400 text-sm">
-                {error}
-              </div>
-            )}
-            {/* Location Selector */}
-            <div className="grid grid-cols-1 gap-2">
-              <label className="text-white/70 text-sm">
-                Select saved address
-              </label>
-              <select
-                className="bg-white/10 border border-white/20 rounded px-3 py-2 text-white"
-                value={selectedLocationId}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setSelectedLocationId(val);
-                  const loc = locations.find((l) => String(l.ID) === val);
-                  if (loc) {
-                    // Destination (where to ship)
-                    if (loc.PostalCode) setZip(loc.PostalCode);
-                    if (loc.City) setCity(loc.City);
-                    if (loc.Country) setCountry(loc.Country);
-                  }
-                }}
-              >
-                {locDataIsLoading && (
-                  <option value="" disabled>
-                    Loading addresses...
-                  </option>
-                )}
-                {!locDataIsLoading && locations.length === 0 && (
-                  <option value="" disabled>
-                    No addresses found
-                  </option>
-                )}
-                {locations.map((l) => (
-                  <option key={l.ID} value={String(l.ID)}>
-                    {`${l.Address1 || ""}${l.City ? ", " + l.City : ""}${
-                      l.Country ? ", " + l.Country : ""
-                    }${l.PostalCode ? " (" + l.PostalCode + ")" : ""}`}
-                  </option>
-                ))}
-              </select>
+        <div className="p-4 sm:p-6 space-y-4">
+          {/* Address */}
+          <div>
+            <label className="block text-white/70 text-sm mb-2">
+              Select saved address
+            </label>
+            <select
+              className="w-full bg-white/10 border border-white/20 rounded px-3 py-2 text-white text-sm sm:text-base"
+              value={selectedLocationId}
+              onChange={(e) => setSelectedLocationId(e.target.value)}
+            >
+              {locDataIsLoading && <option>Loading...</option>}
+              {!locDataIsLoading && locations.length === 0 && (
+                <option>No addresses found</option>
+              )}
+              {locations.map((l) => (
+                <option key={l.ID} value={String(l.ID)}>
+                  {`${l.Address1 || ""}${l.City ? ", " + l.City : ""}${
+                    l.Country ? ", " + l.Country : ""
+                  }${l.PostalCode ? " (" + l.PostalCode + ")" : ""}`}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Error */}
+          {ratesError && (
+            <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-sm text-red-400">
+              {ratesError}
             </div>
+          )}
 
-            {/* Input Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-              <select
-                className="bg-white/10 border border-white/20 rounded px-3 py-2 text-white col-span-2"
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-              >
-                {/* include the current country if not in defaults to avoid invalid value */}
-                {!["United States", "Japan", "Australia"].includes(country) &&
-                  country && <option value={country}>{country}</option>}
-                <option value="United States">United States</option>
-                <option value="Japan">Japan</option>
-                <option value="Australia">Australia</option>
-              </select>
-              <input
-                className="bg-white/10 border border-white/20 rounded px-3 py-2 text-white"
-                placeholder="ZIP"
-                value={zip}
-                onChange={(e) => setZip(e.target.value)}
-              />
-              <input
-                className="bg-white/10 border border-white/20 rounded px-3 py-2 text-white"
-                placeholder="Weight (kg)"
-                value={productDhl?.Weight ?? ""}
-                onChange={(e) =>
-                  setProductDhl((p: any) => ({
-                    ...(p || {}),
-                    Weight: e.target.value,
-                  }))
-                }
-              />
-              <input
-                className="bg-white/10 border border-white/20 rounded px-3 py-2 text-white"
-                placeholder="L (cm)"
-                value={productDhl?.Length ?? ""}
-                onChange={(e) =>
-                  setProductDhl((p: any) => ({
-                    ...(p || {}),
-                    Length: e.target.value,
-                  }))
-                }
-              />
-              <input
-                className="bg-white/10 border border-white/20 rounded px-3 py-2 text-white"
-                placeholder="W (cm)"
-                value={productDhl?.Width ?? ""}
-                onChange={(e) =>
-                  setProductDhl((p: any) => ({
-                    ...(p || {}),
-                    Width: e.target.value,
-                  }))
-                }
-              />
-              <input
-                className="bg-white/10 border border-white/20 rounded px-3 py-2 text-white"
-                placeholder="H (cm)"
-                value={productDhl?.Height ?? ""}
-                onChange={(e) =>
-                  setProductDhl((p: any) => ({
-                    ...(p || {}),
-                    Height: e.target.value,
-                  }))
-                }
-              />
-            </div>
-
-            {/* Rates Error */}
-            {ratesError && (
-              <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
-                <p className="text-red-400 text-sm">{ratesError}</p>
-              </div>
-            )}
-
-            {/* Loading indicator when auto-calculating */}
-            {ratesLoading && (
-              <div className="mt-4 p-3 bg-cyan-500/10 border border-cyan-500/30 rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-cyan-400"></div>
-                  <p className="text-sm text-cyan-300">
-                    Calculating DHL rates...
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Rate Options - Original Design */}
-            <div className="grid md:grid-cols-4 gap-3 mt-4">
-              {[
-                {
-                  name: "EMS",
-                  price: 28.0,
-                  details: "3–7 days • Tracking ✓",
-                  isHardcoded: true,
-                },
-                {
-                  name: "Air Parcel",
-                  price: 24.0,
-                  details: "6–10 days • Tracking ✓",
-                  isHardcoded: true,
-                },
-                {
-                  name: "Surface Mail",
-                  price: 17.0,
-                  details: "1–3 months • Tracking ✓",
-                  isHardcoded: true,
-                },
-                {
-                  name: "DHL",
-                  price:
-                    (rates.length > 0 && rates[0]?.totalPrice?.[0]?.price) ||
-                    57.0,
-                  details:
-                    rates.length > 0 &&
-                    rates[0]?.deliveryCapabilities?.totalTransitDays
-                      ? `${rates[0].deliveryCapabilities.totalTransitDays} days • Tracking ✓`
-                      : "2–5 days • Tracking ✓",
-                  isHardcoded: false,
-                  dhlData: rates[0] || null,
-                },
-              ].map((service) => {
-                const isActive = active === service.name;
-                return (
-                  <button
-                    key={service.name}
-                    type="button"
-                    onClick={() => {
-                      setActive(service.name);
-                      if (!service.isHardcoded && service.dhlData) {
-                        setSelectedRate(service.dhlData);
-                      } else {
-                        // For hardcoded services, create a mock rate object
-                        setSelectedRate({
-                          productName: service.name,
-                          productCode: service.name.toUpperCase(),
-                          totalPrice: [
-                            { priceCurrency: "USD", price: service.price },
-                          ],
-                          deliveryCapabilities: {},
-                        });
-                      }
-                    }}
-                    aria-pressed={isActive}
-                    className={`text-left p-4 rounded-lg border ${
-                      isActive
-                        ? "border-cyan-400 bg-cyan-500/10 ring-2 ring-cyan-400/20"
-                        : "border-white/20 bg-white/5 hover:bg-white/10"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="text-white font-bold">{service.name}</div>
-                      {isActive && (
-                        <span className="text-xs text-cyan-400">
-                          ✓ Selected
-                        </span>
-                      )}
+          {/* Rates */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-2">
+            {[
+              {
+                name: "EMS",
+                price: 28.0,
+                details: "3–7 days • Tracking ✓",
+                isHardcoded: true,
+              },
+              {
+                name: "Air Parcel",
+                price: 24.0,
+                details: "6–10 days • Tracking ✓",
+                isHardcoded: true,
+              },
+              {
+                name: "Surface Mail",
+                price: 17.0,
+                details: "1–3 months • Tracking ✓",
+                isHardcoded: true,
+              },
+              {
+                name: "DHL",
+                price: rates?.totalPrice?.[0]?.price || 0,
+                details: rates?.deliveryCapabilities?.totalTransitDays
+                  ? `${rates.deliveryCapabilities.totalTransitDays} days • Tracking ✓`
+                  : "2–5 days • Tracking ✓",
+                isHardcoded: false,
+                dhlData: Array.isArray(rates) ? rates[0] : rates,
+              },
+            ].map((service) => {
+              const isActive = active === service.name;
+              return (
+                <button
+                  key={service.name}
+                  type="button"
+                  onClick={() => {
+                    setActive(service.name);
+                    if (!service.isHardcoded && service.dhlData) {
+                      setSelectedRate(service.dhlData);
+                    } else {
+                      setSelectedRate({
+                        productName: service.name,
+                        totalPrice: [
+                          {
+                            priceCurrency: "¥",
+                            price: service.price,
+                          },
+                        ],
+                      });
+                    }
+                  }}
+                  className={`text-left p-3 sm:p-4 rounded-lg border transition-all ${
+                    isActive
+                      ? "border-cyan-400 bg-cyan-500/10 ring-2 ring-cyan-400/20"
+                      : "border-white/20 bg-white/5 hover:bg-white/10"
+                  }`}
+                >
+                  <div className="flex justify-between items-center">
+                    <div className="text-white font-semibold text-sm sm:text-base">
+                      {service.name}
                     </div>
-                    <div className="text-cyan-400 text-xl font-extrabold mt-1">
-                      ${service.price.toFixed(2)}
-                    </div>
-                    <div className="text-white/60 text-sm">
-                      {service.details}
-                    </div>
-                    {!service.isHardcoded && ratesLoading && (
-                      <div className="text-xs text-white/50 mt-1">
-                        Loading...
-                      </div>
+                    {isActive && (
+                      <span className="text-xs text-cyan-400">✓</span>
                     )}
-                  </button>
-                );
-              })}
-            </div>
+                  </div>
+                  <div className="text-cyan-400 text-lg sm:text-xl font-extrabold mt-1 flex items-center space-x-2">
+                    ¥
+                    {isMutating ? (
+                      <Loading height={18} width={40} />
+                    ) : (
+                      service.price.toFixed(2).toLocaleString()
+                    )}
+                  </div>
+                  <div className="text-white/60 text-xs sm:text-sm">
+                    {service.details}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-            {/* Footer */}
-            <div className="border-t border-white/10 pt-4 flex items-center justify-between mt-4">
-              <div className="text-white/80">
-                Cheapest →{" "}
-                <span className="font-semibold text-cyan-400">
-                  {rates.length > 0 && rates[0]?.totalPrice?.[0]?.price < 17
-                    ? "DHL"
-                    : "SURFACE"}
-                </span>
-              </div>
-              <button
-                type="button"
-                disabled={!selectedRate}
-                className="px-4 py-2 rounded bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-bold disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={() => {
-                  if (onApply && productDhl) {
-                    onApply({
-                      country,
-                      city,
-                      zip,
-                      weight: parseFloat(String(productDhl.Weight || 0)),
-                      length: parseFloat(String(productDhl.Length || 0)),
-                      width: parseFloat(String(productDhl.Width || 0)),
-                      height: parseFloat(String(productDhl.Height || 0)),
-                      rates,
-                      selectedRate,
-                    });
-                  }
-                  onClose();
-                }}
-              >
-                Select Service
-              </button>
+          {/* Footer */}
+          <div className="border-t border-white/10 pt-3 sm:pt-4 flex flex-col sm:flex-row items-center sm:justify-between gap-3">
+            <div className="text-white/80 text-sm">
+              Cheapest →{" "}
+              <span className="font-semibold text-cyan-400">
+                {rates?.length > 0 && rates[0]?.totalPrice?.[0]?.price < 17
+                  ? "DHL"
+                  : "Surface"}
+              </span>
             </div>
+            <button
+              type="button"
+              disabled={!selectedRate}
+              className="w-full sm:w-auto px-4 py-2 rounded bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-bold text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+              onClick={() => {
+                if (onApply && productDhl) {
+                  onApply({
+                    weight: +productDhl.Weight,
+                    length: +productDhl.Length,
+                    width: +productDhl.Width,
+                    height: +productDhl.Height,
+                    rates,
+                    selectedRate,
+                  });
+                }
+                onClose();
+              }}
+            >
+              Select Service
+            </button>
           </div>
         </div>
       )}

@@ -9,7 +9,15 @@ import OrderCard from "./OrderCard";
 import OrderDetailModal from "./OrderDetailModal";
 import UIPagination from "@/components/UI/UIPagination";
 
-const filters = ["All", "Processing", "Paid", "Shipped", "Completed"];
+const filters = [
+  "All",
+  "Awaiting Arrival",
+  "In Warehouse",
+  "Awaiting Payment",
+  "Packing",
+  "Shipped",
+  "Cancelled",
+];
 
 const fetcher = async (url: string) => {
   const res = await axios.get(url);

@@ -1,50 +1,55 @@
+"use client";
+
 import { Star } from "lucide-react";
+import { useState } from "react";
 
 interface StarRatingProps {
-  rating: number; // e.g. 4.3
+  rating: number;
   total?: number;
   size?: number;
+  onChange?: (value: number) => void;
+  readOnly?: boolean;
 }
 
-const RatingStar = ({ rating, total = 5, size = 24 }: StarRatingProps) => {
-  const fullStars = Math.floor(rating);
-  const decimal = rating - fullStars;
+const RatingStar = ({
+  rating,
+  total = 5,
+  size = 24,
+  onChange,
+  readOnly = false,
+}: StarRatingProps) => {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const displayValue = hovered ?? rating;
 
   return (
     <div className="flex items-center justify-center gap-1">
       {Array.from({ length: total }, (_, i) => {
-        if (i < fullStars) {
-          // ✅ Fully filled star
-          return (
-            <Star
-              key={i}
-              size={size}
-              className="fill-yellow-400 text-yellow-400"
-            />
-          );
+        const index = i + 1;
+        const isFilled = index <= displayValue;
 
-          return (
-            <div key={i} className="relative inline-block">
-              <Star size={size} className="text-gray-600" />
-              <div
-                className="absolute top-0 left-0 overflow-hidden"
-                style={{
-                  width: `${decimal * 100}%`,
-                  height: "100%",
-                  color: "#facc15", // Tailwind's yellow-400
-                  maskImage:
-                    "linear-gradient(to right, black 100%, transparent)",
-                  WebkitMaskImage:
-                    "linear-gradient(to right, black 100%, transparent)",
-                }}
-              >
-                <Star size={size} className="fill-yellow-400 text-yellow-400" />
-              </div>
-            </div>
-          );
-        } else {
-          return <Star key={i} size={size} className="text-gray-600" />;
-        }
+        return (
+          <button
+            key={index}
+            type="button"
+            disabled={readOnly}
+            onMouseEnter={() => !readOnly && setHovered(index)}
+            onMouseLeave={() => !readOnly && setHovered(null)}
+            onClick={() => !readOnly && onChange?.(index)}
+            className={`transition-transform ${
+              !readOnly ? "hover:scale-110 cursor-pointer" : "cursor-default"
+            }`}
+            aria-label={`Rate ${index} star${index > 1 ? "s" : ""}`}
+          >
+            <Star
+              size={size}
+              className={
+                isFilled
+                  ? "fill-yellow-400 text-yellow-400"
+                  : "text-gray-600 hover:text-yellow-400"
+              }
+            />
+          </button>
+        );
       })}
     </div>
   );

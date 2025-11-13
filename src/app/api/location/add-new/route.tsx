@@ -11,7 +11,7 @@ export async function POST(req: Request) {
     if (!data?.Success) {
       return NextResponse.json(
         { success: false, message: "Failed to create new location" },
-        { status: 401 }
+        { status: 400 }
       );
     }
 

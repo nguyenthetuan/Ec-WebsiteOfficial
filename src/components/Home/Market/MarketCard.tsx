@@ -37,12 +37,6 @@ const MARKET_STYLES: Record<string, { color: string; icon: string }> = {
 };
 
 export default function MarketCard({ item }: { item: Product }) {
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    setLoaded(false); // reset shimmer when image changes
-  }, [item.ImageUrl]);
-
   const style = MARKET_STYLES[item.Market] || MARKET_STYLES.default;
 
   return (
@@ -66,11 +60,11 @@ export default function MarketCard({ item }: { item: Product }) {
           />
 
           {/* 🔖 Discount tag */}
-          <div className="absolute top-2 left-2">
+          {/* <div className="absolute top-2 left-2">
             <span className="bg-red-500 text-white px-2 py-1 rounded text-xs font-bold pixel-badge">
               -10%
             </span>
-          </div>
+          </div> */}
 
           {/* 🏪 Market badge */}
           <div className="absolute top-2 right-2">
@@ -102,13 +96,13 @@ export default function MarketCard({ item }: { item: Product }) {
             <div className="flex items-center space-x-2">
               <span className="text-lg font-bold neo-gradient pixel-font">
                 ¥
-                {(item.Price * 0.8).toLocaleString(undefined, {
+                {item.Price.toLocaleString(undefined, {
                   maximumFractionDigits: 0,
                 })}
               </span>
-              <span className="text-sm text-white/50 line-through">
+              {/* <span className="text-sm text-white/50 line-through">
                 ¥{item.Price.toLocaleString()}
-              </span>
+              </span> */}
             </div>
           </div>
 

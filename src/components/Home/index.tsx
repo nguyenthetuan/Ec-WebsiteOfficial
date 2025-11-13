@@ -97,7 +97,7 @@ export default async function Home() {
           <div className="max-w-[1150px] px-6 py-12 mx-auto">
             <Hero />
             <MainSearchInput />
-            <FCMNotificationToast />
+            {/* <FCMNotificationToast /> */}
             <ScrollToProducts />
           </div>
         </div>
