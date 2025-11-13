@@ -62,11 +62,7 @@ const OrderSummary = ({
 
   const { product } = useSelector((state: RootState) => state.checkout);
 
-  const {
-    data: locationData,
-    isLoading: locationDataIsLoading,
-    mutate,
-  } = useSWR("/api/location/by-user", fetcher);
+  const { data: locationData } = useSWR("/api/location/by-user", fetcher);
 
   const { trigger, isMutating } = useSWRMutation("/api/checkout", checkoutReq);
 
@@ -486,18 +482,6 @@ const OrderSummary = ({
               </span>
             </div>
           </div>
-        </div>
-
-        <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-white/80">
-          <div className="flex items-center justify-between">
-            <span>Payment status</span>
-            <span className="rounded-full px-3 py-1 text-xs font-semibold bg-white/10 text-white/60">
-              Waiting
-            </span>
-          </div>
-          <p className="mt-2 text-white/60">
-            Select a payment method and proceed to Checkout.
-          </p>
         </div>
 
         <div className="space-y-4 my-6">

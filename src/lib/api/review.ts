@@ -6,9 +6,15 @@ const BASE_PATH = "/api/Review";
 
 /* -----------------------------  GET ALL REVIEWS BY PRODUCT ID  ----------------------------- */
 export async function getReviewsByProductId(
-  productId: string
-): Promise<Review[]> {
-  return await request.get(`${BASE_PATH}/getReviewsByProductId`, { productId });
+  productId: string,
+  pageSize: number,
+  pageIndex: number
+): Promise<ApiResponse<Review[]>> {
+  return await request.get(`${BASE_PATH}/getReviewsByProductId`, {
+    productId,
+    pageSize,
+    pageIndex,
+  });
 }
 
 export async function createReview(data: CreateReview) {

@@ -14,9 +14,9 @@ import {
   Truck,
   CheckCircle2,
   RefreshCcw,
-  Clock,
   Star,
   Send,
+  Loader2,
 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
@@ -52,6 +52,15 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
   const [comment, setComment] = useState("");
   const [openReview, setOpenReview] = useState(false);
 
+  function showNotify(message: string, severity: "success" | "error") {
+    dispatch(setNotifyMessage({ notifyMessage: message, severity }));
+
+    // Automatically clear notification after 3 seconds
+    setTimeout(() => {
+      dispatch(setNotifyMessage({ notifyMessage: "", severity: "info" }));
+    }, 3000);
+  }
+
   function getStatusStyle(status: string | number) {
     const name =
       typeof status === "number"
@@ -67,31 +76,20 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
 
     switch (name) {
       case "Awaiting Arrival":
-        return "bg-amber-500/20 text-amber-400"; // waiting for product
+        return "bg-amber-500/20 text-amber-400";
       case "In Warehouse":
-        return "bg-cyan-500/20 text-cyan-400"; // item arrived, stored
+        return "bg-cyan-500/20 text-cyan-400";
       case "Awaiting Payment":
-        return "bg-yellow-500/20 text-yellow-400"; // user needs to pay
+        return "bg-yellow-500/20 text-yellow-400";
       case "Packing":
-        return "bg-blue-500/20 text-blue-400"; // being prepared
+        return "bg-blue-500/20 text-blue-400";
       case "Shipped":
-        return "bg-indigo-500/20 text-indigo-400"; // shipped out
+        return "bg-indigo-500/20 text-indigo-400";
       case "Cancelled":
-        return "bg-red-500/20 text-red-400"; // cancelled
+        return "bg-red-500/20 text-red-400";
       default:
-        return "bg-white/10 text-white/60"; // unknown
+        return "bg-white/10 text-white/60";
     }
-  }
-
-  function getStatusName(status: string | number): string {
-    if (typeof status === "number") {
-      return (
-        ["Processing", "Paid", "Shipped", "Completed"][
-          Math.max(0, Math.min(3, status))
-        ] || "Unknown"
-      );
-    }
-    return status;
   }
 
   if (!isOpen) return null;
@@ -99,7 +97,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
   if (isLoading) {
     return (
       <Modal isOpen={isOpen}>
-        <div className="w-full max-w-4xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto flex items-center justify-center p-8">
+        <div className="w-full max-w-4xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex items-center justify-center p-8">
           <Loading />
         </div>
       </Modal>
@@ -138,33 +136,25 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
   const order: OrderData = data?.Order || {};
   const product: OrderProduct = data?.Products?.[0] || {};
 
-  const handleCreateReview = () => {
-    if (rating === 0 || comment.length === 0) {
-      dispatch(
-        setNotifyMessage({
-          notifyMessage: "Please leave your rating and comment",
-          severity: "error",
-        })
-      );
-    }
-    trigger(
-      {
-        ProductId: product.ID,
+  const handleCreateReview = async () => {
+    try {
+      await trigger({
+        ProductId: product.ProductId,
         OrderId: order.ID,
         Rating: rating,
         Comment: comment,
-      },
-      {
-        onSuccess: () => {
-          setNotifyMessage({
-            notifyMessage:
-              "Review has been posted! Thank your for your sharing!",
-            severity: "success",
-          });
-          setOpenReview(false);
-        },
-      }
-    );
+      });
+
+      showNotify(
+        "Review has been posted! Thank you for sharing your feedback!",
+        "success"
+      );
+      setOpenReview(false);
+      setRating(0);
+      setComment("");
+    } catch {
+      showNotify("Failed to post review. Please try again.", "error");
+    }
   };
 
   return (
@@ -201,10 +191,10 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
               <div className="flex items-center gap-2">
                 <span
                   className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusStyle(
-                    order.PaymentStatus
+                    order.Status
                   )}`}
                 >
-                  {typeof order.PaymentStatus === "number"
+                  {typeof order.Status === "number"
                     ? [
                         "Awaiting Arrival",
                         "In Warehouse",
@@ -212,14 +202,16 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
                         "Packing",
                         "Shipped",
                         "Cancelled",
-                      ][order.PaymentStatus]
-                    : order.PaymentStatus}
+                      ][order.Status]
+                    : order.Status}
                 </span>
               </div>
             </div>
             <div>
               <p className="text-white/60 text-sm">Total</p>
-              <p className="font-bold text-white">$24.00</p>
+              <p className="font-bold text-white">
+                ¥{order.GrandTotal.toLocaleString()}
+              </p>
             </div>
           </div>
 
@@ -294,11 +286,24 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
                 </button>
 
                 <button
-                  disabled={comment.length <= 10}
-                  className="flex-1 px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-bold rounded-lg hover:from-cyan-400 hover:to-blue-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  onClick={handleCreateReview}
+                  disabled={isMutating || rating === 0 || comment.length < 10}
+                  className="flex-1 px-4 py-3 rounded-lg font-bold flex items-center justify-center gap-2 
+             bg-blue-500 text-black 
+             hover:from-cyan-400 hover:to-blue-400 transition-colors 
+             disabled:bg-gray-500/50 disabled:text-gray-50  disabled:cursor-not-allowed"
                 >
-                  <Send className="w-4 h-4" />
-                  Submit Review
+                  {isMutating ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Submitting...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      Submit Review
+                    </>
+                  )}
                 </button>
               </div>
             </div>

@@ -6,7 +6,9 @@ export function getCountryCode(countryName: string) {
     Japan: "JP",
     Vietnam: "VN",
     "United States": "US",
+    USA: "US",
     "United Kingdom": "GB",
+    UK: "GB",
     France: "FR",
     Germany: "DE",
     Canada: "CA",
@@ -144,4 +146,22 @@ export function appendSearchParams(
       url.searchParams.append(key, String(value));
     }
   });
+}
+
+export function getPlannedShippingDate(daysAhead = 5) {
+  const date = new Date();
+  date.setDate(date.getDate() + daysAhead);
+
+  // Get timezone offset in minutes (e.g. +420 for GMT+7)
+  const offsetMinutes = date.getTimezoneOffset();
+  const offsetHours = Math.abs(Math.floor(offsetMinutes / 60));
+  const offsetSign = offsetMinutes > 0 ? "-" : "+";
+  const offsetStr = `GMT${offsetSign}${String(offsetHours).padStart(
+    2,
+    "0"
+  )}:00`;
+
+  // Format date (YYYY-MM-DDTHH:mm:ss)
+  const isoString = date.toISOString().split(".")[0]; // remove milliseconds
+  return `${isoString}${offsetStr}`;
 }

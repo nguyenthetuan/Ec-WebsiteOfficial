@@ -3,6 +3,7 @@ import { AppDispatch, RootState } from "@/lib/store";
 import { logoutUser } from "@/lib/store/authSlice";
 import { clearCart } from "@/lib/store/cartSlice";
 import { markAllNotificationsRead } from "@/lib/store/fcmSlice";
+import { User } from "lucide-react";
 import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -22,7 +23,6 @@ export default function AccountDropdown() {
     try {
       await dispatch(logoutUser()).unwrap();
       dispatch(clearCart());
-      window.location.href = "/";
     } catch (err) {
       console.error("Logout failed:", err);
     }
@@ -33,21 +33,7 @@ export default function AccountDropdown() {
         <Link href={"/account/profile"}>
           <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
             <div className="flex items-center space-x-2">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-user w-4 h-4"
-              >
-                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
+              <User className="w-4 h-4" />
               <span>Profile</span>
             </div>
           </button>

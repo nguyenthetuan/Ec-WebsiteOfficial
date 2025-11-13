@@ -20,13 +20,10 @@ export async function POST(req: Request) {
     const res = NextResponse.json({
       success: true,
       email: data?.Data?.Emailuser,
-      token,
-      userId,
     });
 
-    // ✅ Save both token & userId as cookies
     res.cookies.set("token", token, {
-      httpOnly: true, // secure: cannot be accessed by JavaScript
+      httpOnly: false, // secure: cannot be accessed by JavaScript
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
       path: "/",

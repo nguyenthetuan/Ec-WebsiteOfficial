@@ -45,7 +45,7 @@ const RatingStar = ({
               className={
                 isFilled
                   ? "fill-yellow-400 text-yellow-400"
-                  : "text-gray-600 hover:text-yellow-400"
+                  : !readOnly && "text-gray-600 hover:text-yellow-400"
               }
             />
           </button>

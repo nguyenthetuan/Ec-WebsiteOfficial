@@ -53,7 +53,7 @@ export default function AddToCartButton({ productId, className = "" }: Props) {
       <button
         onClick={(e: React.MouseEvent<HTMLButtonElement>) => handleAddToCart(e)}
         disabled={loading}
-        className={`${className} hover-lift press focus-glow ring-0 px-6 py-3 rounded-lg flex items-center justify-center space-x-2 pixel-button font-medium transition-all duration-200
+        className={`${className} w-full hover-lift press focus-glow ring-0 px-6 py-3 rounded-lg flex items-center justify-center space-x-2 pixel-button font-medium transition-all duration-200
     ${
       added
         ? "bg-green-400 text-black"

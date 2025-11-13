@@ -9,7 +9,6 @@ import { bodyDeleteSearchHistory } from "@/types/searchHistory";
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
-    const userId = Number(searchParams.get("userId") || 1);
     const pageIndex = Number(searchParams.get("pageIndex") || 1);
     const pageSize = Number(searchParams.get("pageSize") || 10);
 
@@ -25,7 +24,6 @@ export async function GET(req: Request) {
     const searchKeyword = String(searchParams.get("searchKeyword") || "");
     const searchType = String(searchParams.get("searchType") || "");
     const data = await getSearchHistoryPaging({
-      userId,
       startDate,
       endDate,
       pageIndex,

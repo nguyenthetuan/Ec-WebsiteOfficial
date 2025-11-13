@@ -32,8 +32,14 @@ export const loginUser = createAsyncThunk(
 );
 
 export const logoutUser = createAsyncThunk("auth/logoutUser", async () => {
-  localStorage.removeItem("email");
-  localStorage.removeItem("persist:root");
+  const res = await fetch("/api/auth/logout", {
+    method: "POST",
+  });
+  const data = await res.json();
+
+  if (!res.ok) throw new Error(data.message || "Login failed");
+  window.location.href = "/";
+  return data;
 });
 
 const authSlice = createSlice({

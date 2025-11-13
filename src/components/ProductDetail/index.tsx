@@ -7,16 +7,14 @@ import { getMarketStyle } from "@/utils";
 import { Product } from "@/types/product";
 import { Review } from "@/types/review";
 import RatingStar from "../Common/RatingStar";
-import { useEffect } from "react";
-import Notify from "../Common/Notify";
 import SafeImage from "../UI/SafeImage";
+import ProductReviews from "./ProductReviews";
 
 interface Props {
   product: Product;
-  reviews: Review[];
 }
 
-export default function ProductDetail({ product, reviews }: Props) {
+export default function ProductDetail({ product }: Props) {
   const linkBtn = product ? getMarketStyle(product.Market || "Rakuten") : null;
 
   return (
@@ -91,16 +89,16 @@ export default function ProductDetail({ product, reviews }: Props) {
               </div>
 
               {/* Buttons */}
-              <div className="mt-6 flex flex-col sm:flex-row flex-wrap items-center gap-4">
+              <div className="mt-6 mx-auto md:mx-0 flex flex-col flex-wrap items-center gap-4 w-full max-w-xs">
                 <AddToCartButton productId={product.ID} />
                 {linkBtn && (
                   <a
                     href={product.Link}
                     target="_blank"
-                    className={`${linkBtn.color} hover-lift press focus-glow ring-0 text-black rounded text-sm font-medium transition-all flex items-center space-x-1 pixel-button`}
+                    className={`${linkBtn.color} w-full hover-lift press focus-glow ring-0 text-black rounded text-sm font-medium transition-all flex items-center space-x-1 pixel-button`}
                   >
                     <div
-                      className={`${linkBtn.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-20 h-14`}
+                      className={`${linkBtn.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-full px-2 h-12`}
                     >
                       <Image
                         src={linkBtn.icon}
@@ -112,7 +110,7 @@ export default function ProductDetail({ product, reviews }: Props) {
                     </div>
                   </a>
                 )}
-                <button className="hover-lift press focus-glow ring-0 border border-gray-600 text-white px-6 py-3 rounded-lg hover:border-gray-500 transition-all pixel-button font-medium w-full sm:w-auto">
+                <button className="hover-lift w-full press focus-glow ring-0 border border-gray-600 text-white px-6 py-3 rounded-lg hover:border-gray-500 transition-all pixel-button font-medium">
                   ADD TO WISHLIST
                 </button>
               </div>
@@ -148,60 +146,7 @@ export default function ProductDetail({ product, reviews }: Props) {
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border-2 border-cyan-400/20 rounded-2xl p-6 sm:p-8 space-y-6 backdrop-blur-sm">
-            {reviews.length === 0 ? (
-              <div className="text-center py-10">
-                <p className="text-xl">No review for this product.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* LEFT SUMMARY PANEL */}
-                <div className="lg:col-span-1 bg-white/5 rounded-xl p-5 sm:p-6 space-y-4">
-                  <div className="text-center">
-                    <div className="text-4xl sm:text-5xl font-bold text-white mb-2">
-                      4.8
-                    </div>
-                    <p className="text-sm text-white/60">Based on 4 reviews</p>
-                  </div>
-                  <div className="flex justify-center">
-                    <RatingStar rating={4.8} />
-                  </div>
-                </div>
-
-                {/* RIGHT REVIEWS LIST */}
-                <div className="lg:col-span-2 space-y-4">
-                  {reviews?.map((review, i) => (
-                    <div
-                      key={i}
-                      className="bg-white/5 rounded-xl p-5 sm:p-6 border border-white/5 hover:border-cyan-400/20 transition-colors"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-0 mb-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-full flex items-center justify-center">
-                            <User className="w-5 h-5 text-white" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-white break-all">
-                              {review.UserName}
-                            </p>
-                            <p className="text-xs text-white/50">
-                              {new Date(
-                                review.CreatedDate
-                              ).toLocaleDateString()}
-                            </p>
-                          </div>
-                        </div>
-                        <RatingStar rating={review.Rating} size={18} />
-                      </div>
-                      <p className="text-white/80 leading-relaxed text-sm sm:text-base">
-                        {review.Comment}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          <ProductReviews productId={product.ID} />
         </div>
       </section>
     </main>
