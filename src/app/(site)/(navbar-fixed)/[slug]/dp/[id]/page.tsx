@@ -2,9 +2,6 @@ import { getAllProducts, getProductDetail } from "@/lib/api/products";
 import type { Metadata } from "next";
 import ProductDetail from "@/components/ProductDetail";
 import type { Product } from "@/types/product";
-import { config } from "@/constants/config";
-import { getReviewsByProductId } from "@/lib/api/review";
-import { Review } from "@/types/review";
 
 export const dynamicParams = true;
 export const revalidate = 3600;
@@ -57,10 +54,7 @@ export default async function ProductDetailPage({
   params: { id: string };
 }) {
   const { id } = await params;
-  const token = (await config()).TOKEN;
   const productData = await getProductDetail(id);
-  const reviewData = await getReviewsByProductId(id);
   const product: Product = productData?.Data;
-  const reviews: Review[] = reviewData;
-  return <ProductDetail product={product} reviews={reviews} />;
+  return <ProductDetail product={product} />;
 }

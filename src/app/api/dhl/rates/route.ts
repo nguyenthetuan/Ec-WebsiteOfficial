@@ -1,13 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDHLShippingCost } from "@/lib/api/dhl";
+import { getDHLRates } from "@/lib/api/dhl";
+import { getPlannedShippingDate } from "@/utils";
 
 export async function POST(request: NextRequest) {
   try {
-    const { shippingAddress, productInfo } = await request.json();
+    const body = await request.json();
 
-    const data = await getDHLShippingCost({ shippingAddress, productInfo });
+    const shipperAddress = {
+      OriginPostalCode: "1360082",
+      OriginCityName: "Tokyo",
+      OriginCountryCode: "JP",
+    };
 
-    return NextResponse.json(data, { status: 200 });
+    const data = await getDHLRates({
+      ...body,
+      ...shipperAddress,
+      PlannedShippingDate: getPlannedShippingDate(6),
+    });
+
+    if (!data?.Success) {
+      return NextResponse.json(
+        {
+          error: "Failed to fetch rates data",
+        },
+        { status: 422 }
+      );
+    }
+
+    return NextResponse.json(data.Data?.products, { status: 200 });
   } catch (error: any) {
     return NextResponse.json(
       { error: "Failed to fetch DHL rates", message: error.message },

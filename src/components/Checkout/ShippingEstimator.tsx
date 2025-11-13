@@ -25,19 +25,14 @@ type ShippingEstimatorProps = {
 };
 
 interface RateData {
-  shippingAddress: {
-    postalCode: string;
-    countryCode: string;
-    cityName: string;
-  };
-  productInfo: {
-    weight: number;
-    dimensions: {
-      length: number;
-      width: number;
-      height: number;
-    };
-  };
+  DestinationPostalCode: string;
+  DestinationCityName: string;
+  DestinationCountryCode: string;
+  Weight: number;
+  Length: number;
+  Width: number;
+  Height: number;
+  ProductCode: string;
 }
 
 const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
@@ -109,22 +104,17 @@ export default function ShippingEstimator({
       setRatesError(null);
 
       try {
-        const rateData = await trigger({
-          shippingAddress: {
-            cityName: dest.City || "",
-            postalCode: dest.PostalCode,
-            countryCode: getCountryCode(dest.Country),
-          },
-          productInfo: {
-            weight: Number(productDhl.Weight),
-            dimensions: {
-              length: Number(productDhl.Length),
-              width: Number(productDhl.Width),
-              height: Number(productDhl.Height),
-            },
-          },
+        const ratesData = await trigger({
+          DestinationPostalCode: dest.PostalCode,
+          DestinationCountryCode: getCountryCode(dest.Country),
+          DestinationCityName: dest.City || "",
+          Weight: Number(productDhl.Weight),
+          Length: Number(productDhl.Length),
+          Width: Number(productDhl.Width),
+          Height: Number(productDhl.Height),
+          ProductCode: "P",
         });
-        setRates(rateData);
+        setRates(ratesData[0]);
       } catch {
         setRatesError("Error while getting estimated shipping cost.");
       }

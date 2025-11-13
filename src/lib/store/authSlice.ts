@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import Cookies from "js-cookie";
 
 interface AuthState {
   email: string | null;
@@ -32,8 +33,8 @@ export const loginUser = createAsyncThunk(
 );
 
 export const logoutUser = createAsyncThunk("auth/logoutUser", async () => {
-  localStorage.removeItem("email");
-  localStorage.removeItem("persist:root");
+  Cookies.remove("token");
+  Cookies.remove("userId");
 });
 
 const authSlice = createSlice({
