@@ -15,7 +15,6 @@ const MainSearchInput = () => {
     e.preventDefault();
     if (searchTerm !== "") router.push(`/search?nameSearch=${searchTerm}`);
     const formData = new FormData();
-    formData.append("UserId", "1");
     formData.append("SearchType", "word");
     formData.append("SearchTerm", searchTerm);
     try {

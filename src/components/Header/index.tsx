@@ -7,7 +7,9 @@ import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import AccountDropdown from "./AccountDropdown";
 import axios from "axios";
-
+import useSWR, { mutate } from "swr";
+const fetcher = (url) => axios.get(url).then((res) => res);
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "";
 const Header = () => {
   const [showMenu, setShowMenu] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -20,8 +22,28 @@ const Header = () => {
   const userState = useSelector((state: any) => state.auth);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-
+  const [showHistory, setShowHistory] = useState(false);
   const email = userState?.email;
+  const [searchKeyword, setKeyword] = useState("");
+  const [pageIndex] = useState(1);
+  const pageSize = 10;
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null);
+  const queryString = new URLSearchParams({
+    searchKeyword,
+    pageIndex: pageIndex.toString(),
+    pageSize: pageSize.toString(),
+    searchType,
+    startDate,
+    endDate,
+  }).toString();
+  // ✅ useSWR gọi API có tham số
+  const {
+    data,
+    isLoading,
+    error,
+    mutate: mutateData,
+  } = useSWR(`/api/account/history?${queryString}`, fetcher);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,16 +52,19 @@ const Header = () => {
       case "word":
       case "url": {
         const formData = new FormData();
-        formData.append("UserId", "1");
         formData.append("SearchType", searchType);
         formData.append("SearchTerm", searchQuery);
         try {
           await axios.post("/api/account/history/create", formData);
+          mutateData();
         } catch (err) {
           console.error("Failed to create search history:", err);
         }
-
-        router.push(`/search?nameSearch=${encodeURIComponent(searchQuery)}`);
+        router.push(
+          `/search?nameSearch=${encodeURIComponent(
+            searchQuery
+          )}&searchType=${searchType}`
+        );
         break;
       }
       default:
@@ -97,9 +122,150 @@ const Header = () => {
       case "url":
         setSearchType("url");
         setShowSearchType(false);
+        router.push(`/search/url`);
         break;
       default:
         break;
+    }
+  };
+
+  const handleSearch = async (item) => {
+    if (item.SearchTerm !== "") {
+      const type = item.SearchType;
+      switch (type) {
+        case "word":
+        case "url":
+          router.push(
+            `/search?nameSearch=${item.SearchTerm}&searchType=${type}`
+          );
+          break;
+        case "category":
+          router.push(`/search?categoryId=${item.SearchTerm}`);
+          break;
+        case "image":
+          try {
+            const imageUrl = `${BASE_URL}${item.SearchTerm}`;
+            const urlWithTimestamp = `${imageUrl}?t=${Date.now()}`;
+            const response = await fetch(urlWithTimestamp, {
+              cache: "no-cache",
+            });
+
+            if (!response.ok) {
+              throw new Error(`Failed to fetch image: ${response.status}`);
+            }
+            const blob = await response.blob();
+            const fileName = item.SearchTerm.split("/").pop() || "image.jpg";
+            const file = new File([blob], fileName, {
+              type: blob.type || "image/jpeg",
+            });
+            localStorage.removeItem("searchImageData");
+            localStorage.removeItem("searchImageFile");
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const base64String = reader.result as string;
+              localStorage.setItem("searchImageData", base64String);
+              localStorage.setItem(
+                "searchImageFile",
+                JSON.stringify({
+                  name: file.name,
+                  type: file.type,
+                  size: file.size,
+                })
+              );
+              router.push(`/search?searchType=photo`);
+            };
+            reader.onerror = () => {
+              console.error("Error reading file");
+              router.push(`/search?searchType=photo`);
+            };
+            reader.readAsDataURL(file);
+          } catch (error) {
+            console.error("Error loading image:", error);
+            // Vẫn router để user có thể thử lại
+            router.push(`/search?searchType=photo`);
+          }
+          break;
+        default:
+          break;
+      }
+    }
+  };
+
+  const deleteSearchHistory = async (id) => {
+    // 🔹 Xoá ngay trên UI trước
+    mutate(
+      `/api/account/history?${queryString}`,
+      (data) => {
+        if (!data?.data?.Data?.data) return data;
+        return {
+          ...data,
+          data: {
+            ...data.data,
+            Data: {
+              ...data.data.Data,
+              data: data.data.Data.data.filter((x) => x.ID !== id),
+            },
+          },
+        };
+      },
+      false // Không fetch lại ngay
+    );
+
+    // 🔹 Gọi API thật sự ở background
+    try {
+      const res = await axios.post("/api/account/history", { ids: [id] });
+      if (res.status !== 200) {
+        // Nếu API fail → rollback UI
+        mutate(`/api/account/history?${queryString}`);
+      }
+    } catch (error) {
+      console.error("Delete error:", error);
+      // rollback nếu lỗi
+      mutate(`/api/account/history?${queryString}`);
+    }
+  };
+
+  const viewAllHistory = () => {
+    router.push(`/account/history`);
+    setShowHistory(false);
+  };
+
+  const handDeleteAll = async () => {
+    try {
+      mutate(
+        `/api/account/history?${queryString}`,
+        (currentData: any) => {
+          if (
+            !currentData ||
+            !currentData.data ||
+            !currentData.data.Data ||
+            !currentData.data.Data.data
+          ) {
+            return currentData;
+          }
+          return {
+            ...currentData,
+            data: {
+              ...currentData.data,
+              Data: {
+                ...currentData.data.Data,
+                data: [],
+              },
+            },
+          };
+        },
+        false
+      );
+      const res = await axios.post("/api/account/history/delete");
+      if (res.status === 200) {
+        mutate(
+          `/api/account/history?${queryString}`,
+          { data: { Data: { data: [] } } }, // cập nhật dữ liệu thành rỗng
+          false
+        );
+      }
+    } catch (err) {
+      mutate(`/api/account/history?${queryString}`);
     }
   };
 
@@ -206,9 +372,20 @@ const Header = () => {
                   )}
                 </div>
 
-                <form onSubmit={handleSubmit} className="flex-1">
+                <form className="flex-1">
                   <div className="flex">
                     <input
+                      disabled={
+                        searchType === "category" || searchType === "photo"
+                      }
+                      onFocus={() => {
+                        if (searchType === "word" || searchType === "url") {
+                          setShowHistory(true);
+                        }
+                      }}
+                      onBlur={() => {
+                        setShowHistory(false);
+                      }}
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
@@ -216,7 +393,10 @@ const Header = () => {
                       className="h-10 flex-1 px-4 bg-white/10 border-y border-r border-l-0 border-white/20 text-white text-sm placeholder-white/40 focus-glow ring-0 rounded-r-none"
                     />
                     <button
-                      type="submit"
+                      onClick={handleSubmit}
+                      disabled={
+                        searchType === "category" || searchType === "photo"
+                      }
                       className="h-10 px-4 inline-flex items-center justify-center bg-gradient-to-r from-cyan-500 to-blue-500 text-black rounded-r-lg hover:from-cyan-400 hover:to-blue-400 transition-all"
                     >
                       <svg
@@ -236,6 +416,201 @@ const Header = () => {
                       </svg>
                     </button>
                   </div>
+                  {showHistory && (
+                    <div className="absolute top-full left-0 right-0 mt-2 bg-black/90 border border-white/20 rounded-lg shadow-xl backdrop-blur-sm z-50 overflow-hidden ">
+                      <div className="px-4 py-3 border-b border-white/10 bg-white/5">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-2">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              className="lucide lucide-clock w-4 h-4 text-cyan-400"
+                            >
+                              <circle cx="12" cy="12" r="10"></circle>
+                              <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            <span className="text-sm font-medium text-white">
+                              Recent searches
+                            </span>
+                          </div>
+                          <button
+                            className="p-1 hover:bg-white/10 rounded transition-colors"
+                            aria-label="Close suggestions"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              className="lucide lucide-x w-4 h-4 text-white/60"
+                            >
+                              <path d="M18 6 6 18"></path>
+                              <path d="m6 6 12 12"></path>
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                      <div className="max-h-80 overflow-y-auto">
+                        {data?.data?.Data?.data?.map((item) => (
+                          <div
+                            onMouseDown={(e) => e.preventDefault()} // chỉ ngăn mất focus khi click item
+                            onClick={() => handleSearch(item)} // xử lý search
+                            key={item.ID}
+                            role="option"
+                            className="w-full px-4 py-3 cursor-pointer transition-colors border-b border-white/5 last:border-b-0 hover:bg-white/10"
+                          >
+                            <div className="flex space-x-3">
+                              <div className="flex-shrink-0">
+                                <span
+                                  className="text-lg"
+                                  role="img"
+                                  aria-label={item.SearchType}
+                                >
+                                  {item.SearchType === "image" ? "📸" : "📝"}
+                                </span>
+                              </div>
+
+                              {/* Thông tin nội dung */}
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center space-x-2 mb-1">
+                                  <span className="text-xs font-medium text-cyan-400 uppercase">
+                                    {item.SearchType === "image"
+                                      ? "Image Search"
+                                      : item.SearchType === "url"
+                                      ? "Url Search"
+                                      : "Word Search"}
+                                  </span>
+                                </div>
+                                <div className="text-sm text-white font-medium truncate">
+                                  {item.SearchTerm}
+                                </div>
+                                <div className="text-xs text-white/50">
+                                  {new Date(item.SearchDate).toLocaleDateString(
+                                    "en-US"
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Nút xóa */}
+                              <div className="flex-shrink-0 flex items-center space-x-1">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation(); // tránh mất focus / đóng popup
+                                    deleteSearchHistory(item.ID);
+                                  }}
+                                  className="p-5 rounded transition-colors hover:bg-white/10 text-white/60 hover:text-red-400"
+                                  aria-label="Delete search"
+                                  title="Delete this search"
+                                >
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    className="lucide lucide-trash2 w-3 h-3"
+                                  >
+                                    <path d="M3 6h18"></path>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                    <line
+                                      x1="10"
+                                      x2="10"
+                                      y1="11"
+                                      y2="17"
+                                    ></line>
+                                    <line
+                                      x1="14"
+                                      x2="14"
+                                      y1="11"
+                                      y2="17"
+                                    ></line>
+                                  </svg>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="px-4 py-3 border-t border-white/10 bg-white/5 space-y-2">
+                        <button
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => viewAllHistory()} // xử lý search
+                          role="option"
+                          aria-selected="false"
+                          className="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-white/80 hover:bg-white/10 hover:text-cyan-400"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            className="lucide lucide-external-link w-4 h-4"
+                          >
+                            <path d="M15 3h6v6"></path>
+                            <path d="M10 14 21 3"></path>
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                          </svg>
+                          <span>View all history</span>
+                        </button>
+                        <div
+                          onMouseDown={(e) => e.preventDefault()} // chỉ ngăn mất focus khi click item
+                        >
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handDeleteAll();
+                            }} // xử lý search
+                            role="option"
+                            aria-selected="false"
+                            className="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-white/60 hover:bg-white/10 hover:text-red-400"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              className="lucide lucide-trash2 w-4 h-4"
+                            >
+                              <path d="M3 6h18"></path>
+                              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                              <line x1="10" x2="10" y1="11" y2="17"></line>
+                              <line x1="14" x2="14" y1="11" y2="17"></line>
+                            </svg>
+                            <span>Clear all</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </form>
               </div>
             </div>
@@ -378,7 +753,7 @@ const Header = () => {
                   {showDropdown && (
                     <div
                       ref={dropdownRef}
-                      onClick={(e) => e.stopPropagation()}
+                      // onClick={(e) => e.stopPropagation()}
                       className="absolute right-0 mt-2"
                     >
                       <AccountDropdown />

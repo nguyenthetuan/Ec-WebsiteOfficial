@@ -1,7 +1,7 @@
 import request from "@/service/request";
+import { config } from "@/constants/config";
 
 interface GetSearchHistorParams {
-  userId: number;
   startDate: string | null;
   endDate: string | null;
   pageIndex: number;
@@ -12,7 +12,6 @@ interface GetSearchHistorParams {
 
 const BASE_PATH = "api/SearchHistory";
 export async function getSearchHistoryPaging({
-  userId,
   startDate,
   endDate,
   pageIndex,
@@ -20,8 +19,9 @@ export async function getSearchHistoryPaging({
   searchKeyword,
   searchType,
 }: GetSearchHistorParams) {
+  const userIdCookies: any = (await config()).USER_ID;
   const params: Record<string, any> = {
-    userId,
+    userId: userIdCookies,
     pageIndex,
     pageSize,
   };
@@ -47,9 +47,9 @@ export async function deleteSearchHistory({ Ids }: any) {
 
 export async function createSearchHistory(params) {
   const url = `/api/SearchHistory/createSearchHistory`;
-
+  const userId: any = (await config()).USER_ID;
   const formData = new FormData();
-  formData.append("UserId", params.UserId);
+  formData.append("UserId", userId);
   formData.append("SearchType", params.SearchType);
   formData.append("SearchTerm", params.SearchTerm);
   if (params.ImageFile) {
@@ -61,4 +61,10 @@ export async function createSearchHistory(params) {
       "Content-Type": "multipart/form-data",
     },
   });
+}
+
+export async function deleteAllHistory() {
+  const userId: any = (await config()).USER_ID;
+  const url = `${BASE_PATH}/DeleteSearchHistoriesByUser?userId=${userId}`;
+  return await request.post(url);
 }

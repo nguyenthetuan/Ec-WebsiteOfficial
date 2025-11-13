@@ -1,12 +1,14 @@
 "use client";
 import axios from "axios";
 import { useCallback, useMemo, useState } from "react";
-import useSWR, { mutate } from "swr";
+import useSWR, { mutate as globalMutate } from "swr";
 import TableHistory from "./compoents/TableHistory";
 import moment from "moment";
 import SearchButtons from "./compoents/SearchButton";
 import * as XLSX from "xlsx";
 import Loading from "@/components/UI/Loading";
+const HEADER_HISTORY_KEY_WORD = `/api/account/history?searchKeyword=&pageIndex=1&pageSize=10&searchType=word&startDate=null&endDate=null`;
+const HEADER_HISTORY_KEY_URL = `/api/account/history?searchKeyword=&pageIndex=1&pageSize=10&searchType=url&startDate=null&endDate=null`;
 
 const fetcher = (url) => axios.get(url).then((res) => res);
 const HistoryPage = () => {
@@ -16,7 +18,6 @@ const HistoryPage = () => {
   const pageSize = 10;
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
-  const [userId, setUserId] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [lastSelectedIndex, setLastSelectedIndex] = useState<string | null>(
     null
@@ -67,10 +68,7 @@ const HistoryPage = () => {
 
   const handDeleteAll = async () => {
     try {
-      const ids = data?.data?.Data?.data?.map((item) => item.ID);
-      const res = await axios.post("/api/account/history", {
-        ids: ids,
-      });
+      const res = await axios.post("/api/account/history/delete");
       if (res.status === 200) {
         resetSelect();
         await mutateData(); // ✅ refresh lại danh sách
@@ -95,7 +93,6 @@ const HistoryPage = () => {
     searchType,
     startDate,
     endDate,
-    userId: userId.toString(),
   }).toString();
   // ✅ useSWR gọi API có tham số
   const {
@@ -137,6 +134,8 @@ const HistoryPage = () => {
       });
       if (res.status === 200) {
         resetSelect();
+        globalMutate(HEADER_HISTORY_KEY_WORD);
+        globalMutate(HEADER_HISTORY_KEY_URL);
         await mutateData(); // ✅ refresh lại danh sách
       } else {
         alert("Failed to delete items.");
