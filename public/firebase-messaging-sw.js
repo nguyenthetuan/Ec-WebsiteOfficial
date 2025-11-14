@@ -27,6 +27,16 @@ messaging.onBackgroundMessage((payload) => {
   };
 
   self.registration.showNotification(notificationTitle, notificationOptions);
+
+  // Broadcast payload to all open clients so UI can update in real time
+  self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+    for (const client of clients) {
+      client.postMessage({
+        type: 'FCM_BACKGROUND_MESSAGE',
+        payload,
+      });
+    }
+  });
 });
 
 // Handle notification click

@@ -7,6 +7,10 @@ export interface Location {
   State: string;
   Country: string;
   PostalCode: string;
+  FullName?: string;
+  Email?: string;
+  Phone?: string;
+  PhoneNumber?: string;
   CreatedDate: string;
   CreatedBy: number;
   ModifiedDate: string;

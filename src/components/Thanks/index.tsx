@@ -7,7 +7,7 @@ import axios from "axios";
 import { CheckCircle, Copy } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import useSWR from "swr";
 
 const fetcher = async (url: string) => {
@@ -18,9 +18,72 @@ const fetcher = async (url: string) => {
 export default function Thanks() {
   const searchParams = useSearchParams();
   const orderCode = searchParams.get("orderCode");
+  const [isProcessingConsolidation, setIsProcessingConsolidation] = useState(false);
+  const [consolidationError, setConsolidationError] = useState<string | null>(null);
+
+  // Xử lý consolidation order nếu có trong sessionStorage
+  useEffect(() => {
+    const processConsolidation = async () => {
+      const pendingDataStr = sessionStorage.getItem("pendingConsolidation");
+      
+      if (!pendingDataStr) return; // Không phải consolidation order
+
+      setIsProcessingConsolidation(true);
+      
+      try {
+        const pendingData = JSON.parse(pendingDataStr);
+        const {
+          warehouseItemIds,
+          totalCombineShippingCost,
+          trackingNumber,
+          shippingAddressId,
+          paymentMethod,
+        } = pendingData;
+
+        // Gọi API combine-orders để xác nhận đơn hàng
+        const response = await axios.post(
+          `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/combine-orders`,
+          {
+            UserId: 7, // TODO: Get from auth context
+            WarehouseItemIds: warehouseItemIds,
+            TotalCombineShippingCost: totalCombineShippingCost,
+            TrackingNumber: trackingNumber,
+            ShippingAddressId: shippingAddressId,
+            PaymentMethod: paymentMethod,
+          },
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (!response.data?.Success) {
+          setConsolidationError(response.data?.Message || "Failed to complete order");
+          return;
+        }
+
+        // Xóa sessionStorage sau khi thành công
+        sessionStorage.removeItem("pendingConsolidation");
+
+        // Reload page để fetch order mới với orderCode từ response
+        const newOrderCode = response.data.Data?.OrderCode || orderCode;
+        if (newOrderCode && newOrderCode !== orderCode) {
+          window.location.href = `/thanks?orderCode=${newOrderCode}`;
+        }
+      } catch (err: any) {
+        console.error("Consolidation completion error:", err);
+        setConsolidationError(err.response?.data?.Message || "An error occurred");
+      } finally {
+        setIsProcessingConsolidation(false);
+      }
+    };
+
+    processConsolidation();
+  }, [orderCode]);
 
   const { data, error, isLoading } = useSWR(
-    `/api/order?orderCode=${orderCode}`,
+    orderCode ? `/api/order?orderCode=${orderCode}` : null,
     fetcher,
     {
       revalidateOnFocus: false,
@@ -28,10 +91,15 @@ export default function Thanks() {
     }
   );
 
-  if (isLoading)
+  if (isLoading || isProcessingConsolidation)
     return (
       <div className="flex items-center justify-center h-[50vh]">
-        <Loading />
+        <div className="text-center">
+          <Loading />
+          {isProcessingConsolidation && (
+            <p className="text-white/70 mt-4">Processing your consolidation order...</p>
+          )}
+        </div>
       </div>
     );
 
@@ -58,6 +126,19 @@ export default function Thanks() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
       <div className="backdrop-blur-sm rounded-2xl shadow-lg p-8 text-center bg-black/30 border border-white/10">
+        {/* Error Message nếu consolidation fail */}
+        {consolidationError && (
+          <div className="mb-6 p-4 bg-red-500/20 border border-red-500/30 rounded-lg">
+            <p className="text-red-400">{consolidationError}</p>
+            <button
+              onClick={() => window.location.href = "/account/warehouse"}
+              className="mt-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600"
+            >
+              Back to Warehouse
+            </button>
+          </div>
+        )}
+
         {/* Success Icon */}
         <CheckCircle className="w-24 h-24 text-green-400 mx-auto mb-6 animate-bounce" />
 

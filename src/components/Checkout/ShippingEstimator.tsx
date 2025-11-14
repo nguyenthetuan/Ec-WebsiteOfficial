@@ -35,6 +35,10 @@ interface RateData {
   ProductCode: string;
 }
 
+
+// console.log("productId", ShippingEstimatorProps.productId);
+
+
 const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
 const postDHLRates = (url: string, { arg }: { arg: RateData }) =>
   axios.post(url, arg).then((res) => res.data);
@@ -54,6 +58,28 @@ export default function ShippingEstimator({
   const [ratesError, setRatesError] = useState<string | null>(null);
   const [selectedRate, setSelectedRate] = useState<any>(null);
 
+  // useEffect(() => {
+  //   const loadProductDhl = async () => {
+  //     if (!productId) return;
+  //     const data: any = await getDHLDetails(String(productId));
+
+    
+  //     const detail = (data && (data.Data?.Data || data.Data || data)) || null;
+  //     console.log(detail);
+  //     if (detail) {
+  //       setProductDhl({
+  //         Weight: detail.Weight ,
+  //         Length: detail.Length ,
+  //         Width: detail.Width ,
+  //         Height: detail.Height,
+  //       });
+  //     } else {
+  //       setProductDhl(null);
+  //     }
+  //   };
+  //   loadProductDhl();
+  // }, [productId]);
+
   const [productDhl, setProductDhl] = useState({
     Weight: 1,
     Length: 1,
@@ -65,6 +91,18 @@ export default function ShippingEstimator({
     "/api/location/by-user",
     fetcher
   );
+  const {data: dhlData, isLoading: dhlDataIsLoading} = useSWR(
+    `/api/product/dhl-detail?id=${productId}`,
+    fetcher
+  );
+  // const cannang = async () => {
+  //   const data = await getDHLDetails(String(productDhl?.ID));
+  //   const detail = (data && (data.Data?.Data || data.Data || data)) || null;
+  //   console.log(detail);
+  //   if (detail) {
+  //     setProductDhl(detail);
+  //   }
+  // }
 
   const { data: dhlDetail, isLoading: dhlDetailIsLoading } = useSWR(
     productId ? `/api/product/dhl-detail?id=${productId}` : null,
@@ -86,6 +124,7 @@ export default function ShippingEstimator({
     const defaultLoc = sorted.find((l) => l.IsDefault) || sorted[0];
     if (defaultLoc) setSelectedLocationId(String(defaultLoc.ID));
   }, [locData]);
+  console.log("DATA: ", productDhl.Data);
 
   useEffect(() => {
     if (!dhlDetail || !dhlDetail.Data) return;
@@ -122,6 +161,12 @@ export default function ShippingEstimator({
 
     if (selectedLocationId && locations.length > 0) fetchRates();
   }, [selectedLocationId, locations, productDhl, trigger]);
+
+  useEffect(() => {
+    if (dhlData) {
+      setProductDhl(dhlData);
+    }
+  }, [dhlData]);
 
   return (
     <div className="w-full max-w-3xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl mx-auto my-4 sm:my-6 overflow-hidden">

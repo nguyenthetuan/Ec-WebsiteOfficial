@@ -49,7 +49,10 @@ const authSlice = createSlice({
     logout: (state) => {
       state.email = null;
       state.token = null;
+      state.userId = null;
       localStorage.removeItem("email");
+      localStorage.removeItem("token");
+      localStorage.removeItem("userId");
     },
   },
   extraReducers: (builder) => {
@@ -62,7 +65,16 @@ const authSlice = createSlice({
         state.loading = false;
         state.email = action.payload.email;
         state.token = action.payload.token;
+        state.userId = action.payload.userId
+          ? String(action.payload.userId)
+          : null;
         localStorage.setItem("email", action.payload.email);
+        if (action.payload.token) {
+          localStorage.setItem("token", action.payload.token);
+        }
+        if (action.payload.userId) {
+          localStorage.setItem("userId", String(action.payload.userId));
+        }
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
@@ -72,6 +84,9 @@ const authSlice = createSlice({
         state.email = null;
         state.token = null;
         state.userId = null;
+        localStorage.removeItem("email");
+        localStorage.removeItem("token");
+        localStorage.removeItem("userId");
       });
   },
 });

@@ -14,6 +14,7 @@ export async function GET(req: Request) {
     }
 
     const data = await getDHLDetails(id);
+    console.log("data", data);
 
     if (!data) {
       return NextResponse.json(

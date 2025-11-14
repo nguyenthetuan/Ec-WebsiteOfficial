@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createDHLShipment, getDHLTracking } from '@/lib/api/dhl';
+import { createDHLShipment } from '@/lib/api/dhl';
 import { DHLShipmentRequest } from '@/types/dhl';
 
 export async function POST(request: NextRequest) {

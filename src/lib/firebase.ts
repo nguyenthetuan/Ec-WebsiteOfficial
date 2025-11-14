@@ -29,20 +29,47 @@ export const requestFCMToken = async (): Promise<string | null> => {
     return null;
   }
 
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
+    console.error('Service worker not supported in this environment');
+    return null;
+  }
+
   try {
     const permission = await Notification.requestPermission();
-    
-    if (permission === 'granted') {
-      const token = await getToken(messaging, {
-        vapidKey: 'BET18T0Lt_zKa7yqGlvBS1jFQg0ZlMToofazehluyYAAu0oDDDcdTtiXHeQlwnWhmXUSqfCPXGb6gGuyx6mTNvc'
-      });
-      
-      console.log('FCM Token:', token);
-      return token;
-    } else {
-      console.log('Notification permission denied');
+    if (permission !== 'granted') {
+      console.warn('Notification permission denied');
       return null;
     }
+
+    let registration: ServiceWorkerRegistration | undefined =
+      await navigator.serviceWorker.getRegistration('/firebase-messaging-sw.js');
+
+    if (!registration) {
+      try {
+        registration = await navigator.serviceWorker.register(
+          '/firebase-messaging-sw.js',
+          { scope: '/' }
+        );
+      } catch (swError) {
+        console.error('Failed to register service worker:', swError);
+        return null;
+      }
+    }
+
+    try {
+      await navigator.serviceWorker.ready;
+    } catch (readyError) {
+      console.error('Service worker not ready:', readyError);
+      return null;
+    }
+
+    const token = await getToken(messaging, {
+      vapidKey: 'BET18T0Lt_zKa7yqGlvBS1jFQg0ZlMToofazehluyYAAu0oDDDcdTtiXHeQlwnWhmXUSqfCPXGb6gGuyx6mTNvc',
+      serviceWorkerRegistration: registration,
+    });
+
+    console.log('FCM Token:', token);
+    return token;
   } catch (error) {
     console.error('Error getting FCM token:', error);
     return null;
@@ -50,16 +77,18 @@ export const requestFCMToken = async (): Promise<string | null> => {
 };
 
 // Function to listen for foreground messages
-export const onMessageListener = () =>
-  new Promise((resolve) => {
-    if (!messaging) {
-      console.error('Firebase messaging not initialized');
-      return;
-    }
-    
-    onMessage(messaging, (payload) => {
-      console.log('Message received in foreground:', payload);
-      resolve(payload);
-    });
+// This sets up a continuous listener that calls the callback for each message
+// Note: onMessage doesn't return an unsubscribe function, it sets up a permanent listener
+export const onMessageListener = (callback: (payload: any) => void) => {
+  if (!messaging) {
+    console.error('Firebase messaging not initialized');
+    return;
+  }
+  
+  // onMessage sets up a permanent listener that will call the callback for each message
+  onMessage(messaging, (payload) => {
+    console.log('Message received in foreground:', payload);
+    callback(payload);
   });
+};
 

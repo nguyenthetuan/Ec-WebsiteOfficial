@@ -2,22 +2,9 @@
 
 import Loading from "@/components/UI/Loading";
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
-
-type Address = {
-  ID: number;
-  UserId: number;
-  Address1: string;
-  Address2: string;
-  City: string;
-  State: string;
-  Country: string;
-  PostalCode: string;
-  IsDefault: boolean;
-  CreatedDate: string;
-  ModifiedDate: string;
-};
+import { Location } from "@/types/location";
 
 const fetcher = async (url: string) => {
   const res = await axios.get(url);
@@ -25,39 +12,54 @@ const fetcher = async (url: string) => {
 };
 
 interface SelectAddressProps {
-  onSelect?: (address: Address) => void;
+  addresses?: Location[];
+  onSelect?: (address: Location) => void;
   selectedAddressId?: number | null;
 }
 
 const SelectAddress: React.FC<SelectAddressProps> = ({
+  addresses,
   onSelect,
   selectedAddressId,
 }) => {
-  const { data, isLoading, error } = useSWR("/api/location/by-user", fetcher);
+  const shouldFetch = !Array.isArray(addresses);
+  const { data, isLoading, error } = useSWR(
+    shouldFetch ? "/api/location/by-user" : null,
+    fetcher
+  );
+  const addressList: Location[] = useMemo(() => {
+    if (Array.isArray(addresses)) {
+      return addresses;
+    }
+    return Array.isArray(data) ? data : data?.data || [];
+  }, [addresses, data]);
+
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  const handleSelect = (address: Address) => {
+  const handleSelect = (address: Location) => {
     setSelectedId(address.ID);
     onSelect?.(address);
   };
 
   useEffect(() => {
-    if (!data || data.length === 0) return;
+    if (!addressList || addressList.length === 0) return;
 
     if (selectedAddressId) {
       setSelectedId(selectedAddressId);
-      return;
     }
 
     if (selectedId === null) {
-      const defaultAddress = data.find((a) => a.IsDefault);
-      const selected = defaultAddress || data[0];
+      const defaultAddress = addressList.find((a) => a.IsDefault);
+      const selected = defaultAddress || addressList[0];
+      if (!selected) {
+        return;
+      }
       setSelectedId(selected.ID);
       onSelect?.(selected);
     }
-  }, [data, selectedAddressId]);
+  }, [addressList, selectedAddressId, selectedId, onSelect]);
 
-  if (isLoading) {
+  if (shouldFetch && isLoading) {
     return (
       <div className="flex justify-center items-center py-8">
         <Loading />
@@ -65,7 +67,7 @@ const SelectAddress: React.FC<SelectAddressProps> = ({
     );
   }
 
-  if (error) {
+  if (shouldFetch && error) {
     return (
       <div className="text-red-400 bg-red-500/10 border border-red-500/30 p-4 rounded-lg text-sm">
         Failed to load addresses. Please try again later.
@@ -73,7 +75,7 @@ const SelectAddress: React.FC<SelectAddressProps> = ({
     );
   }
 
-  if (!data || data.length === 0) {
+  if (!addressList || addressList.length === 0) {
     return (
       <div className="text-center text-white/60 py-6">
         No saved addresses found. Please add one first.
@@ -88,7 +90,7 @@ const SelectAddress: React.FC<SelectAddressProps> = ({
       </h2>
 
       <div className="space-y-3">
-        {data.map((addr: Address) => {
+        {addressList.map((addr: Location) => {
           const isSelected = selectedId === addr.ID;
           return (
             <button
