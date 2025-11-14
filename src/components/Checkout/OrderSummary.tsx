@@ -11,6 +11,7 @@ import { Checkout, OrderSummaryProps } from "@/types/order";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import { setNotifyMessage } from "@/lib/store/notifySlice";
+import Image from "next/image";
 
 const paymentOptions = [
   {
@@ -47,7 +48,7 @@ const OrderSummary = ({
   const dispatch = useDispatch();
   const [rates, setRates] = useState<any[]>([]);
   const [selectedRate, setSelectedRate] = useState<any>(null);
-  const [selectedPayment, setSelectedPayment] = useState("COD");
+  const [selectedPayment, setSelectedPayment] = useState("Paypal");
   const [estimatorData, setEstimatorData] = useState({
     weight: 0,
     length: 0,
@@ -162,7 +163,7 @@ const OrderSummary = ({
             <div className="flex justify-between items-center">
               <span className="text-white/70">Paypal</span>
               <span className="font-bold text-white">
-                ${product.Price.toFixed(2) || "0.00"}
+                ¥{product.Price.toFixed(2) || "0.00"}
               </span>
             </div>
           )}
@@ -302,8 +303,8 @@ const OrderSummary = ({
             )}
             <div className="flex justify-between items-center text-xl font-bold">
               <span className="text-white">Total</span>
-              <span className="neo-gradient pixel-font">
-                $
+              <span className="neo-gradient pixel-font tracking-widest">
+                ¥
                 {Number(
                   (product.Price || 0) +
                     (selectedRate &&
@@ -325,42 +326,23 @@ const OrderSummary = ({
           <h3 className="text-xl font-bold text-white pixel-font">
             Payment Method
           </h3>
-          <div className="grid gap-3 md:grid-cols-3">
-            {paymentOptions.map(({ key, icon, title, description }) => {
-              const isActive = selectedPayment === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setSelectedPayment(key)}
-                  className={`rounded-xl border px-4 py-3 text-left transition-all hover:border-cyan-400/60 hover:bg-white/10 ${
-                    isActive
-                      ? "border-cyan-400 bg-cyan-500/10 text-white"
-                      : "border-white/15 bg-white/5 text-white/80"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-lg">{icon}</span>
-                    {isActive && (
-                      <span className="text-xs font-semibold text-cyan-200">
-                        Selected
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-2 text-sm font-semibold text-white">
-                    {title}
-                  </div>
-                  <div className="text-xs text-white/60">{description}</div>
-                </button>
-              );
-            })}
-          </div>
 
           {selectedPayment === "Paypal" ? (
             <div className="space-y-3">
               <div className="rounded-lg border border-yellow-400/40 bg-yellow-500/10 p-3 text-sm text-white/80">
                 Secure payment with PayPal. Click "Checkout" button below to
                 proceed to PayPal payment page.
+              </div>
+              <div className="rounded-md bg-gradient-to-r from-[#FFC439] to-[#FFB000] p-[2px] transition-all shadow-md">
+                <div className="rounded-md py-2 px-4 flex items-center justify-center">
+                  <Image
+                    src="/images/payment/paypal.png"
+                    alt="Paypal icon"
+                    width={200}
+                    height={50}
+                    className="h-[40px] w-[200px] object-contain"
+                  />
+                </div>
               </div>
             </div>
           ) : selectedPayment === "CreditCard" ? (

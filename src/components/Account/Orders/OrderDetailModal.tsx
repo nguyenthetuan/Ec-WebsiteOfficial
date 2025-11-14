@@ -210,7 +210,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
             <div>
               <p className="text-white/60 text-sm">Total</p>
               <p className="font-bold text-white">
-                ¥{order.GrandTotal.toLocaleString()}
+                ¥{order.TotalAmount.toLocaleString()}
               </p>
             </div>
           </div>
