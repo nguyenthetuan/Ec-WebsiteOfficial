@@ -13,7 +13,7 @@ import CartItem from "./CartItem";
 import Loading from "../UI/Loading";
 import { ArrowLeft } from "lucide-react";
 
-export default function Cart({ userId }: { userId: number }) {
+export default function Cart() {
   const dispatch = useDispatch<AppDispatch>();
   const { Products, TotalItems, status } = useSelector(
     (state: RootState) => state.cart
@@ -69,14 +69,6 @@ export default function Cart({ userId }: { userId: number }) {
       <div className="flex items-center justify-center pt-20">
         <Loading />
       </div>
-    );
-  }
-
-  if (status === "failed") {
-    return (
-      <p className="text-center py-20 text-red-400">
-        Failed to load your cart. Please try again.
-      </p>
     );
   }
 

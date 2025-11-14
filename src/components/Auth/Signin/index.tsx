@@ -1,6 +1,7 @@
 "use client";
 
 import { loginUser } from "@/lib/store/authSlice";
+import { fetchCart } from "@/lib/store/cartSlice";
 import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -19,7 +20,9 @@ const Signin = () => {
     const result = await dispatch(loginUser({ email, password }));
 
     if (result.meta.requestStatus === "fulfilled") {
-      router.push("/");
+      await dispatch(fetchCart())
+        .unwrap()
+        .then(() => router.push("/"));
     }
   };
 
