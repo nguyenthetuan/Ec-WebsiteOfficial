@@ -14,6 +14,7 @@ export default function PayPalCallback() {
     const paymentId = searchParams.get("paymentId");
     const token = searchParams.get("token");
     const payerId = searchParams.get("PayerID");
+    const paymentType = searchParams.get("type"); // warehouse_bill, consolidation, hoặc null (order payment)
 
     // Xác định trạng thái thanh toán
     if (paymentStatus === "success" || (token && payerId)) {
@@ -27,6 +28,7 @@ export default function PayPalCallback() {
             type: "PAYPAL_PAYMENT_SUCCESS",
             orderCode: orderCode || "",
             paymentId: paymentId || token,
+            paymentType: paymentType || "",
           },
           window.location.origin
         );
@@ -36,10 +38,15 @@ export default function PayPalCallback() {
           window.close();
         }, 2000);
       } else {
-        // Nếu không phải popup (redirect trực tiếp), redirect thẳng về thanks page
-        // Thanks page sẽ tự động xử lý consolidation order nếu có
+        // Nếu không phải popup (redirect trực tiếp), xử lý redirect theo payment type
         setTimeout(() => {
-          window.location.href = `/thanks?orderCode=${orderCode || ""}`;
+          if (paymentType === "warehouse_bill" || paymentType === "consolidation") {
+            // Redirect về trang warehouse khi thanh toán warehouse bill hoặc consolidation
+            window.location.href = "/account/warehouse?payment=success";
+          } else {
+            // Redirect về thanks page cho order payment thông thường
+            window.location.href = `/thanks?orderCode=${orderCode || ""}`;
+          }
         }, 2000);
       }
     } else if (paymentStatus === "cancelled" || searchParams.get("cancelled") === "true") {

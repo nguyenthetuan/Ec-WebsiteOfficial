@@ -192,12 +192,31 @@ export default function WarehouseInventory() {
     setSelectedItems(selectedItemsData);
   };
 
+  const { totalWeight, totalChargeableWeight, totalVolumetricWeight } = useMemo(() => {
+    const weight = selectedItems.reduce((sum, item) => sum + (item?.Weight || 0), 0);
+    const chargeable = selectedItems.reduce(
+      (sum, item) => sum + (item?.ChargeableWeight || 0),
+      0
+    );
+    const volumetric = Math.max(weight, chargeable);
+
+    return {
+      totalWeight: weight,
+      totalChargeableWeight: chargeable,
+      totalVolumetricWeight: volumetric,
+    };
+  }, [selectedItems]);
+
   return (
     <>
       <ConsolidationShipment
+        
         isOpen={showConsolidation}
         onClose={() => setShowConsolidation(false)}
         selectedItems={selectedItems}
+        totalWeight={totalWeight}
+        totalChargeableWeight={totalChargeableWeight}
+        totalVolumetricWeight={totalVolumetricWeight}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
         <div className="mb-8">
