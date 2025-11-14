@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import Loading from "../UI/Loading";
 import { decreaseTotalItems } from "@/lib/store/cartSlice";
@@ -12,6 +12,8 @@ import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import { setNotifyMessage } from "@/lib/store/notifySlice";
 import Image from "next/image";
+import { DHLShipmentRequest } from "@/types/dhl";
+import { getCountryCode } from "@/utils";
 
 const paymentOptions = [
   {
@@ -56,6 +58,7 @@ const OrderSummary = ({
     height: 0,
   });
   const [hasEstimated, setHasEstimated] = useState(false);
+  const paypalWindowRef = useRef<Window | null>(null);
 
   const { product } = useSelector((state: RootState) => state.checkout);
 
@@ -63,32 +66,213 @@ const OrderSummary = ({
 
   const { trigger, isMutating } = useSWRMutation("/api/checkout", checkoutReq);
 
-  const handleCreateOrder = async () => {
-    const clearNotifyAfterDelay = () => {
-      setTimeout(() => {
-        dispatch(setNotifyMessage({ notifyMessage: "", severity: "" }));
-      }, 3000);
+  // Lắng nghe message từ PayPal popup
+  useEffect(() => {
+    const handlePayPalMessage = (event: MessageEvent) => {
+      // Kiểm tra origin để bảo mật (thay YOUR_DOMAIN bằng domain thực tế)
+      // if (event.origin !== window.location.origin) return;
+
+      if (event.data.type === "PAYPAL_PAYMENT_SUCCESS") {
+        // Đóng popup
+        if (paypalWindowRef.current) {
+          paypalWindowRef.current.close();
+          paypalWindowRef.current = null;
+        }
+
+        // Hiển thị thông báo thành công
+        // dispatch(
+        //   setNotifyMessage({
+        //     notifyMessage: "Payment completed successfully!",
+        //     severity: "success",
+        //   })
+        // );
+
+        // Giảm số lượng items trong cart
+        dispatch(decreaseTotalItems());
+
+        // Redirect đến trang thank you
+        setTimeout(() => {
+          router.push(`/thanks?orderCode=${event.data.orderCode || ""}`);
+        }, 1500);
+      } else if (event.data.type === "PAYPAL_PAYMENT_CANCELLED") {
+        // Đóng popup
+        if (paypalWindowRef.current) {
+          paypalWindowRef.current.close();
+          paypalWindowRef.current = null;
+        }
+      } else if (event.data.type === "PAYPAL_PAYMENT_FAILED") {
+        // Đóng popup
+        if (paypalWindowRef.current) {
+          paypalWindowRef.current.close();
+          paypalWindowRef.current = null;
+        }
+      }
     };
 
+    window.addEventListener("message", handlePayPalMessage);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener("message", handlePayPalMessage);
+      if (paypalWindowRef.current) {
+        paypalWindowRef.current.close();
+      }
+    };
+  }, [dispatch, router]);
+
+  const handleCreateOrder = async () => {
     try {
-      const shippingCost =
-        selectedRate && selectedRate.totalPrice && selectedRate.totalPrice[0]
-          ? parseFloat(selectedRate.totalPrice[0].price)
-          : 0;
+      const shippingCost = selectedRate?.totalPrice?.[0]?.price
+        ? parseFloat(selectedRate.totalPrice[0].price)
+        : 0;
 
-      const defaultLoc = locationData?.find(
-        (location) => location.IsDefault === true
-      );
-
+      const defaultLoc = locationData?.find((loc) => loc.IsDefault === true);
       if (!defaultLoc) {
         dispatch(
           setNotifyMessage({
-            notifyMessage: "Please select a default shipping address first",
+            notifyMessage:
+              "Please add a default shipping address before checkout!",
+            severity: "error",
+          })
+        );
+        return;
+      }
+
+      if (deliType === "direct" && !selectedRate) {
+        dispatch(
+          setNotifyMessage({
+            notifyMessage: "Please estimate and select a shipping rate.",
             severity: "warning",
           })
         );
-        clearNotifyAfterDelay();
         return;
+      }
+
+      let trackingNumber = "";
+      if (deliType === "direct" && selectedRate) {
+        try {
+          const sanitizeNumber = (
+            value: number,
+            fallback: number,
+            min?: number
+          ) => {
+            const parsed = Number(value);
+            if (!Number.isFinite(parsed) || parsed <= 0) {
+              return min ? Math.max(min, fallback) : fallback;
+            }
+            return min ? Math.max(min, parsed) : parsed;
+          };
+
+          const receiverEmail =
+            defaultLoc.Email && defaultLoc.Email.trim().length > 0
+              ? defaultLoc.Email
+              : "customer@example.com";
+          const receiverPhone =
+            defaultLoc.PhoneNumber && defaultLoc.PhoneNumber.trim().length > 0
+              ? defaultLoc.PhoneNumber
+              : defaultLoc.Phone && defaultLoc.Phone.trim().length > 0
+              ? defaultLoc.Phone
+              : "+84123456789";
+          const receiverAddressLine2 =
+            defaultLoc.Address2 && defaultLoc.Address2.trim().length > 0
+              ? defaultLoc.Address2
+              : "N/A";
+          const orderCode =
+            product && product.ID
+              ? `ORD-${product.ID}-${Date.now()}`
+              : `ORD-${Date.now()}`;
+
+          const packageWeight = sanitizeNumber(
+            estimatorData.weight,
+            selectedRate?.chargeableWeight || 0.5,
+            0.001
+          );
+          const packageDimensions = {
+            length: sanitizeNumber(estimatorData.length, 10, 1),
+            width: sanitizeNumber(estimatorData.width, 10, 1),
+            height: sanitizeNumber(estimatorData.height, 5, 1),
+          };
+
+          const dhlShipmentRequest: DHLShipmentRequest = {
+            orderId: 0,
+            orderCode,
+            receiver: {
+              name:
+                defaultLoc.FullName && defaultLoc.FullName.trim().length > 0
+                  ? defaultLoc.FullName
+                  : defaultLoc.Address1,
+              postalCode: defaultLoc.PostalCode,
+              cityName: defaultLoc.City,
+              countryCode: getCountryCode(defaultLoc.Country),
+              addressLine1: defaultLoc.Address1,
+              addressLine2: receiverAddressLine2,
+              email: receiverEmail,
+              phone: receiverPhone,
+            },
+            packages: [
+              {
+                productName: product?.Name || "Product",
+                description: product?.Description || product?.Name || "Product",
+                quantity: 1,
+                unitPrice: product?.Price || 0,
+                weight: Number(packageWeight.toFixed(3)),
+                dimensions: {
+                  length: Number(packageDimensions.length.toFixed(3)),
+                  width: Number(packageDimensions.width.toFixed(3)),
+                  height: Number(packageDimensions.height.toFixed(3)),
+                },
+              },
+            ],
+            declaredValueCurrency:
+              selectedRate?.totalPrice?.[0]?.priceCurrency || "USD",
+            productCode:
+              selectedRate?.localProductCode ||
+              selectedRate?.productCode ||
+              "P",
+          };
+
+          const dhlResponse = await axios.post(
+            "/api/dhl/shipments",
+            dhlShipmentRequest,
+            {
+              headers: { "Content-Type": "application/json" },
+            }
+          );
+
+          console.log("DHL Response (checkout):", dhlResponse.data);
+
+          const dhlPayload =
+            dhlResponse.data?.Data ?? dhlResponse.data?.data ?? {};
+          const isDhlSuccess =
+            dhlResponse.data?.Success ?? dhlResponse.data?.success ?? false;
+
+          let resolvedTrackingNumber = null;
+          if (dhlPayload.shipmentTrackingNumber) {
+            resolvedTrackingNumber = dhlPayload.shipmentTrackingNumber;
+          }
+
+          if (!isDhlSuccess || !resolvedTrackingNumber) {
+            dispatch(
+              setNotifyMessage({
+                notifyMessage:
+                  "Failed to create DHL shipment. Please try again or contact support.",
+                severity: "error",
+              })
+            );
+          } else {
+            trackingNumber = resolvedTrackingNumber;
+            console.log("Tracking Number saved:", trackingNumber);
+          }
+        } catch (err) {
+          console.warn("DHL shipment failed", err);
+          dispatch(
+            setNotifyMessage({
+              notifyMessage:
+                "Could not create DHL shipment. Please try again after updating the shipping info.",
+              severity: "error",
+            })
+          );
+        }
       }
 
       const response = await trigger({
@@ -97,16 +281,11 @@ const OrderSummary = ({
         paymentMethod: selectedPayment,
         shipFee: shippingCost,
         deliveryMethod: deliType === "direct" ? 1 : 2,
+        trackingNumber: trackingNumber || undefined,
       });
 
-      if (!response?.success) {
-        dispatch(
-          setNotifyMessage({
-            notifyMessage: "Failed to checkout, please try again",
-            severity: "error",
-          })
-        );
-        return;
+      if (!response?.success || !response.data) {
+        throw new Error("Checkout failed");
       }
 
       const orderData = response.data;
@@ -119,7 +298,7 @@ const OrderSummary = ({
           const left = window.screenX + (window.outerWidth - width) / 2;
           const top = window.screenY + (window.outerHeight - height) / 2;
 
-          window.open(
+          paypalWindowRef.current = window.open(
             paypalLink,
             "PayPalPayment",
             `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no`
@@ -128,26 +307,24 @@ const OrderSummary = ({
         } else {
           dispatch(
             setNotifyMessage({
-              notifyMessage: "Failed to create PayPal payment link",
+              notifyMessage: "PayPal link not found. Please try again.",
               severity: "error",
             })
           );
-          clearNotifyAfterDelay();
           return;
         }
       }
 
       dispatch(decreaseTotalItems());
       router.push(`/thanks?orderCode=${orderData.OrderCode ?? ""}`);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Checkout error:", err);
       dispatch(
         setNotifyMessage({
-          notifyMessage: "An error occurred during checkout",
+          notifyMessage: "An unexpected error occurred. Please try again.",
           severity: "error",
         })
       );
-      clearNotifyAfterDelay();
     }
   };
 

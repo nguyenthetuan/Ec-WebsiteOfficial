@@ -18,7 +18,6 @@ const COOLDOWN_SECONDS = 60;
 
 const Verify = ({ email }: { email: string }) => {
   const [code, setCode] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
   const [successVerify, setSuccessVerify] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
@@ -39,10 +38,7 @@ const Verify = ({ email }: { email: string }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMessage(null);
-
     if (code.length !== 6) {
-      setMessage("⚠️ Please enter a valid 6-digit code");
       return;
     }
 
@@ -50,7 +46,6 @@ const Verify = ({ email }: { email: string }) => {
       await verifyTrigger({ email, code });
       setSuccessVerify(true);
     } catch (err) {
-      setMessage("Invalid or expired code");
     }
   };
 
@@ -59,13 +54,11 @@ const Verify = ({ email }: { email: string }) => {
 
     try {
       await resendTrigger({ email });
-      setMessage("✅ A new verification code has been sent to your email");
 
       const expireAt = Date.now() + COOLDOWN_SECONDS * 1000;
       localStorage.setItem("resend_expire_at", expireAt.toString());
       setCooldown(COOLDOWN_SECONDS);
     } catch (err) {
-      setMessage("❌ Failed to resend verification code");
     }
   };
 
@@ -162,19 +155,6 @@ const Verify = ({ email }: { email: string }) => {
               )}
             </button>
 
-            {message && (
-              <p
-                className={`text-center text-sm ${
-                  message.startsWith("✅")
-                    ? "text-green-400"
-                    : message.startsWith("⚠️")
-                    ? "text-yellow-400"
-                    : "text-red-400"
-                }`}
-              >
-                {message}
-              </p>
-            )}
           </form>
 
           <div className="text-sm text-white/60 text-center">

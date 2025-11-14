@@ -4,7 +4,6 @@ import Market from "@/components/Home/Market";
 import MarketGridFallback from "@/components/Home/Market/MarketGridFallback";
 import Promotion from "@/components/Home/Promotion";
 import ScrollToProducts from "@/components/Home/ScrollToProducts";
-import FCMNotificationToast from "@/components/Notification/FCMNotificationToast";
 import Loading from "@/components/UI/Loading";
 import { Suspense } from "react";
 
@@ -27,7 +26,6 @@ export default async function HomePage() {
           <div className="max-w-[1150px] px-6 py-12 mx-auto">
             <Hero />
             <MainSearchInput />
-            {/* <FCMNotificationToast /> */}
             <ScrollToProducts />
           </div>
         </div>

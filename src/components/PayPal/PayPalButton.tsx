@@ -31,7 +31,7 @@ export default function PayPalButton({
   onError, 
   disabled = false,
   className = "",
-  userId = 1,
+  userId = 7,
   products = [],
   shippingAddress = {},
   billingAddress = {},

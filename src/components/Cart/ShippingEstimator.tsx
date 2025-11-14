@@ -47,12 +47,14 @@ export default function ShippingEstimator({ onClose, productId, initialCountry, 
     
     const { rates, loading: ratesLoading, error: ratesError, fetchRates } = useShippingRates();
     const [selectedRate, setSelectedRate] = useState<any>(null);
-
+    // console.log("datadhl", data);
+    // console.log("datadhl", productId);
     useEffect(() => {
       const loadProductDhl = async () => {
         if (!productId) return;
         const data: any = await getDHLDetails(String(productId));
         const detail = (data && (data.Data?.Data || data.Data || data)) || null;
+        console.log("detail dhl", detail);
         if (detail) {
           setProductDhl({
             Weight: detail.Weight ,
@@ -105,12 +107,13 @@ export default function ShippingEstimator({ onClose, productId, initialCountry, 
       const autoCalculateRates = async () => {
         if (!zip || !country || !productDhl) return;
         if (!productDhl.Weight || !productDhl.Length || !productDhl.Width || !productDhl.Height) return;
-        
+        console.log("productDhl", productDhl);
+    
         const today = new Date();
         const futureDate = new Date(today);
         futureDate.setDate(today.getDate() + 2);
         const plannedShippingDate = futureDate.toISOString().split("T")[0];
-
+    
         await fetchRates({
           originPostalCode: "1000001",
           originCityName: "Tokyo",
@@ -126,15 +129,16 @@ export default function ShippingEstimator({ onClose, productId, initialCountry, 
           plannedShippingDate,
         });
       };
-
-      // Debounce: wait 800ms before calculating when user types
+    
+      console.log(productDhl);
+    
       const timer = setTimeout(() => {
         autoCalculateRates();
       }, 800);
-
+    
       return () => clearTimeout(timer);
     }, [zip, country, city]);
-
+    
     return (
       <div className="w-full max-w-3xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl">
         {/* Header */}

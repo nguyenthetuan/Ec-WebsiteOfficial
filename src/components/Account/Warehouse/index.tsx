@@ -63,14 +63,23 @@ export default function WarehouseInventory() {
 
           const pendingData = JSON.parse(pendingDataStr);
 
+          // Lấy tracking number từ sessionStorage (đã được lưu khi tạo DHL shipment)
+          const finalTrackingNumber = pendingData.trackingNumber;
+          
+          if (!finalTrackingNumber) {
+            alert('Tracking number not found. Please try again.');
+            router.push('/account/warehouse');
+            return;
+          }
+
           // Combine orders with PayPal payment
           const response = await axios.post(
             `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/combine-orders`,
             {
-              UserId: 1, // TODO: Get from auth context
+              UserId: 7, 
               WarehouseItemIds: pendingData.warehouseItemIds,
               TotalCombineShippingCost: pendingData.totalCombineShippingCost,
-              TrackingNumber: trackingNumber,
+              TrackingNumber: finalTrackingNumber,
               ShippingAddressId: pendingData.shippingAddressId,
               PaymentMethod: "Paypal",
               PayPalOrderId: token, // PayPal order ID
@@ -183,12 +192,31 @@ export default function WarehouseInventory() {
     setSelectedItems(selectedItemsData);
   };
 
+  const { totalWeight, totalChargeableWeight, totalVolumetricWeight } = useMemo(() => {
+    const weight = selectedItems.reduce((sum, item) => sum + (item?.Weight || 0), 0);
+    const chargeable = selectedItems.reduce(
+      (sum, item) => sum + (item?.ChargeableWeight || 0),
+      0
+    );
+    const volumetric = Math.max(weight, chargeable);
+
+    return {
+      totalWeight: weight,
+      totalChargeableWeight: chargeable,
+      totalVolumetricWeight: volumetric,
+    };
+  }, [selectedItems]);
+
   return (
     <>
       <ConsolidationShipment
+        
         isOpen={showConsolidation}
         onClose={() => setShowConsolidation(false)}
         selectedItems={selectedItems}
+        totalWeight={totalWeight}
+        totalChargeableWeight={totalChargeableWeight}
+        totalVolumetricWeight={totalVolumetricWeight}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
         <div className="mb-8">

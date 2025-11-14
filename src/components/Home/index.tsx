@@ -3,7 +3,6 @@ import Hero from "./Hero";
 import MainSearchInput from "./MainSearchInput";
 import ScrollToProducts from "./ScrollToProducts";
 import Promotion from "./Promotion";
-import FCMNotificationToast from "../Notification/FCMNotificationToast";
 import { ExternalLink } from "lucide-react";
 import MarketCard from "./Market/MarketCard";
 import Link from "next/link";
@@ -97,7 +96,6 @@ export default async function Home() {
           <div className="max-w-[1150px] px-6 py-12 mx-auto">
             <Hero />
             <MainSearchInput />
-            {/* <FCMNotificationToast /> */}
             <ScrollToProducts />
           </div>
         </div>

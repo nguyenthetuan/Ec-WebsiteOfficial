@@ -24,6 +24,7 @@ export interface Checkout {
   paymentMethod: string;
   shipFee: number;
   deliveryMethod: number;
+  trackingNumber?: string; // Tracking number for Direct shipping
 }
 
 export interface CheckoutPayload {
