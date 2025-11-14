@@ -13,7 +13,6 @@ const HeroCarousal = () => {
   return (
     <div className="relative">
       <Swiper
-        spaceBetween={30}
         centeredSlides={true}
         loop={true}
         autoplay={{
