@@ -29,9 +29,10 @@ export default function AddToCartButton({ productId, className = "" }: Props) {
       setAdded(true);
       setTimeout(() => setAdded(false), 1500);
     } catch (error) {
+      console.log("error: ", error);
       dispatch(
         setNotifyMessage({
-          notifyMessage: "Product already in cart",
+          notifyMessage: typeof error === "string" ? error : "",
           severity: "error",
         })
       );

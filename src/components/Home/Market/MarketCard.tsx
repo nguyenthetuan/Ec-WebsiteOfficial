@@ -7,7 +7,6 @@ import type { Product } from "@/types/product";
 import { generateSlug } from "@/utils";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
 
 const MARKET_STYLES: Record<string, { color: string; icon: string }> = {
   Rakuten: {

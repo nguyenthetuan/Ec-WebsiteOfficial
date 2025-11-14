@@ -43,11 +43,16 @@ export const addToCart = createAsyncThunk(
         body: JSON.stringify({ productId }),
       });
       const data = await res.json();
-      console.log("RESPONSE: ", data);
-      if (!data.success) throw new Error(data.message || "Add to cart failed");
+      if (!data.success) {
+        if (res.status === 401) {
+          window.location.href = "/signin";
+          return;
+        }
+        return rejectWithValue("Product already in cart");
+      }
       return data;
     } catch (error: any) {
-      return rejectWithValue(error.message || "Failed to add to cart");
+      return rejectWithValue("Unauthorization");
     }
   }
 );

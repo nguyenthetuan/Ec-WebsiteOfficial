@@ -27,6 +27,5 @@ export const metadata: Metadata = {
 };
 
 export default async function CartPage() {
-  const userId = (await config()).USER_ID;
-  return <Cart userId={userId} />;
+  return <Cart />;
 }
