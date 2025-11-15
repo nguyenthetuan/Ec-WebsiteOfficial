@@ -20,6 +20,8 @@ export async function POST(req: Request) {
     const res = NextResponse.json({
       success: true,
       email: data?.Data?.Emailuser,
+      token,
+      userId,
     });
 
     res.cookies.set("token", token, {

@@ -11,8 +11,6 @@ import { Checkout, OrderSummaryProps } from "@/types/order";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import { setNotifyMessage } from "@/lib/store/notifySlice";
-import { DHLShipmentRequest } from "@/types/dhl";
-import { getCountryCode } from "@/utils";
 
 const paymentOptions = [
   {
@@ -50,12 +48,6 @@ const OrderSummary = ({
   const [rates, setRates] = useState<any[]>([]);
   const [selectedRate, setSelectedRate] = useState<any>(null);
   const [selectedPayment, setSelectedPayment] = useState("COD");
-  const [estimatorData, setEstimatorData] = useState({
-    weight: 0,
-    length: 0,
-    width: 0,
-    height: 0,
-  });
   const [hasEstimated, setHasEstimated] = useState(false);
   const paypalWindowRef = useRef<Window | null>(null);
 
@@ -150,140 +142,13 @@ const OrderSummary = ({
         return;
       }
   
-      let trackingNumber = "";
-      if (deliType === "direct" && selectedRate) {
-        try {
-          const sanitizeNumber = (
-            value: number,
-            fallback: number,
-            min?: number
-          ) => {
-            const parsed = Number(value);
-            if (!Number.isFinite(parsed) || parsed <= 0) {
-              return min ? Math.max(min, fallback) : fallback;
-            }
-            return min ? Math.max(min, parsed) : parsed;
-          };
-
-          const receiverEmail =
-            defaultLoc.Email && defaultLoc.Email.trim().length > 0
-              ? defaultLoc.Email
-              : "customer@example.com";
-          const receiverPhone =
-            defaultLoc.PhoneNumber && defaultLoc.PhoneNumber.trim().length > 0
-              ? defaultLoc.PhoneNumber
-              : defaultLoc.Phone && defaultLoc.Phone.trim().length > 0
-              ? defaultLoc.Phone
-              : "+84123456789";
-          const receiverAddressLine2 =
-            defaultLoc.Address2 && defaultLoc.Address2.trim().length > 0
-              ? defaultLoc.Address2
-              : "N/A";
-          const orderCode =
-            product && product.ID
-              ? `ORD-${product.ID}-${Date.now()}`
-              : `ORD-${Date.now()}`;
-
-          const packageWeight = sanitizeNumber(
-            estimatorData.weight,
-            selectedRate?.chargeableWeight || 0.5,
-            0.001
-          );
-          const packageDimensions = {
-            length: sanitizeNumber(estimatorData.length, 10, 1),
-            width: sanitizeNumber(estimatorData.width, 10, 1),
-            height: sanitizeNumber(estimatorData.height, 5, 1),
-          };
-
-          const dhlShipmentRequest: DHLShipmentRequest = {
-            orderId: 0,
-            orderCode,
-            receiver: {
-              name:
-                defaultLoc.FullName && defaultLoc.FullName.trim().length > 0
-                  ? defaultLoc.FullName
-                  : defaultLoc.Address1,
-              postalCode: defaultLoc.PostalCode,
-              cityName: defaultLoc.City,
-              countryCode: getCountryCode(defaultLoc.Country),
-              addressLine1: defaultLoc.Address1,
-              addressLine2: receiverAddressLine2,
-              email: receiverEmail,
-              phone: receiverPhone,
-            },
-            packages: [
-              {
-                productName: product?.Name || "Product",
-                description: product?.Description || product?.Name || "Product",
-                quantity: 1,
-                unitPrice: product?.Price || 0,
-                weight: Number(packageWeight.toFixed(3)),
-                dimensions: {
-                  length: Number(packageDimensions.length.toFixed(3)),
-                  width: Number(packageDimensions.width.toFixed(3)),
-                  height: Number(packageDimensions.height.toFixed(3)),
-                },
-              },
-            ],
-            declaredValueCurrency:
-              selectedRate?.totalPrice?.[0]?.priceCurrency || "USD",
-            productCode:
-              selectedRate?.localProductCode ||
-              selectedRate?.productCode ||
-              "P",
-          };
-          
-          const dhlResponse = await axios.post(
-            "/api/dhl/shipments",
-            dhlShipmentRequest,
-            {
-              headers: { "Content-Type": "application/json" },
-            }
-          );
-
-          console.log("DHL Response (checkout):", dhlResponse.data);
-
-          const dhlPayload =
-            dhlResponse.data?.Data ?? dhlResponse.data?.data ?? {};
-          const isDhlSuccess =
-            dhlResponse.data?.Success ?? dhlResponse.data?.success ?? false;
-          
-          let resolvedTrackingNumber = null;
-          if (dhlPayload.shipmentTrackingNumber) {
-            resolvedTrackingNumber = dhlPayload.shipmentTrackingNumber;
-          }
-
-          if (!isDhlSuccess || !resolvedTrackingNumber) {
-            dispatch(
-              setNotifyMessage({
-                notifyMessage:
-                  "Failed to create DHL shipment. Please try again or contact support.",
-                severity: "error",
-              })
-            );
-          } else {
-            trackingNumber = resolvedTrackingNumber;
-            console.log("Tracking Number saved:", trackingNumber);
-          }
-        } catch (err) {
-          console.warn("DHL shipment failed", err);
-          dispatch(
-            setNotifyMessage({
-              notifyMessage:
-                "Could not create DHL shipment. Please try again after updating the shipping info.",
-              severity: "error",
-            })
-          );
-        }
-      }
-  
       const response = await trigger({
         productId: product.ID,
         shippingAddressId: defaultLoc.ID,
         paymentMethod: selectedPayment,
         shipFee: shippingCost,
         deliveryMethod: deliType === "direct" ? 1 : 2,
-        trackingNumber: trackingNumber || undefined,
+        trackingNumber: undefined,
       });
   
       if (!response?.success || !response.data) {
@@ -393,12 +258,6 @@ const OrderSummary = ({
                     if (onOpenEstimateShipping) {
                       onOpenEstimateShipping({
                         onApply: (data) => {
-                          setEstimatorData({
-                            weight: data.weight,
-                            length: data.length,
-                            width: data.width,
-                            height: data.height,
-                          });
                           setRates(data.rates || []);
                           setSelectedRate(data.selectedRate || null);
                           setHasEstimated(true);
