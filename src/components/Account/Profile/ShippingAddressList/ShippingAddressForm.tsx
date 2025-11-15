@@ -7,7 +7,7 @@ import axios from "axios";
 import Modal from "@/components/Common/Modal";
 import Alert from "@/components/UI/Alert";
 import { X } from "lucide-react";
-import { KeyedMutator } from "swr";
+import useSWR, { KeyedMutator } from "swr";
 
 interface Props {
   isOpen: boolean;
@@ -20,12 +20,35 @@ const postAddress = async (url: string, { arg }: { arg: AddLocation }) => {
   return res.data;
 };
 
+const fetcher = (url: string) => axios.get(url).then((res) => res.data);
+
 const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
+  const [savedLocation, setSavedLocation] = useState<any>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("user-location");
+      if (stored) setSavedLocation(JSON.parse(stored));
+    }
+  }, []);
+
+  const {
+    data: detectedLocation,
+    error: detectError,
+    isLoading: detectLoading,
+  } = useSWR(
+    savedLocation === null && isOpen ? "/api/location/detect" : null,
+    fetcher,
+    {
+      shouldRetryOnError: false,
+      revalidateOnFocus: false,
+    }
+  );
+
   const [formData, setFormData] = useState<AddLocation>({
     Address1: "",
     Address2: "",
     City: "",
-    State: "",
     Country: "",
     PostalCode: "",
   });
@@ -47,15 +70,37 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
     Partial<Record<keyof AddLocation, HTMLInputElement | null>>
   >({});
 
-  // Reset when modal closes
+  // Save detected location once
+  useEffect(() => {
+    if (detectedLocation && savedLocation === null) {
+      const loc = {
+        country: detectedLocation.country_name,
+        country_code: detectedLocation.country_code,
+        city: detectedLocation?.city,
+      };
+      localStorage.setItem("user-location", JSON.stringify(loc));
+      setSavedLocation(loc);
+    }
+  }, [detectedLocation]);
+
+  // Autofill country
+  useEffect(() => {
+    if (savedLocation && !formData.Country) {
+      setFormData((prev) => ({
+        ...prev,
+        Country: savedLocation.country,
+      }));
+    }
+  }, [savedLocation]);
+
+  // Reset when closing modal
   useEffect(() => {
     if (!isOpen) {
       setFormData({
         Address1: "",
         Address2: "",
-        City: "",
-        State: "",
-        Country: "",
+        City: savedLocation?.city,
+        Country: savedLocation?.country,
         PostalCode: "",
       });
       setErrors({});
@@ -63,10 +108,11 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
     }
   }, [isOpen]);
 
+  // Auto-hide alert
   useEffect(() => {
     if (alert) {
-      const timer = setTimeout(() => setAlert(null), 3000);
-      return () => clearTimeout(timer);
+      const t = setTimeout(() => setAlert(null), 3000);
+      return () => clearTimeout(t);
     }
   }, [alert]);
 
@@ -78,35 +124,24 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
 
   const validateForm = () => {
     const newErrors: Partial<Record<keyof AddLocation, string>> = {};
+
     if (!formData.Address1.trim())
       newErrors.Address1 = "Address line 1 is required.";
     if (!formData.City.trim()) newErrors.City = "City is required.";
+    if (!formData.Country.trim()) newErrors.Country = "Country is required.";
     if (!formData.PostalCode.trim())
       newErrors.PostalCode = "Postal code is required.";
-    if (!formData.Country.trim()) newErrors.Country = "Country is required.";
+
     return newErrors;
   };
 
-  const focusFirstError = (
-    errs: Partial<Record<keyof AddLocation, string>>
-  ) => {
-    const first = Object.keys(errs)[0] as keyof AddLocation | undefined;
-    if (first && refs.current[first]) refs.current[first]?.focus();
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    e.stopPropagation();
     setAlert(null);
 
-    const validationErrors = validateForm();
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      focusFirstError(validationErrors);
-      setAlert({
-        severity: "error",
-        message: "Please fill out all required fields before submitting.",
-      });
+    const validation = validateForm();
+    if (Object.keys(validation).length > 0) {
+      setErrors(validation);
       return;
     }
 
@@ -119,17 +154,11 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
         });
         await refetch();
         setTimeout(() => onClose(), 1000);
-      } else {
-        setAlert({
-          severity: "error",
-          message: "No response received. Please try again.",
-        });
       }
     } catch (err) {
-      console.error("❌ Error creating address:", err);
       setAlert({
         severity: "error",
-        message: "Failed to save shipping address. Please try again.",
+        message: "Failed to save shipping address.",
       });
     }
   };
@@ -185,7 +214,7 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
                     ? "border-red-500 focus:border-red-500"
                     : "border-white/20 focus:border-cyan-400"
                 }`}
-                placeholder="123 Main St"
+                placeholder="Street Address (state/province, district, etc...)"
               />
               {errors.Address1 && (
                 <p className="text-red-400 text-xs mt-1">{errors.Address1}</p>
@@ -204,25 +233,40 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
                 value={formData.Address2}
                 onChange={handleChange}
                 className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
-                placeholder="Apt 4B"
+                placeholder="Apt, suite, unit, etc"
               />
             </label>
 
             {/* City + State */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-sm text-white/60">
-                State / Province
+
+            {/* Postal Code + Country */}
+            <div className="grid gap-3 sm:grid-cols-3">
+              <label className="block text-sm">
+                <span
+                  className={`text-white/80 ${
+                    errors.Country ? "text-red-400" : ""
+                  }`}
+                >
+                  Country *
+                </span>
                 <input
                   ref={(el) => {
-                    refs.current.State = el;
+                    refs.current.Country = el;
                   }}
                   type="text"
-                  name="State"
-                  value={formData.State}
-                  onChange={handleChange}
-                  className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
-                  placeholder="CA"
+                  name="Country"
+                  value={formData.Country}
+                  className={`mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none bg-black/40 text-white ${
+                    errors.Country
+                      ? "border-red-500 focus:border-red-500"
+                      : "border-white/20 focus:border-cyan-400"
+                  }`}
+                  placeholder="USA"
+                  readOnly
                 />
+                {errors.Country && (
+                  <p className="text-red-400 text-xs mt-1">{errors.Country}</p>
+                )}
               </label>
               <label className="block text-sm">
                 <span
@@ -251,10 +295,6 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
                   <p className="text-red-400 text-xs mt-1">{errors.City}</p>
                 )}
               </label>
-            </div>
-
-            {/* Postal Code + Country */}
-            <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm">
                 <span
                   className={`text-white/80 ${
@@ -282,34 +322,6 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
                   <p className="text-red-400 text-xs mt-1">
                     {errors.PostalCode}
                   </p>
-                )}
-              </label>
-
-              <label className="block text-sm">
-                <span
-                  className={`text-white/80 ${
-                    errors.Country ? "text-red-400" : ""
-                  }`}
-                >
-                  Country *
-                </span>
-                <input
-                  ref={(el) => {
-                    refs.current.Country = el;
-                  }}
-                  type="text"
-                  name="Country"
-                  value={formData.Country}
-                  onChange={handleChange}
-                  className={`mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none bg-black/40 text-white ${
-                    errors.Country
-                      ? "border-red-500 focus:border-red-500"
-                      : "border-white/20 focus:border-cyan-400"
-                  }`}
-                  placeholder="USA"
-                />
-                {errors.Country && (
-                  <p className="text-red-400 text-xs mt-1">{errors.Country}</p>
                 )}
               </label>
             </div>

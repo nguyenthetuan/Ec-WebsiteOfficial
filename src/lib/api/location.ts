@@ -1,6 +1,7 @@
 import { AddLocation, Location } from "@/types/location";
 import request from "@/service/request";
 import { ApiResponse } from "@/types/api";
+import axios from "axios";
 
 const BASE_PATH = "/api/Location";
 
@@ -36,7 +37,15 @@ export async function setDefaultLocation(
   });
 }
 
-
-export async function getLocationById(id: number): Promise<ApiResponse<Location>> {
+export async function getLocationById(
+  id: number
+): Promise<ApiResponse<Location>> {
   return await request.get<ApiResponse<Location>>(`${BASE_PATH}/${id}`);
+}
+
+export async function detectLocation() {
+  const response = await axios.get(
+    `https://api.ipdata.co?api-key=${process.env.IPDATA_API_KEY}`
+  );
+  return response.data;
 }
