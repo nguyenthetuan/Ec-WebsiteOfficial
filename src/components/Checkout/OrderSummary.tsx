@@ -50,6 +50,7 @@ const OrderSummary = ({
   const dispatch = useDispatch();
   const [rates, setRates] = useState<any[]>([]);
   const [selectedRate, setSelectedRate] = useState<any>(null);
+
   const [selectedPayment, setSelectedPayment] = useState("Paypal");
   const [estimatorData, setEstimatorData] = useState({
     weight: 0,
@@ -281,7 +282,7 @@ const OrderSummary = ({
         paymentMethod: selectedPayment,
         shipFee: shippingCost,
         deliveryMethod: deliType === "direct" ? 1 : 2,
-        trackingNumber: trackingNumber || undefined,
+        trackingNumber: undefined,
       });
 
       if (!response?.success || !response.data) {
@@ -390,12 +391,6 @@ const OrderSummary = ({
                     if (onOpenEstimateShipping) {
                       onOpenEstimateShipping({
                         onApply: (data) => {
-                          setEstimatorData({
-                            weight: data.weight,
-                            length: data.length,
-                            width: data.width,
-                            height: data.height,
-                          });
                           setRates(data.rates || []);
                           setSelectedRate(data.selectedRate || null);
                           setHasEstimated(true);

@@ -80,29 +80,17 @@ export default function ShippingEstimator({
   //   loadProductDhl();
   // }, [productId]);
 
-  const [productDhl, setProductDhl] = useState({
-    Weight: 1,
-    Length: 1,
-    Width: 1,
-    Height: 1,
-  });
+  const [productDhl, setProductDhl] = useState<{
+    Weight: number;
+    Length: number;
+    Width: number;
+    Height: number;
+  } | null>(null);
 
   const { data: locData, isLoading: locDataIsLoading } = useSWR(
     "/api/location/by-user",
     fetcher
   );
-  const {data: dhlData, isLoading: dhlDataIsLoading} = useSWR(
-    `/api/product/dhl-detail?id=${productId}`,
-    fetcher
-  );
-  // const cannang = async () => {
-  //   const data = await getDHLDetails(String(productDhl?.ID));
-  //   const detail = (data && (data.Data?.Data || data.Data || data)) || null;
-  //   console.log(detail);
-  //   if (detail) {
-  //     setProductDhl(detail);
-  //   }
-  // }
 
   const { data: dhlDetail, isLoading: dhlDetailIsLoading } = useSWR(
     productId ? `/api/product/dhl-detail?id=${productId}` : null,
@@ -124,49 +112,57 @@ export default function ShippingEstimator({
     const defaultLoc = sorted.find((l) => l.IsDefault) || sorted[0];
     if (defaultLoc) setSelectedLocationId(String(defaultLoc.ID));
   }, [locData]);
-  console.log("DATA: ", productDhl.Data);
 
   useEffect(() => {
-    if (!dhlDetail || !dhlDetail.Data) return;
-    setProductDhl({
-      Weight: dhlDetail.Data.Weight ?? 1,
-      Length: dhlDetail.Data.Length ?? 1,
-      Width: dhlDetail.Data.Width ?? 1,
-      Height: dhlDetail.Data.Height ?? 1,
-    });
+    if (!dhlDetail) {
+      return;
+    }
+    
+    // Backend response: { Data: { Data: { ID, Weight, Length, Width, Height } }, Success: true }
+    // request.get returns: res.data?.Data ?? res.data = { Data: { ID, Weight, Length, Width, Height } }
+    // API route returns: { success: true, data: { Data: { ... } } }
+    // fetcher returns: res.data.data = { Data: { ID, Weight, Length, Width, Height } }
+    // So dhlDetail = { Data: { ID, Weight, Length, Width, Height } }
+    const data = dhlDetail.Data || dhlDetail;
+    
+    if (data && data.Weight !== undefined && data.Length !== undefined && data.Width !== undefined && data.Height !== undefined) {
+      setProductDhl({
+        Weight: data.Weight,
+        Length: data.Length,
+        Width: data.Width,
+        Height: data.Height,
+      });
+    }
   }, [dhlDetail]);
 
   useEffect(() => {
     const fetchRates = async () => {
       const dest = locations.find((l) => String(l.ID) === selectedLocationId);
-      if (!dest || !selectedLocationId || !productDhl) return;
-      setRatesError(null);
-
+      if (!dest || !selectedLocationId || !productDhl) {
+        return;
+      }
+      
       try {
         const ratesData = await trigger({
           DestinationPostalCode: dest.PostalCode,
           DestinationCountryCode: getCountryCode(dest.Country),
-          DestinationCityName: dest.City || "",
-          Weight: Number(productDhl.Weight),
-          Length: Number(productDhl.Length),
-          Width: Number(productDhl.Width),
-          Height: Number(productDhl.Height),
+          DestinationCityName: dest.City,
+          Weight: productDhl.Weight,
+          Length: productDhl.Length,
+          Width: productDhl.Width,
+          Height: productDhl.Height,
           ProductCode: "P",
         });
-        setRates(ratesData[0]);
-      } catch {
+        setRates(ratesData[0] || ratesData);
+      } catch (error: any) {
         setRatesError("Error while getting estimated shipping cost.");
       }
     };
 
-    if (selectedLocationId && locations.length > 0) fetchRates();
-  }, [selectedLocationId, locations, productDhl, trigger]);
-
-  useEffect(() => {
-    if (dhlData) {
-      setProductDhl(dhlData);
+    if (selectedLocationId && locations.length > 0 && productDhl) {
+      fetchRates();
     }
-  }, [dhlData]);
+  }, [selectedLocationId, locations, productDhl, trigger]);
 
   return (
     <div className="w-full max-w-3xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl mx-auto my-4 sm:my-6 overflow-hidden">
@@ -265,10 +261,15 @@ export default function ShippingEstimator({
               },
               {
                 name: "DHL",
-                price: rates?.totalPrice?.[0]?.price || 0,
-                details: rates?.deliveryCapabilities?.totalTransitDays
-                  ? `${rates.deliveryCapabilities.totalTransitDays} days • Tracking ✓`
-                  : "2–5 days • Tracking ✓",
+                price: (() => {
+                  const rateData = Array.isArray(rates) ? rates[0] : rates;
+                  return (rateData as any)?.totalPrice?.[0]?.price || 0;
+                })(),
+                details: (() => {
+                  const rateData = Array.isArray(rates) ? rates[0] : rates;
+                  const transitDays = (rateData as any)?.deliveryCapabilities?.totalTransitDays;
+                  return transitDays ? `${transitDays} days • Tracking ✓` : "2–5 days • Tracking ✓";
+                })(),
                 isHardcoded: false,
                 dhlData: Array.isArray(rates) ? rates[0] : rates,
               },
@@ -341,10 +342,10 @@ export default function ShippingEstimator({
               onClick={() => {
                 if (onApply && productDhl) {
                   onApply({
-                    weight: +productDhl.Weight,
-                    length: +productDhl.Length,
-                    width: +productDhl.Width,
-                    height: +productDhl.Height,
+                    weight: productDhl.Weight,
+                    length: productDhl.Length,
+                    width: productDhl.Width,
+                    height: productDhl.Height,
                     rates,
                     selectedRate,
                   });
