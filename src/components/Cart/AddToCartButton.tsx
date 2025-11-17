@@ -41,14 +41,6 @@ export default function AddToCartButton({ productId, className = "" }: Props) {
     }
   };
 
-  useEffect(() => {
-    if (!notifyMessage) return;
-    const timer = setTimeout(() => {
-      dispatch(setNotifyMessage({ notifyMessage: "", severity: "success" }));
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, [notifyMessage]);
-
   return (
     <>
       <button

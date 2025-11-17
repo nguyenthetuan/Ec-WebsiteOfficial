@@ -15,27 +15,6 @@ import Image from "next/image";
 import { DHLShipmentRequest } from "@/types/dhl";
 import { getCountryCode } from "@/utils";
 
-const paymentOptions = [
-  {
-    key: "COD",
-    icon: "💵",
-    title: "Cash on Delivery",
-    description: "Pay when you receive",
-  },
-  {
-    key: "CreditCard",
-    icon: "💳",
-    title: "Credit Card",
-    description: "Visa / MasterCard / Amex",
-  },
-  {
-    key: "Paypal",
-    icon: "🏦",
-    title: "Paypal",
-    description: "Paypal online payment",
-  },
-];
-
 const fetcher = (url) => axios.get(url).then((res) => res.data.data);
 const checkoutReq = async (url: string, { arg }: { arg: Checkout }) => {
   const res = await axios.post(url, arg);
@@ -71,7 +50,6 @@ const OrderSummary = ({
   useEffect(() => {
     const handlePayPalMessage = (event: MessageEvent) => {
       // Kiểm tra origin để bảo mật (thay YOUR_DOMAIN bằng domain thực tế)
-      // if (event.origin !== window.location.origin) return;
 
       if (event.data.type === "PAYPAL_PAYMENT_SUCCESS") {
         // Đóng popup
@@ -79,14 +57,6 @@ const OrderSummary = ({
           paypalWindowRef.current.close();
           paypalWindowRef.current = null;
         }
-
-        // Hiển thị thông báo thành công
-        // dispatch(
-        //   setNotifyMessage({
-        //     notifyMessage: "Payment completed successfully!",
-        //     severity: "success",
-        //   })
-        // );
 
         // Giảm số lượng items trong cart
         dispatch(decreaseTotalItems());
@@ -131,8 +101,7 @@ const OrderSummary = ({
       if (!defaultLoc) {
         dispatch(
           setNotifyMessage({
-            notifyMessage:
-              "Please add a default shipping address before checkout!",
+            notifyMessage: "Please provide a shipping address before checkout!",
             severity: "error",
           })
         );

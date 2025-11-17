@@ -35,9 +35,7 @@ interface RateData {
   ProductCode: string;
 }
 
-
 // console.log("productId", ShippingEstimatorProps.productId);
-
 
 const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
 const postDHLRates = (url: string, { arg }: { arg: RateData }) =>
@@ -58,34 +56,17 @@ export default function ShippingEstimator({
   const [ratesError, setRatesError] = useState<string | null>(null);
   const [selectedRate, setSelectedRate] = useState<any>(null);
 
-  // useEffect(() => {
-  //   const loadProductDhl = async () => {
-  //     if (!productId) return;
-  //     const data: any = await getDHLDetails(String(productId));
-
-    
-  //     const detail = (data && (data.Data?.Data || data.Data || data)) || null;
-  //     console.log(detail);
-  //     if (detail) {
-  //       setProductDhl({
-  //         Weight: detail.Weight ,
-  //         Length: detail.Length ,
-  //         Width: detail.Width ,
-  //         Height: detail.Height,
-  //       });
-  //     } else {
-  //       setProductDhl(null);
-  //     }
-  //   };
-  //   loadProductDhl();
-  // }, [productId]);
-
   const [productDhl, setProductDhl] = useState<{
     Weight: number;
     Length: number;
     Width: number;
     Height: number;
   } | null>(null);
+
+  const userLocation =
+    typeof window !== "undefined"
+      ? JSON.parse(localStorage.getItem("user-location") || "{}")
+      : {};
 
   const { data: locData, isLoading: locDataIsLoading } = useSWR(
     "/api/location/by-user",
@@ -117,15 +98,16 @@ export default function ShippingEstimator({
     if (!dhlDetail) {
       return;
     }
-    
-    // Backend response: { Data: { Data: { ID, Weight, Length, Width, Height } }, Success: true }
-    // request.get returns: res.data?.Data ?? res.data = { Data: { ID, Weight, Length, Width, Height } }
-    // API route returns: { success: true, data: { Data: { ... } } }
-    // fetcher returns: res.data.data = { Data: { ID, Weight, Length, Width, Height } }
-    // So dhlDetail = { Data: { ID, Weight, Length, Width, Height } }
+
     const data = dhlDetail.Data || dhlDetail;
-    
-    if (data && data.Weight !== undefined && data.Length !== undefined && data.Width !== undefined && data.Height !== undefined) {
+
+    if (
+      data &&
+      data.Weight !== undefined &&
+      data.Length !== undefined &&
+      data.Width !== undefined &&
+      data.Height !== undefined
+    ) {
       setProductDhl({
         Weight: data.Weight,
         Length: data.Length,
@@ -141,11 +123,11 @@ export default function ShippingEstimator({
       if (!dest || !selectedLocationId || !productDhl) {
         return;
       }
-      
+
       try {
         const ratesData = await trigger({
           DestinationPostalCode: dest.PostalCode,
-          DestinationCountryCode: getCountryCode(dest.Country),
+          DestinationCountryCode: userLocation.country_code,
           DestinationCityName: dest.City,
           Weight: productDhl.Weight,
           Length: productDhl.Length,
@@ -267,8 +249,11 @@ export default function ShippingEstimator({
                 })(),
                 details: (() => {
                   const rateData = Array.isArray(rates) ? rates[0] : rates;
-                  const transitDays = (rateData as any)?.deliveryCapabilities?.totalTransitDays;
-                  return transitDays ? `${transitDays} days • Tracking ✓` : "2–5 days • Tracking ✓";
+                  const transitDays = (rateData as any)?.deliveryCapabilities
+                    ?.totalTransitDays;
+                  return transitDays
+                    ? `${transitDays} days • Tracking ✓`
+                    : "2–5 days • Tracking ✓";
                 })(),
                 isHardcoded: false,
                 dhlData: Array.isArray(rates) ? rates[0] : rates,

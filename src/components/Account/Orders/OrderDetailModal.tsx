@@ -54,11 +54,6 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
 
   function showNotify(message: string, severity: "success" | "error") {
     dispatch(setNotifyMessage({ notifyMessage: message, severity }));
-
-    // Automatically clear notification after 3 seconds
-    setTimeout(() => {
-      dispatch(setNotifyMessage({ notifyMessage: "", severity: "info" }));
-    }, 3000);
   }
 
   function getStatusStyle(status: string | number) {
