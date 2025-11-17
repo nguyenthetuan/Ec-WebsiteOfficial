@@ -68,3 +68,4 @@ export async function deleteAllHistory() {
   const url = `${BASE_PATH}/DeleteSearchHistoriesByUser?userId=${userId}`;
   return await request.post(url);
 }
+
