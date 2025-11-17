@@ -10,6 +10,8 @@ import useSWR, { mutate } from "swr";
 const fetcher = (url) => axios.get(url).then((res) => res);
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "";
 import { ChevronDown, MessageCircle, ShoppingCart, User } from "lucide-react";
+import NotificationDropdown from "./NotificationDropdown";
+import FCMNotificationToast from "../Notification/FCMNotificationToast";
 
 const Header = () => {
   const [isMounted, setIsMounted] = useState(false);
@@ -277,11 +279,12 @@ const Header = () => {
 
   return (
     <>
+      <FCMNotificationToast />
       {isMounted && (
         <header className="bg-black/90 backdrop-blur-sm border-b border-cyan-500/30 sticky top-0 z-50 transition-all duration-300">
           <div>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex justify-between items-center h-16">
+              <div className="flex justify-between items-center h-16 gap-3">
                 <div className="flex items-center space-x-8">
                   <button
                     onClick={() => router.push("/")}
@@ -640,6 +643,7 @@ const Header = () => {
                     </div>
                   </div>
                 </div>
+                <NotificationDropdown />
                 <div className="flex items-center space-x-4">
                   {/* Mobile search */}
                   <button className="md:hidden hover-lift press focus-glow ring-0 p-2 hover:bg-white/10 rounded-lg transition-all duration-200">
