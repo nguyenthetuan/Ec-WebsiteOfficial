@@ -37,7 +37,7 @@ export default function ProductReviews({ productId }: { productId: number }) {
 
   return (
     <div className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border-2 border-cyan-400/20 rounded-2xl p-6 sm:p-8 space-y-6 backdrop-blur-sm">
-      {data.reviews.length === 0 ? (
+      {data?.reviews?.length === 0 ? (
         <div className="text-center py-10">
           <p className="text-xl">No review for this product.</p>
         </div>
@@ -46,19 +46,19 @@ export default function ProductReviews({ productId }: { productId: number }) {
           <div className="lg:col-span-1 bg-white/5 rounded-xl p-5 sm:p-6 space-y-4">
             <div className="text-center">
               <div className="text-4xl sm:text-5xl font-bold text-white mb-2">
-                {data.totalRating}
+                {data?.totalRating}
               </div>
               <p className="text-sm text-white/60">
-                Based on {data.totalRow} reviews
+                Based on {data?.totalRow} reviews
               </p>
             </div>
             <div className="flex justify-center">
-              <RatingStar rating={data.totalRating} readOnly />
+              <RatingStar rating={data?.totalRating} readOnly />
             </div>
           </div>
 
           <div className="lg:col-span-2 space-y-4">
-            {data.reviews?.map((review, i) => (
+            {data?.reviews?.map((review, i) => (
               <div
                 key={i}
                 className="bg-white/5 rounded-xl p-5 sm:p-6 border border-white/5 hover:border-cyan-400/20 transition-colors"
@@ -86,7 +86,7 @@ export default function ProductReviews({ productId }: { productId: number }) {
             ))}
 
             <UIPagination
-              total={data.totalRow}
+              total={data?.totalRow}
               currentPage={pageIndex}
               pageSize={pageSize}
             />

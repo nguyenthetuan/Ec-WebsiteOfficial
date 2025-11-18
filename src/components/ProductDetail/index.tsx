@@ -1,20 +1,30 @@
 "use client";
 
 import Image from "next/image";
-import { Ban, CircleCheckBig, Star, User } from "lucide-react";
+import { Ban, CircleCheckBig, Star } from "lucide-react";
 import AddToCartButton from "@/components/Cart/AddToCartButton";
-import { getMarketStyle } from "@/utils";
-import { Product } from "@/types/product";
-import { Review } from "@/types/review";
-import RatingStar from "../Common/RatingStar";
 import SafeImage from "../UI/SafeImage";
 import ProductReviews from "./ProductReviews";
+import axios from "axios";
+import ProductDetailSkeleton from "./ProductDetailSkeleton";
+import useSWR from "swr";
+import { getMarketStyle } from "@/utils";
+import { useEffect } from "react";
 
-interface Props {
-  product: Product;
-}
+const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
 
-export default function ProductDetail({ product }: Props) {
+export default function ProductDetail({ id }: { id: string }) {
+  const { data, isLoading } = useSWR(`/api/product/${id}`, fetcher, {
+    revalidateOnFocus: false,
+  });
+
+  if (isLoading) {
+    return <ProductDetailSkeleton />;
+  }
+
+  console.log("DATA: ", data);
+
+  const product = data?.Data;
   const linkBtn = product ? getMarketStyle(product.Market || "Rakuten") : null;
 
   return (
@@ -26,8 +36,8 @@ export default function ProductDetail({ product }: Props) {
             <div className="bg-white/5 border border-white/10 p-4 sm:p-6 rounded-xl">
               <div className="relative w-full aspect-square rounded-lg shadow-lg bg-gray-900 flex items-center justify-center">
                 <SafeImage
-                  src={product.ImageUrl}
-                  alt={product.Name}
+                  src={product?.ImageUrl}
+                  alt={product?.Name_EN}
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-contain rounded-md"
@@ -44,7 +54,7 @@ export default function ProductDetail({ product }: Props) {
 
                 {/* Stock */}
                 <div className="flex flex-wrap items-center gap-4 mb-3">
-                  {product.Stock ? (
+                  {product?.Stock ? (
                     <div className="flex items-center gap-1.5 text-green-400">
                       <CircleCheckBig className="w-5 h-5" />
                       <span>In Stock</span>
@@ -61,7 +71,7 @@ export default function ProductDetail({ product }: Props) {
                 <h3 className="font-medium text-custom-1 mb-4">
                   <span className="text-2xl sm:text-4xl text-cyan-400 tracking-wider">
                     <span className="text-sm sm:text-lg">¥</span>
-                    {product.Price?.toLocaleString()}
+                    {product?.Price?.toLocaleString()}
                   </span>
                 </h3>
 
@@ -70,19 +80,19 @@ export default function ProductDetail({ product }: Props) {
                   <div>
                     <span className="text-gray-400">Brand:</span>
                     <span className="text-white ml-2">
-                      {product.Brand || "No brand"}
+                      {product?.Brand || "No brand"}
                     </span>
                   </div>
                   <div>
                     <span className="text-gray-400">Condition:</span>
                     <span
                       className={`ml-2 ${
-                        product.Condition?.toLowerCase() === "new"
+                        product?.Condition?.toLowerCase() === "new"
                           ? "text-green-400"
                           : "text-orange-400"
                       }`}
                     >
-                      {product.Condition?.toUpperCase()}
+                      {product?.Condition?.toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -90,10 +100,10 @@ export default function ProductDetail({ product }: Props) {
 
               {/* Buttons */}
               <div className="mt-6 mx-auto md:mx-0 flex flex-col flex-wrap items-center gap-4 w-full max-w-xs">
-                <AddToCartButton productId={product.ID} />
+                <AddToCartButton productId={product?.ID} />
                 {linkBtn && (
                   <a
-                    href={product.Link}
+                    href={product?.Link}
                     target="_blank"
                     className={`${linkBtn.color} w-full hover-lift press focus-glow ring-0 text-black rounded text-sm font-medium transition-all flex items-center space-x-1 pixel-button`}
                   >
@@ -121,7 +131,7 @@ export default function ProductDetail({ product }: Props) {
           <div className="mt-6 bg-white/5 border border-white/10 p-6 rounded-xl text-white">
             <h3 className="text-xl font-bold mb-4">Product Description</h3>
             <p className="text-base sm:text-lg leading-relaxed">
-              {product.Description_EN || "This product has no description"}
+              {product?.Description_EN || "This product has no description"}
             </p>
           </div>
 
@@ -146,7 +156,7 @@ export default function ProductDetail({ product }: Props) {
             </div>
           </div>
 
-          <ProductReviews productId={product.ID} />
+          <ProductReviews productId={product?.ID} />
         </div>
       </section>
     </main>
