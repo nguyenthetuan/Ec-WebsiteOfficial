@@ -1,14 +1,17 @@
 "use client";
+
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import data from "@/data/mock-data.json";
 
 import { ChevronLeft, ChevronRight, Pause } from "lucide-react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 const HeroCarousal = () => {
   const banners = data.banners;
   const [swiperInstance, setSwiperInstance] = useState<any>(null);
+  const router = useRouter();
 
   return (
     <div className="relative">
@@ -64,7 +67,12 @@ const HeroCarousal = () => {
                   </p>
 
                   <div className="mt-2 sm:mt-8">
-                    <button className="btn-primary">
+                    <button
+                      className="btn-primary"
+                      onClick={() =>
+                        router.push(`/search?nameSearch=${banner.keyword}`)
+                      }
+                    >
                       {banner.button.text}
                     </button>
                   </div>

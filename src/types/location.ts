@@ -19,10 +19,22 @@ export interface Location {
 }
 
 export interface AddLocation {
+  ID?: number;
   UserId?: number;
   Address1: string;
   Address2: string;
   City: string;
   Country: string;
   PostalCode: string;
+}
+
+export interface UpdateLocation {
+  ID: number;
+  UserId: number;
+  Address1: string;
+  Address2: string;
+  City: string;
+  Country: string;
+  PostalCode: string;
+  IsDefault: boolean;
 }

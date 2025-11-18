@@ -13,7 +13,8 @@
         "text": "Shop Now",
         "color": "#FF6B35"
       },
-      "banner-img": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=1920&auto=format&fit=crop"
+      "banner-img": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=1920&auto=format&fit=crop",
+      "keyword": "speaker"
     },
     {
       "title": {
@@ -28,7 +29,8 @@
         "text": "Explore now",
         "color": "#007ACC"
       },
-      "banner-img": "https://t4.ftcdn.net/jpg/05/12/93/39/360_F_512933916_Wzr2Jw0EQYuWDDOJI9mT5buG7LEGpAeM.jpg"
+      "banner-img": "https://t4.ftcdn.net/jpg/05/12/93/39/360_F_512933916_Wzr2Jw0EQYuWDDOJI9mT5buG7LEGpAeM.jpg",
+      "keyword": "camera"
     },
     {
       "title": {
@@ -43,7 +45,8 @@
         "text": "Explore now",
         "color": "#FF5722"
       },
-      "banner-img": "https://www.cined.com/content/uploads/2019/01/Panasonic-LUMIX-S-_-featured.jpg"
+      "banner-img": "https://www.cined.com/content/uploads/2019/01/Panasonic-LUMIX-S-_-featured.jpg",
+      "keyword": "panasonic%20lumix"
     },
     {
       "title": {
@@ -58,7 +61,8 @@
         "text": "Order Now",
         "color": "#6A0DAD"
       },
-      "banner-img": "https://www.comwave.net/residential/wp-content/uploads/2023/03/The-Best-Gaming-Accessories.jpg"
+      "banner-img": "https://www.comwave.net/residential/wp-content/uploads/2023/03/The-Best-Gaming-Accessories.jpg",
+      "keyword": "gaming"
     }
   ]
 }

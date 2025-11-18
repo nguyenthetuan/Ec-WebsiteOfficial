@@ -43,17 +43,8 @@ const CartItem = ({ item, onDelete }: CartItemProps) => {
         </h3>
 
         <div className="space-y-2 mb-4">
-          <div className="text-sm text-white/70">
+          <div className="text-lg text-white/70">
             Price: ￥{item.Price?.toLocaleString()}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-white/60">Option:</span>
-            <select className="hover-lift focus-glow ring-0 px-3 py-1 bg-white/10 border border-white/20 rounded-lg text-sm text-white">
-              <option value="Standard Plan">Standard Plan</option>
-              <option value="Premium Plan">Premium Plan</option>
-            </select>
-            <span className="text-sm text-white/70">USD $4.50</span>
           </div>
         </div>
 

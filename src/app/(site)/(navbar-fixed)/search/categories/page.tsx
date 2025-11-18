@@ -10,7 +10,7 @@ const fetcher = (url) => axios.get(url).then((res) => res.data);
 const SearchCategories = () => {
   const router = useRouter();
   const { data, error, isLoading } = useSWR(
-    "/api/category?pageSize=10&pageIndex1",
+    "/api/category?pageSize=10&pageIndex=1",
     fetcher
   );
 

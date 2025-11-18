@@ -1,5 +1,6 @@
 import request from "@/service/request";
 import { RegisterData } from "@/types/auth";
+import { ApiResponse } from "./helpers";
 
 export async function loginUserApi(username: string, password: string) {
   return await request.post("/api/Home/loginWeb", {
@@ -18,7 +19,7 @@ export async function registerApi(registerData: RegisterData) {
       formData.append(key, registerData[key as keyof RegisterData] as any);
     }
   }
-  return await request.post("/api/User/register", formData);
+  return await request.post<ApiResponse<any>>("/api/User/register", formData);
 }
 
 export async function verifyEmail(email: string, code: string) {

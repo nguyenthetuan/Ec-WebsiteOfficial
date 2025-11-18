@@ -7,7 +7,6 @@ import type { RootState, AppDispatch } from "@/lib/store";
 import { addNotification } from "@/lib/store/fcmSlice";
 import { store } from "@/lib/store";
 import axios from "axios";
-import { log } from "console";
 
 interface FCMNotification {
   title: string;

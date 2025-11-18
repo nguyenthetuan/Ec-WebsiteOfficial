@@ -1,4 +1,4 @@
-import { AddLocation, Location } from "@/types/location";
+import { AddLocation, Location, UpdateLocation } from "@/types/location";
 import request from "@/service/request";
 import { ApiResponse } from "@/types/api";
 import axios from "axios";
@@ -18,8 +18,8 @@ export async function createLocation(
 }
 
 export async function updateLocation(
-  updatedLoc: AddLocation
-): Promise<ApiResponse<AddLocation>> {
+  updatedLoc: UpdateLocation
+): Promise<ApiResponse<any>> {
   return await request.put(`${BASE_PATH}/updateLocation`, updatedLoc);
 }
 
