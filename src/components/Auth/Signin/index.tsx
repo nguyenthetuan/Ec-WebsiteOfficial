@@ -131,18 +131,6 @@ const Signin = () => {
             )}
           </form>
 
-          <div className="text-sm text-white/60 text-center">
-            By clicking 'Log In' you agree to our{" "}
-            <button className="hover-lift press focus-glow ring-0 text-white underline hover:text-cyan-400">
-              Terms &amp; Conditions
-            </button>{" "}
-            and{" "}
-            <button className="hover-lift press focus-glow ring-0 text-white underline hover:text-cyan-400">
-              Privacy Policy
-            </button>
-            .
-          </div>
-
           <div className="text-center">
             <p className="text-white/70">
               Don't have an account?{" "}

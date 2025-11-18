@@ -18,18 +18,21 @@ const fetcher = async (url: string) => {
 export default function Thanks() {
   const searchParams = useSearchParams();
   const orderCode = searchParams.get("orderCode");
-  const [isProcessingConsolidation, setIsProcessingConsolidation] = useState(false);
-  const [consolidationError, setConsolidationError] = useState<string | null>(null);
+  const [isProcessingConsolidation, setIsProcessingConsolidation] =
+    useState(false);
+  const [consolidationError, setConsolidationError] = useState<string | null>(
+    null
+  );
 
   // Xử lý consolidation order nếu có trong sessionStorage
   useEffect(() => {
     const processConsolidation = async () => {
       const pendingDataStr = sessionStorage.getItem("pendingConsolidation");
-      
+
       if (!pendingDataStr) return; // Không phải consolidation order
 
       setIsProcessingConsolidation(true);
-      
+
       try {
         const pendingData = JSON.parse(pendingDataStr);
         const {
@@ -59,7 +62,9 @@ export default function Thanks() {
         );
 
         if (!response.data?.Success) {
-          setConsolidationError(response.data?.Message || "Failed to complete order");
+          setConsolidationError(
+            response.data?.Message || "Failed to complete order"
+          );
           return;
         }
 
@@ -73,7 +78,9 @@ export default function Thanks() {
         }
       } catch (err: any) {
         console.error("Consolidation completion error:", err);
-        setConsolidationError(err.response?.data?.Message || "An error occurred");
+        setConsolidationError(
+          err.response?.data?.Message || "An error occurred"
+        );
       } finally {
         setIsProcessingConsolidation(false);
       }
@@ -97,7 +104,9 @@ export default function Thanks() {
         <div className="text-center">
           <Loading />
           {isProcessingConsolidation && (
-            <p className="text-white/70 mt-4">Processing your consolidation order...</p>
+            <p className="text-white/70 mt-4">
+              Processing your consolidation order...
+            </p>
           )}
         </div>
       </div>
@@ -131,7 +140,7 @@ export default function Thanks() {
           <div className="mb-6 p-4 bg-red-500/20 border border-red-500/30 rounded-lg">
             <p className="text-red-400">{consolidationError}</p>
             <button
-              onClick={() => window.location.href = "/account/warehouse"}
+              onClick={() => (window.location.href = "/account/warehouse")}
               className="mt-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600"
             >
               Back to Warehouse
@@ -174,7 +183,7 @@ export default function Thanks() {
             <div className="flex items-center justify-between">
               <span className="text-white/60">Total Amount:</span>
               <span className="font-bold text-xl neo-gradient pixel-font text-white">
-                ${orderDetail.GrandTotal.toLocaleString()}
+                ${orderDetail.TotalAmount.toLocaleString()}
               </span>
             </div>
 
@@ -192,7 +201,7 @@ export default function Thanks() {
         )}
 
         {/* Points Earned */}
-        <div className="bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/30 rounded-lg p-4 mb-8">
+        {/* <div className="bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/30 rounded-lg p-4 mb-8">
           <div className="flex items-center space-x-3">
             <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center">
               <span className="text-black font-bold text-lg">🎉</span>
@@ -211,7 +220,7 @@ export default function Thanks() {
               </p>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* Order Summary */}
         <h2 className="text-2xl font-bold mb-6 pixel-font text-white">

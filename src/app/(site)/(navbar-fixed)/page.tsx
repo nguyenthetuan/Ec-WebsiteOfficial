@@ -4,7 +4,6 @@ import Market from "@/components/Home/Market";
 import MarketGridFallback from "@/components/Home/Market/MarketGridFallback";
 import Promotion from "@/components/Home/Promotion";
 import ScrollToProducts from "@/components/Home/ScrollToProducts";
-import Loading from "@/components/UI/Loading";
 import { Suspense } from "react";
 
 export const metadata = {
@@ -17,6 +16,32 @@ export const revalidate = 120; // ISR: rebuild static HTML every 2 minutes
 
 export default async function HomePage() {
   const markets = ["Rakuten", "Yahoo"];
+
+  const marketSections = markets.map(async (market) => (
+    <Suspense
+      key={market}
+      fallback={
+        <div>
+          <div className="flex items-center space-x-3 mb-8">
+            <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center text-xl shadow-lg">
+              🛒
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-cyan-400 pixel-font">
+                Featured from {market}
+              </h2>
+              <p className="text-white/70 text-sm">
+                Handpicked deals and trending items
+              </p>
+            </div>
+          </div>
+          <MarketGridFallback />
+        </div>
+      }
+    >
+      <Market market={market} />
+    </Suspense>
+  ));
 
   return (
     <main>
@@ -33,31 +58,7 @@ export default async function HomePage() {
         {/* Market Sections with streaming */}
         <div className="bg-gradient-to-br from-gray-900 via-blue-900 to-black w-full">
           <div className="max-w-[1150px] px-6 py-12 mx-auto space-y-16">
-            {markets.map((market) => (
-              <Suspense
-                key={market}
-                fallback={
-                  <div>
-                    <div className="flex items-center space-x-3 mb-8">
-                      <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center text-xl shadow-lg">
-                        🛒
-                      </div>
-                      <div>
-                        <h2 className="text-2xl font-bold text-cyan-400 pixel-font">
-                          Featured from {market}
-                        </h2>
-                        <p className="text-white/70 text-sm">
-                          Handpicked deals and trending items
-                        </p>
-                      </div>
-                    </div>
-                    <MarketGridFallback />
-                  </div>
-                }
-              >
-                <Market market={market} />
-              </Suspense>
-            ))}
+            {await Promise.all(marketSections)}
           </div>
         </div>
 

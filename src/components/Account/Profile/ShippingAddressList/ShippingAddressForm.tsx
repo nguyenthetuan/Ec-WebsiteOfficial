@@ -8,6 +8,8 @@ import Modal from "@/components/Common/Modal";
 import Alert from "@/components/UI/Alert";
 import { X } from "lucide-react";
 import useSWR, { KeyedMutator } from "swr";
+import countries from "@/data/countries.json";
+import Image from "next/image";
 
 interface Props {
   isOpen: boolean;
@@ -32,11 +34,7 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
     }
   }, []);
 
-  const {
-    data: detectedLocation,
-    error: detectError,
-    isLoading: detectLoading,
-  } = useSWR(
+  const { data: detectedLocation } = useSWR(
     savedLocation === null && isOpen ? "/api/location/detect" : null,
     fetcher,
     {
@@ -70,7 +68,6 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
     Partial<Record<keyof AddLocation, HTMLInputElement | null>>
   >({});
 
-  // Save detected location once
   useEffect(() => {
     if (detectedLocation && savedLocation === null) {
       const loc = {
@@ -83,7 +80,6 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
     }
   }, [detectedLocation]);
 
-  // Autofill country
   useEffect(() => {
     if (savedLocation && !formData.Country) {
       setFormData((prev) => ({
@@ -93,7 +89,6 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
     }
   }, [savedLocation]);
 
-  // Reset when closing modal
   useEffect(() => {
     if (!isOpen) {
       setFormData({
@@ -108,7 +103,6 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
     }
   }, [isOpen]);
 
-  // Auto-hide alert
   useEffect(() => {
     if (alert) {
       const t = setTimeout(() => setAlert(null), 3000);
@@ -124,14 +118,12 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
 
   const validateForm = () => {
     const newErrors: Partial<Record<keyof AddLocation, string>> = {};
-
     if (!formData.Address1.trim())
       newErrors.Address1 = "Address line 1 is required.";
     if (!formData.City.trim()) newErrors.City = "City is required.";
     if (!formData.Country.trim()) newErrors.Country = "Country is required.";
     if (!formData.PostalCode.trim())
       newErrors.PostalCode = "Postal code is required.";
-
     return newErrors;
   };
 
@@ -144,7 +136,6 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
       setErrors(validation);
       return;
     }
-
     try {
       const response = await trigger(formData);
       if (response) {
@@ -162,6 +153,32 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
       });
     }
   };
+
+  const [countryOpen, setCountryOpen] = useState(false);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const activeRef = useRef<HTMLDivElement | null>(null);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (countryOpen && activeRef.current && listRef.current) {
+      listRef.current.scrollTop =
+        activeRef.current.offsetTop - listRef.current.clientHeight / 2;
+    }
+  }, [countryOpen]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
+        setCountryOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   return (
     <Modal isOpen={isOpen}>
@@ -181,7 +198,6 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
 
         <div className="p-6 space-y-6 bg-gray-900">
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* ✅ Alert */}
             {alert && (
               <Alert
                 severity={alert.severity}
@@ -195,9 +211,7 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
             {/* Address 1 */}
             <label className="block text-sm">
               <span
-                className={`text-white/80 ${
-                  errors.Address1 ? "text-red-400" : ""
-                }`}
+                className={`text-white/80 ${errors.Address1 ? "text-red-400" : ""}`}
               >
                 Address Line 1 *
               </span>
@@ -209,12 +223,8 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
                 name="Address1"
                 value={formData.Address1}
                 onChange={handleChange}
-                className={`mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none bg-black/40 text-white ${
-                  errors.Address1
-                    ? "border-red-500 focus:border-red-500"
-                    : "border-white/20 focus:border-cyan-400"
-                }`}
-                placeholder="Street Address (state/province, district, etc...)"
+                className={`mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white ${errors.Address1 ? "border-red-500" : "border-white/20"}`}
+                placeholder="Street Address (state/province, district,...)"
               />
               {errors.Address1 && (
                 <p className="text-red-400 text-xs mt-1">{errors.Address1}</p>
@@ -232,47 +242,96 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
                 name="Address2"
                 value={formData.Address2}
                 onChange={handleChange}
-                className="mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none border-white/20 bg-black/40 text-white focus:border-cyan-400"
-                placeholder="Apt, suite, unit, etc"
+                className="mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white border-white/20"
+                placeholder="Apt, suite, unit"
               />
             </label>
 
-            {/* City + State */}
-
-            {/* Postal Code + Country */}
             <div className="grid gap-3 sm:grid-cols-3">
+              {/* Country */}
               <label className="block text-sm">
                 <span
-                  className={`text-white/80 ${
-                    errors.Country ? "text-red-400" : ""
-                  }`}
+                  className={`text-white/80 ${errors.Country ? "text-red-400" : ""}`}
                 >
                   Country *
                 </span>
-                <input
-                  ref={(el) => {
-                    refs.current.Country = el;
-                  }}
-                  type="text"
-                  name="Country"
-                  value={formData.Country}
-                  className={`mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none bg-black/40 text-white ${
-                    errors.Country
-                      ? "border-red-500 focus:border-red-500"
-                      : "border-white/20 focus:border-cyan-400"
-                  }`}
-                  placeholder="USA"
-                  readOnly
-                />
+
+                <div className="relative" ref={dropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setCountryOpen((prev) => !prev)}
+                    className="mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white border-white/20 flex items-center justify-between"
+                  >
+                    <div className="flex items-center gap-2 overflow-hidden">
+                      {formData.Country && (
+                        <Image
+                          src={`https://flagcdn.com/${Object.keys(countries)
+                            .find((k) => countries[k] === formData.Country)
+                            ?.toLowerCase()}.svg`}
+                          width={20}
+                          height={15}
+                          alt=""
+                        />
+                      )}
+
+                      <span className="truncate whitespace-nowrap overflow-hidden">
+                        {formData.Country || "Select country"}
+                      </span>
+                    </div>
+
+                    <span>▼</span>
+                  </button>
+
+                  {countryOpen && (
+                    <div
+                      ref={listRef}
+                      className="absolute left-0 right-0 mb-2 bg-gray-800 border border-white/20 rounded-lg max-h-60 overflow-auto z-[9999] shadow-xl bottom-full"
+                    >
+                      {Object.entries(countries).map(([code, name]) => {
+                        const isActive = formData.Country === name;
+
+                        return (
+                          <div
+                            key={code}
+                            onClick={() => {
+                              setFormData((prev) => ({
+                                ...prev,
+                                Country: name,
+                              }));
+                              setCountryOpen(false);
+                            }}
+                            ref={isActive ? activeRef : null}
+                            className={`flex gap-2 items-center p-2 cursor-pointer ${
+                              isActive
+                                ? "bg-cyan-600 text-white"
+                                : "hover:bg-gray-700"
+                            }`}
+                          >
+                            <Image
+                              src={`https://flagcdn.com/${code.toLowerCase()}.svg`}
+                              width={20}
+                              height={15}
+                              alt=""
+                            />
+                            <span className="truncate whitespace-nowrap overflow-hidden">
+                              {name}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
                 {errors.Country && (
                   <p className="text-red-400 text-xs mt-1">{errors.Country}</p>
                 )}
               </label>
+
+              {/* City */}
               <label className="block text-sm">
                 <span
-                  className={`text-white/80 ${
-                    errors.City ? "text-red-400" : ""
-                  }`}
+                  className={`text-white/80 ${errors.City ? "text-red-400" : ""}`}
                 >
                   City *
                 </span>
@@ -284,22 +343,18 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
                   name="City"
                   value={formData.City}
                   onChange={handleChange}
-                  className={`mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none bg-black/40 text-white ${
-                    errors.City
-                      ? "border-red-500 focus:border-red-500"
-                      : "border-white/20 focus:border-cyan-400"
-                  }`}
-                  placeholder="Los Angeles"
+                  className={`mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white ${errors.City ? "border-red-500" : "border-white/20"}`}
+                  placeholder="City"
                 />
                 {errors.City && (
                   <p className="text-red-400 text-xs mt-1">{errors.City}</p>
                 )}
               </label>
+
+              {/* Postal */}
               <label className="block text-sm">
                 <span
-                  className={`text-white/80 ${
-                    errors.PostalCode ? "text-red-400" : ""
-                  }`}
+                  className={`text-white/80 ${errors.PostalCode ? "text-red-400" : ""}`}
                 >
                   Postal Code *
                 </span>
@@ -311,12 +366,8 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
                   name="PostalCode"
                   value={formData.PostalCode}
                   onChange={handleChange}
-                  className={`mt-1 w-full rounded-lg border px-4 py-2 focus:outline-none bg-black/40 text-white ${
-                    errors.PostalCode
-                      ? "border-red-500 focus:border-red-500"
-                      : "border-white/20 focus:border-cyan-400"
-                  }`}
-                  placeholder="90001"
+                  className={`mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white ${errors.PostalCode ? "border-red-500" : "border-white/20"}`}
+                  placeholder="00000"
                 />
                 {errors.PostalCode && (
                   <p className="text-red-400 text-xs mt-1">
@@ -330,11 +381,7 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
             <button
               type="submit"
               disabled={isMutating}
-              className={`hover-lift press focus-glow ring-0 w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed ${
-                isMutating
-                  ? "bg-gray-500 text-gray-300 border-gray-400 cursor-not-allowed"
-                  : "bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400"
-              }`}
+              className={`w-full py-4 px-6 rounded-lg text-lg font-bold flex items-center justify-center ${isMutating ? "opacity-50" : "bg-cyan-500 text-black"}`}
             >
               {isMutating ? "Saving..." : "Save"}
             </button>

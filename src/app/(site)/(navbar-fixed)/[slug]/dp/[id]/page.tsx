@@ -1,7 +1,5 @@
-import { getAllProducts, getProductDetail } from "@/lib/api/products";
-import type { Metadata } from "next";
 import ProductDetail from "@/components/ProductDetail";
-import type { Product } from "@/types/product";
+import { getProductDetail } from "@/lib/api/products";
 
 export const dynamicParams = true;
 export const revalidate = 3600;
@@ -9,23 +7,15 @@ export const revalidate = 3600;
 const SITE_URL = process.env.SITE_URL ?? "https://pakku.example.com";
 
 export async function generateStaticParams() {
-  try {
-    const res = await getAllProducts({ pageIndex: "1", pageSize: "20" });
-    const products = res?.Data || [];
-    return products.map((p: any) => ({ id: p.ID.toString() }));
-  } catch (err) {
-    console.error("⚠️ Failed to generate static params:", err);
-    return [];
-  }
+  return [];
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { id: string };
-}): Promise<Metadata> {
-  const { id } = await params;
-  const product = (await getProductDetail(id))?.Data;
+export async function generateMetadata(props: {
+  params: Promise<{ slug: string; id: string }>;
+}) {
+  const params = await props.params;
+
+  const product = (await getProductDetail(params.id))?.Data;
 
   if (!product) {
     return {
@@ -37,7 +27,7 @@ export async function generateMetadata({
 
   const title = product.Name_EN || product.Name || "Product";
   const desc = product.Description?.slice(0, 160) || `Buy ${title} on Pakku.`;
-  const url = `${SITE_URL}/product/${id}`;
+  const url = `${SITE_URL}/${params.slug}/dp/${params.id}`;
   const image = product.ImageUrl ? [{ url: product.ImageUrl }] : [];
 
   return {
@@ -48,13 +38,10 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProductDetailPage({
-  params,
-}: {
-  params: { id: string };
+export default async function ProductDetailPage(props: {
+  params: Promise<{ slug: string; id: string }>;
 }) {
-  const { id } = await params;
-  const productData = await getProductDetail(id);
-  const product: Product = productData?.Data;
-  return <ProductDetail product={product} />;
+  const { id } = await props.params;
+
+  return <ProductDetail id={id} />;
 }
