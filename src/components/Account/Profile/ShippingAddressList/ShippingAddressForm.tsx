@@ -10,21 +10,23 @@ import { X } from "lucide-react";
 import useSWR, { KeyedMutator } from "swr";
 import countries from "@/data/countries.json";
 import Image from "next/image";
+import Loading from "@/components/UI/Loading";
 
 interface Props {
   isOpen: boolean;
+  editId: number;
   onClose: () => void;
   refetch: KeyedMutator<any>;
 }
 
-const postAddress = async (url: string, { arg }: { arg: AddLocation }) => {
+const post = async (url: string, { arg }: { arg: AddLocation }) => {
   const res = await axios.post(url, arg);
   return res.data;
 };
 
 const fetcher = (url: string) => axios.get(url).then((res) => res.data);
 
-const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
+const ShippingAddressForm = ({ isOpen, editId, onClose, refetch }: Props) => {
   const [savedLocation, setSavedLocation] = useState<any>(null);
 
   useEffect(() => {
@@ -43,17 +45,28 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
     }
   );
 
-  const [formData, setFormData] = useState<AddLocation>({
+  const { data: locDetailData, isLoading: locDetailIsLoading } = useSWR(
+    editId ? `/api/location/${editId}` : null,
+    fetcher
+  );
+
+  const [formData, setFormData] = useState({
     Address1: "",
     Address2: "",
     City: "",
     Country: "",
     PostalCode: "",
+    IsDefault: false,
   });
 
-  const { trigger, isMutating } = useSWRMutation(
+  const { trigger: create, isMutating: isCreating } = useSWRMutation(
     "/api/location/add-new",
-    postAddress
+    post
+  );
+
+  const { trigger: update, isMutating: isUpdating } = useSWRMutation(
+    "/api/location/update",
+    post
   );
 
   const [errors, setErrors] = useState<
@@ -92,6 +105,7 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
   useEffect(() => {
     if (!isOpen) {
       setFormData({
+        ...formData,
         Address1: "",
         Address2: "",
         City: savedLocation?.city,
@@ -136,20 +150,33 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
       setErrors(validation);
       return;
     }
+
     try {
-      const response = await trigger(formData);
+      let response;
+
+      if (editId) {
+        response = await update({ ...formData, ID: editId });
+      } else {
+        response = await create(formData);
+      }
+
       if (response) {
         setAlert({
           severity: "success",
-          message: "Shipping address saved successfully!",
+          message: editId
+            ? "Shipping address updated successfully!"
+            : "Shipping address created successfully!",
         });
+
         await refetch();
         setTimeout(() => onClose(), 1000);
       }
     } catch (err) {
       setAlert({
         severity: "error",
-        message: "Failed to save shipping address.",
+        message: editId
+          ? "Failed to update shipping address."
+          : "Failed to create shipping address.",
       });
     }
   };
@@ -180,6 +207,23 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (!locDetailIsLoading && locDetailData?.success && locDetailData.data) {
+      const d = locDetailData.data;
+
+      setFormData({
+        Address1: d.Address1 || "",
+        Address2: d.Address2 || "",
+        City: d.City || "",
+        Country: d.Country || "",
+        PostalCode: d.PostalCode || "",
+        IsDefault: d.IsDefault,
+      });
+
+      setErrors({});
+    }
+  }, [locDetailData, locDetailIsLoading]);
+
   return (
     <Modal isOpen={isOpen}>
       <div className="w-full max-w-2xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
@@ -197,195 +241,211 @@ const ShippingAddressForm = ({ isOpen, onClose, refetch }: Props) => {
         </div>
 
         <div className="p-6 space-y-6 bg-gray-900">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {alert && (
-              <Alert
-                severity={alert.severity}
-                title={alert.severity === "error" ? "Error" : "Success"}
-                variant="outlined"
-              >
-                {alert.message}
-              </Alert>
-            )}
-
-            {/* Address 1 */}
-            <label className="block text-sm">
-              <span
-                className={`text-white/80 ${errors.Address1 ? "text-red-400" : ""}`}
-              >
-                Address Line 1 *
-              </span>
-              <input
-                ref={(el) => {
-                  refs.current.Address1 = el;
-                }}
-                type="text"
-                name="Address1"
-                value={formData.Address1}
-                onChange={handleChange}
-                className={`mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white ${errors.Address1 ? "border-red-500" : "border-white/20"}`}
-                placeholder="Street Address (state/province, district,...)"
-              />
-              {errors.Address1 && (
-                <p className="text-red-400 text-xs mt-1">{errors.Address1}</p>
-              )}
-            </label>
-
-            {/* Address 2 */}
-            <label className="block text-sm text-white/60">
-              Address Line 2
-              <input
-                ref={(el) => {
-                  refs.current.Address2 = el;
-                }}
-                type="text"
-                name="Address2"
-                value={formData.Address2}
-                onChange={handleChange}
-                className="mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white border-white/20"
-                placeholder="Apt, suite, unit"
-              />
-            </label>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              {/* Country */}
-              <label className="block text-sm">
-                <span
-                  className={`text-white/80 ${errors.Country ? "text-red-400" : ""}`}
-                >
-                  Country *
-                </span>
-
-                <div className="relative" ref={dropdownRef}>
-                  <button
-                    type="button"
-                    onClick={() => setCountryOpen((prev) => !prev)}
-                    className="mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white border-white/20 flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-2 overflow-hidden">
-                      {formData.Country && (
-                        <Image
-                          src={`https://flagcdn.com/${Object.keys(countries)
-                            .find((k) => countries[k] === formData.Country)
-                            ?.toLowerCase()}.svg`}
-                          width={20}
-                          height={15}
-                          alt=""
-                        />
-                      )}
-
-                      <span className="truncate whitespace-nowrap overflow-hidden">
-                        {formData.Country || "Select country"}
-                      </span>
-                    </div>
-
-                    <span>▼</span>
-                  </button>
-
-                  {countryOpen && (
-                    <div
-                      ref={listRef}
-                      className="absolute left-0 right-0 mb-2 bg-gray-800 border border-white/20 rounded-lg max-h-60 overflow-auto z-[9999] shadow-xl bottom-full"
-                    >
-                      {Object.entries(countries).map(([code, name]) => {
-                        const isActive = formData.Country === name;
-
-                        return (
-                          <div
-                            key={code}
-                            onClick={() => {
-                              setFormData((prev) => ({
-                                ...prev,
-                                Country: name,
-                              }));
-                              setCountryOpen(false);
-                            }}
-                            ref={isActive ? activeRef : null}
-                            className={`flex gap-2 items-center p-2 cursor-pointer ${
-                              isActive
-                                ? "bg-cyan-600 text-white"
-                                : "hover:bg-gray-700"
-                            }`}
-                          >
-                            <Image
-                              src={`https://flagcdn.com/${code.toLowerCase()}.svg`}
-                              width={20}
-                              height={15}
-                              alt=""
-                            />
-                            <span className="truncate whitespace-nowrap overflow-hidden">
-                              {name}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {errors.Country && (
-                  <p className="text-red-400 text-xs mt-1">{errors.Country}</p>
-                )}
-              </label>
-
-              {/* City */}
-              <label className="block text-sm">
-                <span
-                  className={`text-white/80 ${errors.City ? "text-red-400" : ""}`}
-                >
-                  City *
-                </span>
-                <input
-                  ref={(el) => {
-                    refs.current.City = el;
-                  }}
-                  type="text"
-                  name="City"
-                  value={formData.City}
-                  onChange={handleChange}
-                  className={`mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white ${errors.City ? "border-red-500" : "border-white/20"}`}
-                  placeholder="City"
-                />
-                {errors.City && (
-                  <p className="text-red-400 text-xs mt-1">{errors.City}</p>
-                )}
-              </label>
-
-              {/* Postal */}
-              <label className="block text-sm">
-                <span
-                  className={`text-white/80 ${errors.PostalCode ? "text-red-400" : ""}`}
-                >
-                  Postal Code *
-                </span>
-                <input
-                  ref={(el) => {
-                    refs.current.PostalCode = el;
-                  }}
-                  type="text"
-                  name="PostalCode"
-                  value={formData.PostalCode}
-                  onChange={handleChange}
-                  className={`mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white ${errors.PostalCode ? "border-red-500" : "border-white/20"}`}
-                  placeholder="00000"
-                />
-                {errors.PostalCode && (
-                  <p className="text-red-400 text-xs mt-1">
-                    {errors.PostalCode}
-                  </p>
-                )}
-              </label>
+          {locDetailIsLoading ? (
+            <div className="flex items-center justify-center py-10">
+              <Loading />
             </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {alert && (
+                <Alert
+                  severity={alert.severity}
+                  title={alert.severity === "error" ? "Error" : "Success"}
+                  variant="outlined"
+                >
+                  {alert.message}
+                </Alert>
+              )}
 
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={isMutating}
-              className={`w-full py-4 px-6 rounded-lg text-lg font-bold flex items-center justify-center ${isMutating ? "opacity-50" : "bg-cyan-500 text-black"}`}
-            >
-              {isMutating ? "Saving..." : "Save"}
-            </button>
-          </form>
+              {/* Address 1 */}
+              <label className="block text-sm">
+                <span
+                  className={`text-white/80 ${errors.Address1 ? "text-red-400" : ""}`}
+                >
+                  Address Line 1 *
+                </span>
+                <input
+                  ref={(el) => {
+                    refs.current.Address1 = el;
+                  }}
+                  type="text"
+                  name="Address1"
+                  value={formData.Address1}
+                  onChange={handleChange}
+                  className={`mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white ${errors.Address1 ? "border-red-500" : "border-white/20"}`}
+                  placeholder="Street Address (state/province, district,...)"
+                />
+                {errors.Address1 && (
+                  <p className="text-red-400 text-xs mt-1">{errors.Address1}</p>
+                )}
+              </label>
+
+              {/* Address 2 */}
+              <label className="block text-sm text-white/60">
+                Address Line 2
+                <input
+                  ref={(el) => {
+                    refs.current.Address2 = el;
+                  }}
+                  type="text"
+                  name="Address2"
+                  value={formData.Address2}
+                  onChange={handleChange}
+                  className="mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white border-white/20"
+                  placeholder="Apt, suite, unit"
+                />
+              </label>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                {/* Country */}
+                <label className="block text-sm">
+                  <span
+                    className={`text-white/80 ${errors.Country ? "text-red-400" : ""}`}
+                  >
+                    Country *
+                  </span>
+
+                  <div className="relative" ref={dropdownRef}>
+                    <button
+                      type="button"
+                      onClick={() => setCountryOpen((prev) => !prev)}
+                      className="mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white border-white/20 flex items-center justify-between"
+                    >
+                      <div className="flex items-center gap-2 overflow-hidden">
+                        {formData.Country && (
+                          <Image
+                            src={`https://flagcdn.com/${Object.keys(countries)
+                              .find((k) => countries[k] === formData.Country)
+                              ?.toLowerCase()}.svg`}
+                            width={20}
+                            height={15}
+                            alt=""
+                          />
+                        )}
+
+                        <span className="truncate whitespace-nowrap overflow-hidden">
+                          {formData.Country || "Select country"}
+                        </span>
+                      </div>
+
+                      <span>▼</span>
+                    </button>
+
+                    {countryOpen && (
+                      <div
+                        ref={listRef}
+                        className="absolute left-0 right-0 mb-2 bg-gray-800 border border-white/20 rounded-lg max-h-60 overflow-auto z-[9999] shadow-xl bottom-full"
+                      >
+                        {Object.entries(countries).map(([code, name]) => {
+                          const isActive = formData.Country === name;
+
+                          return (
+                            <div
+                              key={code}
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  Country: name,
+                                }));
+                                setCountryOpen(false);
+                              }}
+                              ref={isActive ? activeRef : null}
+                              className={`flex gap-2 items-center p-2 cursor-pointer ${
+                                isActive
+                                  ? "bg-cyan-600 text-white"
+                                  : "hover:bg-gray-700"
+                              }`}
+                            >
+                              <Image
+                                src={`https://flagcdn.com/${code.toLowerCase()}.svg`}
+                                width={20}
+                                height={15}
+                                alt=""
+                              />
+                              <span className="truncate whitespace-nowrap overflow-hidden">
+                                {name}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {errors.Country && (
+                    <p className="text-red-400 text-xs mt-1">
+                      {errors.Country}
+                    </p>
+                  )}
+                </label>
+
+                {/* City */}
+                <label className="block text-sm">
+                  <span
+                    className={`text-white/80 ${errors.City ? "text-red-400" : ""}`}
+                  >
+                    City *
+                  </span>
+                  <input
+                    ref={(el) => {
+                      refs.current.City = el;
+                    }}
+                    type="text"
+                    name="City"
+                    value={formData.City}
+                    onChange={handleChange}
+                    className={`mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white ${errors.City ? "border-red-500" : "border-white/20"}`}
+                    placeholder="City"
+                  />
+                  {errors.City && (
+                    <p className="text-red-400 text-xs mt-1">{errors.City}</p>
+                  )}
+                </label>
+
+                {/* Postal */}
+                <label className="block text-sm">
+                  <span
+                    className={`text-white/80 ${errors.PostalCode ? "text-red-400" : ""}`}
+                  >
+                    Postal Code *
+                  </span>
+                  <input
+                    ref={(el) => {
+                      refs.current.PostalCode = el;
+                    }}
+                    type="text"
+                    name="PostalCode"
+                    value={formData.PostalCode}
+                    onChange={handleChange}
+                    className={`mt-1 w-full rounded-lg border px-4 py-2 bg-black/40 text-white ${errors.PostalCode ? "border-red-500" : "border-white/20"}`}
+                    placeholder="00000"
+                  />
+                  {errors.PostalCode && (
+                    <p className="text-red-400 text-xs mt-1">
+                      {errors.PostalCode}
+                    </p>
+                  )}
+                </label>
+              </div>
+
+              {/* Submit */}
+              <button
+                type="submit"
+                disabled={isCreating || isUpdating}
+                className={`w-full py-4 px-6 rounded-lg text-lg font-bold flex items-center justify-center ${
+                  isCreating || isUpdating
+                    ? "opacity-50"
+                    : "bg-cyan-500 text-black"
+                }`}
+              >
+                {isCreating || isUpdating
+                  ? "Saving..."
+                  : editId
+                    ? "Update"
+                    : "Save"}
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </Modal>

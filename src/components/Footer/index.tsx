@@ -1,8 +1,26 @@
-import React from "react";
-import Image from "next/image";
+"use client";
+
+import axios from "axios";
+import Link from "next/link";
+import React, { useEffect, useState } from "react";
+import useSWR from "swr";
+
+const fetcher = (url: string) => axios.get(url).then((res) => res.data);
 
 const Footer = () => {
-  const year = new Date().getFullYear();
+  const { data, error, isLoading } = useSWR(
+    "/api/category?pageSize=6&pageIndex=1",
+    fetcher
+  );
+
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    console.log("Category: ", data);
+    if (data) {
+      setCategories(data?.Data);
+    }
+  }, [data]);
 
   return (
     <footer className="bg-gray-900 text-white py-16 mt-auto">
@@ -103,31 +121,21 @@ const Footer = () => {
           <div>
             <h4 className="font-bold mb-4 pixel-font">🎌 Categories</h4>
             <ul className="space-y-2 text-gray-400">
-              <li>
-                <a href="#" className="hover:text-white transition-colors">
-                  🎮 Gaming
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white transition-colors">
-                  📱 Electronics
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white transition-colors">
-                  👘 Fashion
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white transition-colors">
-                  🎭 Anime &amp; Manga
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white transition-colors">
-                  🍜 Food &amp; Snacks
-                </a>
-              </li>
+              {categories.map((category) => (
+                <Link
+                  key={category.ID}
+                  href={`search?categoryId=${category.ID}`}
+                >
+                  <li>
+                    {category.Name_EN.toLowerCase()
+                      .split(" ")
+                      .map(
+                        (word) => word.charAt(0).toUpperCase() + word.slice(1)
+                      )
+                      .join(" ")}
+                  </li>
+                </Link>
+              ))}
             </ul>
           </div>
         </div>

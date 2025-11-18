@@ -16,13 +16,28 @@ const ShippingAddressList = () => {
   const { data, isLoading, mutate } = useSWR("/api/location/by-user/", fetcher);
 
   const [openDelete, setOpenDelete] = useState(false);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [locId, setLocId] = useState<number | null>(null);
   const [openAddForm, setOpenAddForm] = useState(false);
   const [openAddAlert, setOpenAddAlert] = useState(false);
 
   const handleOpenDelete = (id: number) => {
-    setDeleteId(id);
+    setLocId(id);
     setOpenDelete(true);
+  };
+
+  const handleCloseDelete = () => {
+    setLocId(null);
+    setOpenDelete(false);
+  };
+
+  const handleOpenEdit = (id: number) => {
+    setLocId(id);
+    setOpenAddForm(true);
+  };
+
+  const handleCloseEdit = () => {
+    setLocId(null);
+    setOpenAddForm(false);
   };
 
   const handleOpenAddAddress = () => {
@@ -54,7 +69,7 @@ const ShippingAddressList = () => {
 
       <p className="text-sm text-white/60">
         This address will be used automatically for warehouse consolidation
-        shipments
+        shipments (Please provide an correct address in English)
       </p>
 
       <p className="text-white/90 cursor-pointer">
@@ -83,6 +98,7 @@ const ShippingAddressList = () => {
             <ShippingAddressCard
               key={address.ID}
               address={address}
+              openEdit={handleOpenEdit}
               openDelete={handleOpenDelete}
               refetch={mutate}
             />
@@ -92,13 +108,14 @@ const ShippingAddressList = () => {
 
       <ShippingAddressForm
         isOpen={openAddForm}
-        onClose={() => setOpenAddForm(false)}
+        onClose={handleCloseEdit}
+        editId={locId}
         refetch={mutate}
       />
       <ShippingAddressDelete
         isOpen={openDelete}
-        onClose={() => setOpenDelete(false)}
-        deleteId={deleteId}
+        onClose={handleCloseDelete}
+        deleteId={locId}
         refetch={mutate}
       />
     </div>

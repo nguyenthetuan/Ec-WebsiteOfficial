@@ -6,14 +6,16 @@ import useSWRMutation from "swr/mutation";
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import Verify from "../Verify";
 import axios from "axios";
+import ValidationItem from "./ValidationItem";
 
-async function registerFetcher(url: string, { arg }: { arg: any }) {
+async function registerFetcher(url: string, { arg }) {
   return await axios.post(url, arg);
 }
 
 export default function RegisterPage() {
   const router = useRouter();
 
+  const [openVerify, setOpenVerify] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     firstName: "",
@@ -21,13 +23,22 @@ export default function RegisterPage() {
     email: "",
     password: "",
   });
-  const [openVerify, setOpenVerify] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-
   const { trigger, isMutating, error } = useSWRMutation(
     "/api/auth/register",
     registerFetcher
   );
+
+  // Password validation rules
+  const passwordValidations = {
+    minLength: formData.password.length >= 8,
+    hasUppercase: /[A-Z]/.test(formData.password),
+    hasLowercase: /[a-z]/.test(formData.password),
+    hasNumber: /\d/.test(formData.password),
+    hasSymbol: /[\W_]/.test(formData.password),
+  };
+
+  const isPasswordValid = Object.values(passwordValidations).every((v) => v);
 
   const validate = () => {
     const newErrors: { [key: string]: string } = {};
@@ -38,13 +49,8 @@ export default function RegisterPage() {
     else if (!/\S+@\S+\.\S+/.test(formData.email))
       newErrors.email = "Invalid email format";
     if (!formData.password) newErrors.password = "Password is required";
-    else if (
-      !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/.test(
-        formData.password
-      )
-    )
-      newErrors.password =
-        "Password must have uppercase, lowercase, number, special char, min 8 chars";
+    else if (!isPasswordValid)
+      newErrors.password = "Password must meet all requirements";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -52,10 +58,17 @@ export default function RegisterPage() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
+
     setFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
+
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[name];
+      return newErrors;
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -63,11 +76,10 @@ export default function RegisterPage() {
     if (!validate()) return;
 
     try {
-      const res = await trigger(formData);
-      console.log("✅ Register success:", res);
+      await trigger(formData);
       setOpenVerify(true);
     } catch (err) {
-      console.error("❌ Register failed:", err);
+      console.log("ERROR: ", err.response.data.message);
     }
   };
 
@@ -103,7 +115,11 @@ export default function RegisterPage() {
                     value={formData.firstName}
                     onChange={handleChange}
                     placeholder="First Name"
-                    className="input-neo focus-glow ring-0 text-lg w-full"
+                    className={`input-neo focus-glow ring-0 text-lg w-full ${
+                      errors.firstName
+                        ? "!border-red-500 focus:border-red-500"
+                        : "!border-white/20"
+                    }`}
                   />
                   {errors.firstName && (
                     <p className="text-red-400 text-sm">{errors.firstName}</p>
@@ -114,7 +130,11 @@ export default function RegisterPage() {
                     value={formData.lastName}
                     onChange={handleChange}
                     placeholder="Last Name"
-                    className="input-neo focus-glow ring-0 text-lg w-full"
+                    className={`input-neo focus-glow ring-0 text-lg w-full ${
+                      errors.lastName
+                        ? "!border-red-500 focus:border-red-500"
+                        : "!border-white/20"
+                    }`}
                   />
                   {errors.lastName && (
                     <p className="text-red-400 text-sm">{errors.lastName}</p>
@@ -133,7 +153,11 @@ export default function RegisterPage() {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="Email"
-                    className="input-neo focus-glow ring-0 text-lg w-full"
+                    className={`input-neo focus-glow ring-0 text-lg w-full ${
+                      errors.email
+                        ? "!border-red-500 focus:border-red-500"
+                        : "!border-white/20"
+                    }`}
                   />
                   {errors.email && (
                     <p className="text-red-400 text-sm">{errors.email}</p>
@@ -145,7 +169,11 @@ export default function RegisterPage() {
                       value={formData.password}
                       onChange={handleChange}
                       placeholder="Password"
-                      className="input-neo focus-glow ring-0 text-lg w-full pr-12"
+                      className={`input-neo focus-glow ring-0 text-lg w-full ${
+                        errors.password
+                          ? "!border-red-500 focus:border-red-500"
+                          : "!border-white/20"
+                      }`}
                     />
                     <button
                       type="button"
@@ -158,10 +186,32 @@ export default function RegisterPage() {
                   {errors.password && (
                     <p className="text-red-400 text-sm">{errors.password}</p>
                   )}
-                  <p className="text-sm text-white/60 mt-2">
-                    Minimum 8 characters, include uppercase, lowercase, number &
-                    symbol
-                  </p>
+
+                  <div className="space-y-3 p-4 bg-gray-800/30 rounded-lg border border-gray-700">
+                    <h4 className="text-white font-medium text-sm mb-2">
+                      Password Requirements:
+                    </h4>
+                    <ValidationItem
+                      isValid={passwordValidations.minLength}
+                      text="At least 8 characters"
+                    />
+                    <ValidationItem
+                      isValid={passwordValidations.hasUppercase}
+                      text="Contains uppercase letter (A-Z)"
+                    />
+                    <ValidationItem
+                      isValid={passwordValidations.hasLowercase}
+                      text="Contains lowercase letter (a-z)"
+                    />
+                    <ValidationItem
+                      isValid={passwordValidations.hasNumber}
+                      text="Contains number (0-9)"
+                    />
+                    <ValidationItem
+                      isValid={passwordValidations.hasSymbol}
+                      text="Contains special character (!@#$%^&*)"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -182,7 +232,8 @@ export default function RegisterPage() {
 
               {error && (
                 <p className="text-red-400 text-sm text-center">
-                  {(error as any)?.message || "Registration failed"}
+                  {(error as any)?.response.data.message ||
+                    "Registration failed"}
                 </p>
               )}
             </form>

@@ -21,18 +21,18 @@ const MARKET_STYLES: Record<string, { color: string; icon: string }> = {
     color: "bg-gradient-to-r from-purple-200 to-white",
     icon: "/images/markets/yahoo.svg",
   },
-  ebay: {
-    color: "bg-gradient-to-r from-blue-500 to-green-500",
-    icon: "🛍️",
+  eBay: {
+    color: "bg-gradient-to-r from-blue-500 to-white",
+    icon: "/images/markets/ebay.svg",
   },
-  etsy: {
-    color: "bg-gradient-to-r from-orange-500 to-red-400",
-    icon: "🎨",
-  },
-  default: {
-    color: "bg-gradient-to-r from-gray-500 to-gray-700",
-    icon: "🏬",
-  },
+  // etsy: {
+  //   color: "bg-gradient-to-r from-orange-500 to-red-400",
+  //   icon: "🎨",
+  // },
+  // default: {
+  //   color: "bg-gradient-to-r from-gray-500 to-gray-700",
+  //   icon: "/images/markets/yahoo.svg",
+  // },
 };
 
 export default function MarketCard({ item }: { item: Product }) {

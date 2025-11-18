@@ -10,7 +10,7 @@ export async function GET(
 
     if (!id || id === "0") {
       return NextResponse.json(
-        { success: false, message: "Missing or invalid order ID" },
+        { success: false, message: "No product found" },
         { status: 400 }
       );
     }

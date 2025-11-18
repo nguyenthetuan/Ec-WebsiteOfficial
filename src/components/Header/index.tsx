@@ -9,7 +9,18 @@ import axios from "axios";
 import useSWR, { mutate } from "swr";
 const fetcher = (url) => axios.get(url).then((res) => res);
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "";
-import { ChevronDown, MessageCircle, ShoppingCart, User } from "lucide-react";
+import {
+  ChevronDown,
+  Clock,
+  ExternalLink,
+  Menu,
+  MessageCircle,
+  Search,
+  ShoppingCart,
+  Trash2,
+  User,
+  X,
+} from "lucide-react";
 import NotificationDropdown from "./NotificationDropdown";
 import FCMNotificationToast from "../Notification/FCMNotificationToast";
 
@@ -104,10 +115,6 @@ const Header = () => {
       document.removeEventListener("click", handleClickOutside);
     };
   }, []);
-
-  useEffect(() => {
-    console.log("User state in Header: ", userState);
-  }, [userState]);
 
   const handleSeach = (type) => {
     switch (type) {
@@ -304,7 +311,10 @@ const Header = () => {
                   </button>
 
                   <nav className="hidden lg:flex space-x-6">
-                    <button className="font-orbitron hover-lift press focus-glow ring-0 text-white hover:text-cyan-400 font-medium transition-all duration-200 hover:scale-105 pixel-text relative group">
+                    <button
+                      onClick={() => router.push("/search")}
+                      className="font-orbitron hover-lift press focus-glow ring-0 text-white hover:text-cyan-400 font-medium transition-all duration-200 hover:scale-105 pixel-text relative group"
+                    >
                       🔥 New Arrivals
                       <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 transition-all duration-200 group-hover:w-full"></span>
                     </button>
@@ -415,21 +425,7 @@ const Header = () => {
                             }
                             className="h-10 px-4 inline-flex items-center justify-center bg-gradient-to-r from-cyan-500 to-blue-500 text-black rounded-r-lg hover:from-cyan-400 hover:to-blue-400 transition-all"
                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="lucide lucide-search w-4 h-4"
-                            >
-                              <circle cx="11" cy="11" r="8"></circle>
-                              <path d="m21 21-4.3-4.3"></path>
-                            </svg>
+                            <Search className="w-4 h-4" />
                           </button>
                         </div>
                         {showHistory && (
@@ -437,21 +433,7 @@ const Header = () => {
                             <div className="px-4 py-3 border-b border-white/10 bg-white/5">
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center space-x-2">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="24"
-                                    height="24"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    className="lucide lucide-clock w-4 h-4 text-cyan-400"
-                                  >
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <polyline points="12 6 12 12 16 14"></polyline>
-                                  </svg>
+                                  <Clock className="w-4 h-4 text-cyan-400" />
                                   <span className="text-sm font-medium text-white">
                                     Recent searches
                                   </span>
@@ -460,21 +442,7 @@ const Header = () => {
                                   className="p-1 hover:bg-white/10 rounded transition-colors"
                                   aria-label="Close suggestions"
                                 >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="24"
-                                    height="24"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    className="lucide lucide-x w-4 h-4 text-white/60"
-                                  >
-                                    <path d="M18 6 6 18"></path>
-                                    <path d="m6 6 12 12"></path>
-                                  </svg>
+                                  <X className="w-4 h-4 text-white/60" />
                                 </button>
                               </div>
                             </div>
@@ -507,8 +475,8 @@ const Header = () => {
                                           {item.SearchType === "image"
                                             ? "Image Search"
                                             : item.SearchType === "url"
-                                            ? "Url Search"
-                                            : "Word Search"}
+                                              ? "Url Search"
+                                              : "Word Search"}
                                         </span>
                                       </div>
                                       <div className="text-sm text-white font-medium truncate">
@@ -532,34 +500,7 @@ const Header = () => {
                                         aria-label="Delete search"
                                         title="Delete this search"
                                       >
-                                        <svg
-                                          xmlns="http://www.w3.org/2000/svg"
-                                          width="24"
-                                          height="24"
-                                          viewBox="0 0 24 24"
-                                          fill="none"
-                                          stroke="currentColor"
-                                          strokeWidth="2"
-                                          strokeLinecap="round"
-                                          strokeLinejoin="round"
-                                          className="lucide lucide-trash2 w-3 h-3"
-                                        >
-                                          <path d="M3 6h18"></path>
-                                          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
-                                          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
-                                          <line
-                                            x1="10"
-                                            x2="10"
-                                            y1="11"
-                                            y2="17"
-                                          ></line>
-                                          <line
-                                            x1="14"
-                                            x2="14"
-                                            y1="11"
-                                            y2="17"
-                                          ></line>
-                                        </svg>
+                                        <Trash2 className="w-3 h-3" />
                                       </button>
                                     </div>
                                   </div>
@@ -574,22 +515,7 @@ const Header = () => {
                                 aria-selected="false"
                                 className="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-white/80 hover:bg-white/10 hover:text-cyan-400"
                               >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  width="24"
-                                  height="24"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  stroke-width="2"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  className="lucide lucide-external-link w-4 h-4"
-                                >
-                                  <path d="M15 3h6v6"></path>
-                                  <path d="M10 14 21 3"></path>
-                                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                                </svg>
+                                <ExternalLink className="w-4 h-4" />
                                 <span>View all history</span>
                               </button>
                               <div
@@ -605,34 +531,7 @@ const Header = () => {
                                   aria-selected="false"
                                   className="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-white/60 hover:bg-white/10 hover:text-red-400"
                                 >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="24"
-                                    height="24"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    className="lucide lucide-trash2 w-4 h-4"
-                                  >
-                                    <path d="M3 6h18"></path>
-                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
-                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
-                                    <line
-                                      x1="10"
-                                      x2="10"
-                                      y1="11"
-                                      y2="17"
-                                    ></line>
-                                    <line
-                                      x1="14"
-                                      x2="14"
-                                      y1="11"
-                                      y2="17"
-                                    ></line>
-                                  </svg>
+                                  <Trash2 className="w-4 h-4" />
                                   <span>Clear all</span>
                                 </button>
                               </div>
@@ -647,21 +546,7 @@ const Header = () => {
                 <div className="flex items-center space-x-4">
                   {/* Mobile search */}
                   <button className="md:hidden hover-lift press focus-glow ring-0 p-2 hover:bg-white/10 rounded-lg transition-all duration-200">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="lucide lucide-search w-5 h-5 text-white/80"
-                    >
-                      <circle cx="11" cy="11" r="8"></circle>
-                      <path d="m21 21-4.3-4.3"></path>
-                    </svg>
+                    <Search className="w-5 h-5 text-white/80" />
                   </button>
 
                   {/* Cart button */}
@@ -669,34 +554,12 @@ const Header = () => {
                     onClick={() => router.push("/cart")}
                     className="font-orbitron hidden items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm md:flex space-x-2 pixel-button relative overflow-hidden group"
                   >
-                    {/* <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-shopping-cart w-4 h-4"
-              >
-                <circle cx="8" cy="21" r="1"></circle>
-                <circle cx="19" cy="21" r="1"></circle>
-                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
-              </svg> */}
                     <ShoppingCart className="w-4 h-4 text-white/80" />
                     <span className="font-medium">{cart.TotalItems}</span>
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-500"></div>
                   </button>
 
                   {/* For Business */}
-                  <div className="relative" ref={dropdownRef}>
-                    <button className="hover-lift press focus-glow ring-0 hidden md:flex items-center space-x-2 p-2 hover:bg-white/10 rounded-lg transition-all duration-200">
-                      <MessageCircle className="w-4 h-4 text-white/80" />
-                      <span className="font-medium">Reviews</span>
-                    </button>
-                  </div>
                   <div className="hidden md:flex items-center space-x-3">
                     {email ? (
                       <div className="relative">
@@ -744,38 +607,9 @@ const Header = () => {
                     aria-label="Toggle mobile menu"
                   >
                     {showMenu ? (
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        className="lucide lucide-x w-6 h-6 text-white/80"
-                      >
-                        <path d="M18 6 6 18"></path>
-                        <path d="m6 6 12 12"></path>
-                      </svg>
+                      <X className="w-6 h-6 text-white/80" />
                     ) : (
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="lucide lucide-menu w-6 h-6 text-white/80"
-                      >
-                        <line x1="4" x2="20" y1="12" y2="12"></line>
-                        <line x1="4" x2="20" y1="6" y2="6"></line>
-                        <line x1="4" x2="20" y1="18" y2="18"></line>
-                      </svg>
+                      <Menu className="w-6 h-6 text-white/80" />
                     )}
                   </button>
                 </div>

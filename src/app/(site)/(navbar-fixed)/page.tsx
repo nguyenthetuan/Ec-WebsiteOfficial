@@ -15,7 +15,7 @@ export const metadata = {
 export const revalidate = 120; // ISR: rebuild static HTML every 2 minutes
 
 export default async function HomePage() {
-  const markets = ["Rakuten", "Yahoo"];
+  const markets = ["Rakuten", "Yahoo", "eBay"];
 
   const marketSections = markets.map(async (market) => (
     <Suspense
@@ -23,9 +23,6 @@ export default async function HomePage() {
       fallback={
         <div>
           <div className="flex items-center space-x-3 mb-8">
-            <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center text-xl shadow-lg">
-              🛒
-            </div>
             <div>
               <h2 className="text-2xl font-bold text-cyan-400 pixel-font">
                 Featured from {market}

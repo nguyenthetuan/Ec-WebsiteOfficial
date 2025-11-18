@@ -7,6 +7,7 @@ import useSWRMutation from "swr/mutation";
 
 interface ShippingAddressCardProps {
   address: Location;
+  openEdit: (id: number) => void;
   openDelete: (id: number) => void;
   refetch: KeyedMutator<any>;
 }
@@ -18,6 +19,7 @@ const post = async (url: string, { arg }: { arg: number }) => {
 
 const ShippingAddressCard = ({
   address,
+  openEdit,
   openDelete,
   refetch,
 }: ShippingAddressCardProps) => {
@@ -48,7 +50,10 @@ const ShippingAddressCard = ({
       {/* Header */}
       <div className="flex justify-between items-center mb-2">
         <div className="flex gap-3 text-sm font-medium">
-          <button className="text-cyan-400 hover:text-cyan-300 transition-colors">
+          <button
+            onClick={() => openEdit(address.ID)}
+            className="text-cyan-400 hover:text-cyan-300 transition-colors"
+          >
             Edit
           </button>
           {!address.IsDefault && (
