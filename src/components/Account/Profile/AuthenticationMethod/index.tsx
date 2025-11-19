@@ -221,7 +221,7 @@ const AuthenticationMethod = () => {
                 />
                 <ValidationItem
                   isValid={passwordValidations.confirmPasswordMatch}
-                  text="Confirm password do not match"
+                  text="Confirm new password do not match"
                 />
                 <ValidationItem
                   isValid={passwordValidations.minLengCode}
