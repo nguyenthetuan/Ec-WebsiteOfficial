@@ -47,6 +47,22 @@ const Header = () => {
   const pageSize = 10;
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
+  const refSearchType = useRef(null);
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        refSearchType.current &&
+        !refSearchType.current.contains(event.target)
+      ) {
+        setShowSearchType(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
   const queryString = new URLSearchParams({
     searchKeyword,
     pageIndex: pageIndex.toString(),
@@ -349,7 +365,7 @@ const Header = () => {
                         </button>
                         {showSearchType && (
                           <div
-                            onBlur={() => setShowSearchType(false)}
+                            ref={refSearchType}
                             className="absolute left-0 top-full mt-2 w-48 bg-black/90 border-cyan-500/30 border rounded-lg overflow-hidden z-50"
                           >
                             <button
@@ -478,8 +494,8 @@ const Header = () => {
                                           {item.SearchType === "image"
                                             ? "Image Search"
                                             : item.SearchType === "url"
-                                            ? "Url Search"
-                                            : "Word Search"}
+                                              ? "Url Search"
+                                              : "Word Search"}
                                         </span>
                                       </div>
                                       <div className="text-sm text-white font-medium truncate">
