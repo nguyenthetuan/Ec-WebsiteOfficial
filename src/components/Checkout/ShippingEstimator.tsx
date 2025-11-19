@@ -11,6 +11,7 @@ import Loading from "../UI/Loading";
 
 type ShippingEstimatorProps = {
   onClose: () => void;
+  onSelectLocation: (loc: Location) => void;
   productId?: number;
   initialCountry?: string;
   initialZip?: string;
@@ -43,6 +44,7 @@ const postDHLRates = (url: string, { arg }: { arg: RateData }) =>
 
 export default function ShippingEstimator({
   onClose,
+  onSelectLocation,
   onApply,
   productId,
 }: ShippingEstimatorProps) {
@@ -95,6 +97,13 @@ export default function ShippingEstimator({
   }, [locData]);
 
   useEffect(() => {
+    const selectedLocation = locations.find(
+      (loc) => loc.ID === Number(selectedLocationId)
+    );
+    onSelectLocation(selectedLocation);
+  }, [selectedLocationId]);
+
+  useEffect(() => {
     if (!dhlDetail) {
       return;
     }
@@ -127,7 +136,7 @@ export default function ShippingEstimator({
       try {
         const ratesData = await trigger({
           DestinationPostalCode: dest.PostalCode,
-          DestinationCountryCode: userLocation.country_code,
+          DestinationCountryCode: getCountryCode(dest.Country),
           DestinationCityName: dest.City,
           Weight: productDhl.Weight,
           Length: productDhl.Length,

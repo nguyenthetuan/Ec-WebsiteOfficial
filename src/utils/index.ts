@@ -1,41 +1,5 @@
 // utils/marketUtils.js
-export function getCountryCode(countryName: string) {
-  if (!countryName) return "";
-
-  const countries = {
-    Japan: "JP",
-    Vietnam: "VN",
-    "United States": "US",
-    USA: "US",
-    "United Kingdom": "GB",
-    UK: "GB",
-    France: "FR",
-    Germany: "DE",
-    Canada: "CA",
-    Australia: "AU",
-    China: "CN",
-    India: "IN",
-    Thailand: "TH",
-    Singapore: "SG",
-    Malaysia: "MY",
-    Indonesia: "ID",
-    Philippines: "PH",
-    Korea: "KR",
-    "South Korea": "KR",
-    "North Korea": "KP",
-    Italy: "IT",
-    Spain: "ES",
-    Brazil: "BR",
-    Mexico: "MX",
-  };
-
-  const normalized = countryName.trim().toLowerCase();
-  const found = Object.entries(countries).find(
-    ([name]) => name.toLowerCase() === normalized
-  );
-
-  return found ? found[1] : "";
-}
+import countries from "@/data/countries.json";
 
 export function getMarketStyle(market) {
   switch (market) {
@@ -165,4 +129,10 @@ export function getPlannedShippingDate(daysAhead = 5) {
   // Format date (YYYY-MM-DDTHH:mm:ss)
   const isoString = date.toISOString().split(".")[0]; // remove milliseconds
   return `${isoString}${offsetStr}`;
+}
+
+export function getCountryCode(name: string): string {
+  return Object.keys(countries).find(
+    (code) => countries[code].toLowerCase() === name.toLowerCase()
+  );
 }

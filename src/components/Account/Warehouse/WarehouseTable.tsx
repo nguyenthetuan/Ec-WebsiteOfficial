@@ -1,7 +1,6 @@
 import { WarehouseItem } from "@/types/warehouse";
 import Image from "next/image";
 import WarehouseItemDetail from "./WarehouseItemDetail";
-import ConsolidationShipment from "./ConsolidationShipment";
 import { useState } from "react";
 import {
   Calendar,
@@ -275,7 +274,6 @@ export default function WarehouseTable({
                         <p className="text-xs text-white/60 break-all">
                           SKU: {item.SKU}
                         </p>
-                        <p className="text-xs text-white/60">Qty: 1</p>
                       </div>
                     </div>
                   </td>
@@ -345,10 +343,10 @@ export default function WarehouseTable({
                         item.Status === "in_warehouse"
                           ? "bg-green-500/20 text-green-400"
                           : item.Status === "awaiting_arrival"
-                          ? "bg-blue-500/20 text-blue-400"
-                          : item.Status === "packing"
-                          ? "bg-yellow-500/20 text-yellow-300"
-                          : "bg-gray-500/20 text-gray-400"
+                            ? "bg-blue-500/20 text-blue-400"
+                            : item.Status === "packing"
+                              ? "bg-yellow-500/20 text-yellow-300"
+                              : "bg-gray-500/20 text-gray-400"
                       }`}
                     >
                       {item.Status.replace("_", " ")}

@@ -21,11 +21,10 @@ const Verify = ({ email }: { email: string }) => {
   const [successVerify, setSuccessVerify] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
-  const {
-    trigger: verifyTrigger,
-    isMutating: verifying,
-    error,
-  } = useSWRMutation("/api/auth/verify", verifyFetcher);
+  const { trigger: verifyTrigger, isMutating: verifying } = useSWRMutation(
+    "/api/auth/verify",
+    verifyFetcher
+  );
   const { trigger: resendTrigger, isMutating: resending } = useSWRMutation(
     "/api/auth/resend-code",
     resendFetcher
@@ -45,8 +44,7 @@ const Verify = ({ email }: { email: string }) => {
     try {
       await verifyTrigger({ email, code });
       setSuccessVerify(true);
-    } catch (err) {
-    }
+    } catch (err) {}
   };
 
   const handleResend = async () => {
@@ -58,8 +56,7 @@ const Verify = ({ email }: { email: string }) => {
       const expireAt = Date.now() + COOLDOWN_SECONDS * 1000;
       localStorage.setItem("resend_expire_at", expireAt.toString());
       setCooldown(COOLDOWN_SECONDS);
-    } catch (err) {
-    }
+    } catch (err) {}
   };
 
   useEffect(() => {
@@ -135,8 +132,8 @@ const Verify = ({ email }: { email: string }) => {
                 {resending
                   ? "Sending..."
                   : cooldown > 0
-                  ? `Resend in ${cooldown}s`
-                  : "Resend code"}
+                    ? `Resend in ${cooldown}s`
+                    : "Resend code"}
               </button>
             </div>
 
@@ -154,7 +151,6 @@ const Verify = ({ email }: { email: string }) => {
                 </>
               )}
             </button>
-
           </form>
 
           <div className="text-sm text-white/60 text-center">

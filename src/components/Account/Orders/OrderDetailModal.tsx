@@ -1,5 +1,6 @@
 "use client";
 
+import AddToCartButton from "@/components/Cart/AddToCartButton";
 import Modal from "@/components/Common/Modal";
 import RatingStar from "@/components/Common/RatingStar";
 import Loading from "@/components/UI/Loading";
@@ -305,43 +306,28 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
           )}
 
           {/* SHIPPING & COVERAGE */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <h3 className="text-xl font-bold text-white pixel-font">
-                Shipping
-              </h3>
-              <p className="text-white/60 text-sm">
-                Service:{" "}
-                <span className="font-bold text-white">Air Parcel</span>
-              </p>
-              <p className="text-white/60 text-sm">
-                Cost: <span className="font-bold text-white">$24.00</span>
-              </p>
-              <p className="text-white/60 text-sm">
-                ETA: <span className="font-bold text-white">6–10 days</span>
-              </p>
-              <p className="text-white/60 text-sm">
-                Tracking #:{" "}
-                <span className="font-bold text-white">JP96704567</span>
-              </p>
-              <button className="mt-2 inline-flex items-center space-x-2 rounded-lg border border-white/20 px-3 py-2 text-xs text-white/70 hover:border-cyan-400/40 hover:text-cyan-200">
-                <Truck className="h-3 w-3" />
-                <span>Copy tracking number</span>
-              </button>
-            </div>
-
-            <div>
-              <h3 className="text-xl font-bold text-white pixel-font">
-                Coverage
-              </h3>
-              <p className="text-white/60 text-sm">
-                Plan: <span className="font-bold text-white">none</span>
-              </p>
-              <p className="text-white/60 text-sm">
-                Fee: <span className="font-bold text-white">$0.00</span>
-              </p>
-            </div>
+          <h3 className="text-xl font-bold text-white pixel-font">Shipping</h3>
+          <div className="grid grid-cols-2 gap-2">
+            <p className="text-white/60 text-sm col-span-1">
+              Service:
+              <p className="font-bold text-white text-lg">Air Parcel</p>
+            </p>
+            <p className="text-white/60 text-sm col-span-1">
+              Cost: <p className="font-bold text-white text-lg">$24.00</p>
+            </p>
+            <p className="text-white/60 text-sm">
+              ETA:
+              <p className="font-bold text-white text-lg">6–10 days</p>
+            </p>
+            <p className="text-white/60 text-sm">
+              Tracking #:
+              <p className="font-bold text-white text-lg">JP96704567</p>
+            </p>
           </div>
+          <button className="mt-2 inline-flex items-center space-x-2 rounded-lg border border-white/20 px-3 py-2 text-xs text-white/70 hover:border-cyan-400/40 hover:text-cyan-200">
+            <Truck className="h-3 w-3" />
+            <span>Copy tracking number</span>
+          </button>
 
           {/* PROGRESS */}
           <div className="space-y-3">
@@ -423,10 +409,11 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
 
           {/* FOOTER */}
           <div className="flex flex-wrap gap-3 pt-4 border-t border-white/10">
-            <button className="flex items-center space-x-2 rounded-lg bg-cyan-500 px-4 py-2 font-semibold text-black hover:bg-cyan-400 transition-colors">
-              <RefreshCcw className="h-4 w-4" />
-              <span>Add back to cart</span>
-            </button>
+            <AddToCartButton
+              className="!w-auto text-sm"
+              productId={product.ID}
+              text="ADD BACK TO CART"
+            />
           </div>
         </div>
       </div>

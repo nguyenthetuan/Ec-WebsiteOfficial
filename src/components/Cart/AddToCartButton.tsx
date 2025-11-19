@@ -9,9 +9,14 @@ import { setNotifyMessage } from "@/lib/store/notifySlice";
 interface Props {
   productId: number;
   className?: string;
+  text?: string;
 }
 
-export default function AddToCartButton({ productId, className = "" }: Props) {
+export default function AddToCartButton({
+  productId,
+  className = "",
+  text = "ADD TO CART",
+}: Props) {
   const dispatch = useDispatch<any>();
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
@@ -51,8 +56,8 @@ export default function AddToCartButton({ productId, className = "" }: Props) {
       added
         ? "bg-green-400 text-black"
         : loading
-        ? "bg-gray-600 text-gray-300 cursor-not-allowed"
-        : "bg-gradient-to-r from-cyan-500 to-blue-500 text-black hover:from-cyan-400 hover:to-blue-400"
+          ? "bg-gray-600 text-gray-300 cursor-not-allowed"
+          : "bg-gradient-to-r from-cyan-500 to-blue-500 text-black hover:from-cyan-400 hover:to-blue-400"
     }`}
       >
         {loading ? (
@@ -63,7 +68,7 @@ export default function AddToCartButton({ productId, className = "" }: Props) {
             <span>ADDED</span>
           </>
         ) : (
-          <span>ADD TO CART</span>
+          <span>{text}</span>
         )}
       </button>
     </>
