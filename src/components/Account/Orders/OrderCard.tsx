@@ -1,9 +1,12 @@
 "use client";
 
+import { addProduct } from "@/lib/store/checkoutSlice";
 import { OrderData } from "@/types/order";
 import { formatDateTime } from "@/utils";
 import { Calendar, DollarSign, MapPin, Copy } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useDispatch } from "react-redux";
 
 interface Props {
   order: OrderData;
@@ -12,6 +15,9 @@ interface Props {
 
 export default function OrderCard({ order, onOpenDetail }: Props) {
   const [copied, setCopied] = useState(false);
+
+  const dispatch = useDispatch();
+  const router = useRouter();
 
   const handleCopy = async () => {
     try {
@@ -72,6 +78,12 @@ export default function OrderCard({ order, onOpenDetail }: Props) {
     }
   }
 
+  const handleOrderAgain = () => {
+    // dispatch(addProduct());
+    console.log("ORDER: ", order);
+    // router.push("/checkout");
+  };
+
   return (
     <div className="bg-black/30 border border-white/10 rounded-2xl p-6 cursor-pointer hover:border-cyan-400/40 hover:shadow-lg transition-all">
       <div className="flex justify-between items-center mb-4">
@@ -129,7 +141,7 @@ export default function OrderCard({ order, onOpenDetail }: Props) {
         />
         <OrderInfo
           icon={<DollarSign className="w-5 h-5 text-cyan-400" />}
-          text={order.GrandTotal.toLocaleString()}
+          text={order.TotalAmount.toLocaleString()}
         />
       </div>
 
@@ -139,7 +151,10 @@ export default function OrderCard({ order, onOpenDetail }: Props) {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2 text-xs">
-        <button className="rounded-lg border border-cyan-400/40 px-3 py-2 font-semibold text-cyan-200 hover:bg-cyan-500/10">
+        <button
+          onClick={() => handleOrderAgain()}
+          className="rounded-lg border border-cyan-400/40 px-3 py-2 font-semibold text-cyan-200 hover:bg-cyan-500/10"
+        >
           Order again
         </button>
         <button
