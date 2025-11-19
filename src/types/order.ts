@@ -1,20 +1,5 @@
 export interface OrderSummaryProps {
-  deliType: "direct" | "store" | "PayPal";
-  onOpenEstimateShipping?: (params: {
-    initialCountry?: string;
-    initialZip?: string;
-    onApply?: (data: {
-      country: string;
-      city: string;
-      zip: string;
-      weight: number;
-      length: number;
-      width: number;
-      height: number;
-      rates: any[];
-      selectedRate?: any;
-    }) => void;
-  }) => void;
+  deliType: "direct" | "store";
 }
 
 export interface Checkout {

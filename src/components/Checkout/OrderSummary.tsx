@@ -1,30 +1,32 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+
 import axios from "axios";
-import Loading from "../UI/Loading";
-import { decreaseTotalItems } from "@/lib/store/cartSlice";
+import useSWRMutation from "swr/mutation";
+
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
-import { Checkout, OrderSummaryProps } from "@/types/order";
-import useSWR from "swr";
-import useSWRMutation from "swr/mutation";
+import { decreaseTotalItems } from "@/lib/store/cartSlice";
 import { setNotifyMessage } from "@/lib/store/notifySlice";
-import Image from "next/image";
+
+import { OrderSummaryProps } from "@/types/order";
 import { DHLShipmentRequest } from "@/types/dhl";
+import { Location } from "@/types/location";
+
 import { getCountryCode } from "@/utils";
 
-const fetcher = (url) => axios.get(url).then((res) => res.data.data);
-const checkoutReq = async (url: string, { arg }: { arg: Checkout }) => {
+import Loading from "../UI/Loading";
+import ShippingEstimator from "./ShippingEstimator";
+
+const post = async (url: string, { arg }) => {
   const res = await axios.post(url, arg);
   return res.data;
 };
 
-const OrderSummary = ({
-  deliType,
-  onOpenEstimateShipping,
-}: OrderSummaryProps) => {
+const OrderSummary = ({ deliType }: OrderSummaryProps) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [rates, setRates] = useState<any[]>([]);
@@ -37,14 +39,32 @@ const OrderSummary = ({
     width: 0,
     height: 0,
   });
+  const [selectedLoc, setSelectedLoc] = useState<Location | null>(null);
   const [hasEstimated, setHasEstimated] = useState(false);
   const paypalWindowRef = useRef<Window | null>(null);
+  const [isEstimateOpen, setIsEstimateOpen] = useState(false);
+  const [estimateParams, setEstimateParams] = useState<{
+    initialCountry?: string;
+    initialZip?: string;
+    onApply?: (data: {
+      country: string;
+      city: string;
+      zip: string;
+      weight: number;
+      length: number;
+      width: number;
+      height: number;
+    }) => void;
+  } | null>(null);
 
   const { product } = useSelector((state: RootState) => state.checkout);
 
-  const { data: locationData } = useSWR("/api/location/by-user", fetcher);
-
-  const { trigger, isMutating } = useSWRMutation("/api/checkout", checkoutReq);
+  const { trigger: checkout, isMutating: checkoutIsLoading } = useSWRMutation(
+    "/api/checkout",
+    post
+  );
+  const { trigger: getShipment, isMutating: getShipmentIsLoading } =
+    useSWRMutation("/api/dhl/shipments", post);
 
   // Lắng nghe message từ PayPal popup
   useEffect(() => {
@@ -91,18 +111,26 @@ const OrderSummary = ({
     };
   }, [dispatch, router]);
 
+  const onOpenEstimateShipping = (params) => {
+    setEstimateParams(params);
+    setIsEstimateOpen(true);
+  };
+
+  const onSelectLocation = (loc: Location) => {
+    setSelectedLoc(loc);
+  };
+
   const handleCreateOrder = async () => {
     try {
       const shippingCost = selectedRate?.totalPrice?.[0]?.price
         ? parseFloat(selectedRate.totalPrice[0].price)
         : 0;
 
-      const defaultLoc = locationData?.find((loc) => loc.IsDefault === true);
-      if (!defaultLoc) {
+      if (!selectedLoc && deliType === "direct") {
         dispatch(
           setNotifyMessage({
-            notifyMessage: "Please provide a shipping address before checkout!",
-            severity: "error",
+            notifyMessage: "Please provide a shipping address before checkout",
+            severity: "warning",
           })
         );
         return;
@@ -134,18 +162,18 @@ const OrderSummary = ({
           };
 
           const receiverEmail =
-            defaultLoc.Email && defaultLoc.Email.trim().length > 0
-              ? defaultLoc.Email
+            selectedLoc.Email && selectedLoc.Email.trim().length > 0
+              ? selectedLoc.Email
               : "customer@example.com";
           const receiverPhone =
-            defaultLoc.PhoneNumber && defaultLoc.PhoneNumber.trim().length > 0
-              ? defaultLoc.PhoneNumber
-              : defaultLoc.Phone && defaultLoc.Phone.trim().length > 0
-              ? defaultLoc.Phone
-              : "+84123456789";
+            selectedLoc.PhoneNumber && selectedLoc.PhoneNumber.trim().length > 0
+              ? selectedLoc.PhoneNumber
+              : selectedLoc.Phone && selectedLoc.Phone.trim().length > 0
+                ? selectedLoc.Phone
+                : "+84123456789";
           const receiverAddressLine2 =
-            defaultLoc.Address2 && defaultLoc.Address2.trim().length > 0
-              ? defaultLoc.Address2
+            selectedLoc.Address2 && selectedLoc.Address2.trim().length > 0
+              ? selectedLoc.Address2
               : "N/A";
           const orderCode =
             product && product.ID
@@ -168,13 +196,13 @@ const OrderSummary = ({
             orderCode,
             receiver: {
               name:
-                defaultLoc.FullName && defaultLoc.FullName.trim().length > 0
-                  ? defaultLoc.FullName
-                  : defaultLoc.Address1,
-              postalCode: defaultLoc.PostalCode,
-              cityName: defaultLoc.City,
-              countryCode: getCountryCode(defaultLoc.Country),
-              addressLine1: defaultLoc.Address1,
+                selectedLoc.FullName && selectedLoc.FullName.trim().length > 0
+                  ? selectedLoc.FullName
+                  : selectedLoc.Address1,
+              postalCode: selectedLoc.PostalCode,
+              cityName: selectedLoc.City,
+              countryCode: getCountryCode(selectedLoc.Country),
+              addressLine1: selectedLoc.Address1,
               addressLine2: receiverAddressLine2,
               email: receiverEmail,
               phone: receiverPhone,
@@ -201,20 +229,12 @@ const OrderSummary = ({
               "P",
           };
 
-          const dhlResponse = await axios.post(
-            "/api/dhl/shipments",
-            dhlShipmentRequest,
-            {
-              headers: { "Content-Type": "application/json" },
-            }
-          );
+          const dhlResponse = await getShipment(dhlShipmentRequest);
 
-          console.log("DHL Response (checkout):", dhlResponse.data);
+          console.log("DHL Response (checkout):", dhlResponse);
 
-          const dhlPayload =
-            dhlResponse.data?.Data ?? dhlResponse.data?.data ?? {};
-          const isDhlSuccess =
-            dhlResponse.data?.Success ?? dhlResponse.data?.success ?? false;
+          const dhlPayload = dhlResponse.Data;
+          const isDhlSuccess = dhlResponse.Success;
 
           let resolvedTrackingNumber = null;
           if (dhlPayload.shipmentTrackingNumber) {
@@ -245,9 +265,9 @@ const OrderSummary = ({
         }
       }
 
-      const response = await trigger({
+      const response = await checkout({
         productId: product.ID,
-        shippingAddressId: defaultLoc.ID,
+        shippingAddressId: selectedLoc?.ID ? selectedLoc.ID : undefined,
         paymentMethod: selectedPayment,
         shipFee: shippingCost,
         deliveryMethod: deliType === "direct" ? 1 : 2,
@@ -284,9 +304,6 @@ const OrderSummary = ({
           return;
         }
       }
-
-      dispatch(decreaseTotalItems());
-      router.push(`/thanks?orderCode=${orderData.OrderCode ?? ""}`);
     } catch (err) {
       console.error("Checkout error:", err);
       dispatch(
@@ -300,21 +317,31 @@ const OrderSummary = ({
 
   return (
     <>
+      {isEstimateOpen && estimateParams && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-2 sm:px-0">
+          <div className="w-full sm:w-auto">
+            <ShippingEstimator
+              onClose={() => setIsEstimateOpen(false)}
+              onSelectLocation={onSelectLocation}
+              productId={product.ID}
+              initialCountry={estimateParams.initialCountry}
+              initialZip={estimateParams.initialZip}
+              onApply={(data) => {
+                if (estimateParams.onApply) {
+                  estimateParams.onApply(data as any);
+                }
+                setIsEstimateOpen(false);
+              }}
+            />
+          </div>
+        </div>
+      )}
       <div className="bg-black/30 border border-white/10 backdrop-blur-sm rounded-2xl shadow-lg p-8 sticky top-8">
         <h2 className="text-2xl font-bold text-white mb-6 pixel-font">
           Order Summary
         </h2>
 
         <div className="space-y-4 mb-6">
-          {deliType === "PayPal" && (
-            <div className="flex justify-between items-center">
-              <span className="text-white/70">Paypal</span>
-              <span className="font-bold text-white">
-                ¥{product.Price.toFixed(2) || "0.00"}
-              </span>
-            </div>
-          )}
-
           {deliType === "direct" ? (
             <>
               <div className="flex justify-between items-center">
@@ -391,40 +418,6 @@ const OrderSummary = ({
               </div>
             </>
           )}
-
-          <div className="mt-4 p-3 bg-white/5 border border-white/10 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-white/80 font-medium">Coverage</span>
-              <span className="text-white font-bold">$0.00</span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                className="text-xs sm:text-sm px-3 py-2 rounded border transition-colors bg-cyan-500 text-black border-cyan-400"
-                aria-pressed="true"
-              >
-                No Protection
-              </button>
-              <button
-                className="text-xs sm:text-sm px-3 py-2 rounded border transition-colors bg-white/10 text-white/80 border-white/20 hover:bg-white/20"
-                aria-pressed="false"
-              >
-                Inspection Only
-              </button>
-              <button
-                className="text-xs sm:text-sm px-3 py-2 rounded border transition-colors bg-white/10 text-white/80 border-white/20 hover:bg-white/20"
-                aria-pressed="false"
-              >
-                Delivery Insurance
-              </button>
-              <button
-                className="text-xs sm:text-sm px-3 py-2 rounded border transition-colors bg-white/10 text-white/80 border-white/20 hover:bg-white/20"
-                aria-pressed="false"
-              >
-                Full Coverage
-              </button>
-            </div>
-          </div>
 
           <div className="border-t border-white/20 pt-4">
             {selectedRate && deliType === "direct" && (
@@ -523,10 +516,10 @@ const OrderSummary = ({
         <div className="space-y-4">
           <button
             onClick={handleCreateOrder}
-            disabled={isMutating}
+            disabled={checkoutIsLoading || getShipmentIsLoading}
             className="hover-lift press focus-glow ring-0 w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isMutating ? (
+            {checkoutIsLoading || getShipmentIsLoading ? (
               <div className="flex items-center gap-x-2 pixel-font">
                 <Loading height={30} color="#000" />
                 <span>PROCESSING...</span>
