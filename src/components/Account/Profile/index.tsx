@@ -6,14 +6,11 @@ import ShippingAddressList from "./ShippingAddressList";
 import useSWR from "swr";
 import axios from "axios";
 import Loading from "@/components/UI/Loading";
-
+import { useRouter } from "next/navigation";
 const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
 
 export default function Profile() {
-  const { data, isLoading, mutate } = useSWR(
-    "/api/account/get-profile",
-    fetcher
-  );
+  const { data, isLoading, mutate } = useSWR("/api/account/profile", fetcher);
 
   const [profile, setProfile] = useState({
     firstName: "",
@@ -31,7 +28,7 @@ export default function Profile() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
+  const router = useRouter();
   useEffect(() => {
     if (data) {
       setProfile({
@@ -91,10 +88,9 @@ export default function Profile() {
   const handleSecuritySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const error = validateSecurity();
-    if (error) return setErrorMsg(error);
+    // if (error) return setErrorMsg(error);
 
     try {
-      setLoading(true);
       setErrorMsg(null);
       setSuccessMsg(null);
       await axios.post("/api/account/change-password", {
@@ -108,9 +104,8 @@ export default function Profile() {
         confirmPassword: "",
       });
     } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || "Failed to change password.");
+      // setErrorMsg(err.response?.data?.message || "Failed to change password.");
     } finally {
-      setLoading(false);
     }
   };
 
@@ -121,6 +116,10 @@ export default function Profile() {
       </div>
     );
   }
+
+  const goToSelectAuthenticationMethod = () => {
+    router.push("/account/profile/method");
+  };
 
   return (
     <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -219,41 +218,48 @@ export default function Profile() {
             </h2>
             <ShieldCheck className="h-5 w-5 text-cyan-300" />
           </div>
-
-          <label className="block text-sm text-white/60">
-            Current password
-            <input
-              name="currentPassword"
-              value={security.currentPassword}
-              onChange={handleSecurityChange}
-              type="password"
-              className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
-            />
-          </label>
-
-          <div className="grid gap-3 sm:grid-cols-2">
+          {/* <>
             <label className="block text-sm text-white/60">
-              New password
+              Current password
               <input
-                name="newPassword"
-                value={security.newPassword}
+                name="currentPassword"
+                value={security.currentPassword}
                 onChange={handleSecurityChange}
                 type="password"
                 className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
               />
             </label>
-            <label className="block text-sm text-white/60">
-              Confirm new password
-              <input
-                name="confirmPassword"
-                value={security.confirmPassword}
-                onChange={handleSecurityChange}
-                type="password"
-                className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
-              />
-            </label>
-          </div>
 
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block text-sm text-white/60">
+                New password
+                <input
+                  name="newPassword"
+                  value={security.newPassword}
+                  onChange={handleSecurityChange}
+                  type="password"
+                  className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
+                />
+              </label>
+              <label className="block text-sm text-white/60">
+                Confirm new password
+                <input
+                  name="confirmPassword"
+                  value={security.confirmPassword}
+                  onChange={handleSecurityChange}
+                  type="password"
+                  className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
+                />
+              </label>
+            </div>
+          </> */}
+          <button
+            disabled={loading}
+            className="w-full font-bold py-3 rounded-xl bg-white/10 text-white border border-white/20 hover:bg-white/20 transition-colors disabled:opacity-60"
+            onClick={goToSelectAuthenticationMethod}
+          >
+            {"Chang password"}
+          </button>
           <div className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm border-white/15 bg-white/5 text-white/70">
             <div className="flex items-center gap-3">
               <Smartphone className="h-4 w-4 text-cyan-300" />
