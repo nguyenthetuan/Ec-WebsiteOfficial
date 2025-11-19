@@ -39,12 +39,10 @@ export async function getSearchHistoryPaging({
   console.log("✅ Final URL:", url); // 👉 kiểm tra trên console để chắc chắn không có 'null'
   return await request.post(url);
 }
-
 export async function deleteSearchHistory({ Ids }: any) {
   const url = `${BASE_PATH}/deleteSearchHistories`;
   return await request.post(url, Ids);
 }
-
 export async function createSearchHistory(params) {
   const url = `/api/SearchHistory/createSearchHistory`;
   const userId: any = (await config()).USER_ID;
@@ -68,4 +66,3 @@ export async function deleteAllHistory() {
   const url = `${BASE_PATH}/DeleteSearchHistoriesByUser?userId=${userId}`;
   return await request.post(url);
 }
-
