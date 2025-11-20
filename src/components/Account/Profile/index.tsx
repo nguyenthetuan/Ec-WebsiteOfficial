@@ -66,8 +66,8 @@ export default function Profile() {
 
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const error = validateProfile();
-    if (error) return setErrorMsg(error);
+    // const error = validateProfile();
+    // if (error) return setErrorMsg(error);
 
     try {
       setLoading(true);
@@ -202,7 +202,7 @@ export default function Profile() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-cyan-500 text-black font-bold py-3 rounded-xl hover:bg-cyan-400 transition-colors disabled:opacity-60"
+            className="w-full bg-cyan-500 text-black font-bold py-3 rounded-xl hover:bg-cyan-400 transition-colors disabled:opacity-60  flex justify-center items-center"
           >
             {loading ? <Loading height={22} /> : "Save changes"}
           </button>
