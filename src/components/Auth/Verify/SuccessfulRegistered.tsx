@@ -34,7 +34,7 @@ const SuccessfulRegistered = () => {
       </div>
 
       <button
-        onClick={() => router.push("/signin")}
+        onClick={() => router.push("/auth/signin")}
         className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-8 py-4 text-base w-full sm:w-auto pixel-button"
       >
         Go to Sign in
