@@ -87,8 +87,6 @@ export const ModalForgotPassword = ({
         const response = await axios.post(
           `/api/auth/forgot-password/reset-password?email=${formForgotPassword.email}&newPassword=${formForgotPassword.newPassword}&code=${formForgotPassword.code}`
         );
-        console.log("ressssss", response);
-
         if (response.data.data.Success) {
           onShowAlert();
           resetState();

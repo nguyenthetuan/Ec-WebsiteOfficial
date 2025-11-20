@@ -1,5 +1,5 @@
 import request from "@/service/request";
-
+import { config } from "@/constants/config";
 const BASE_PATH = "/api/User";
 
 export async function getProfile(id: number) {
@@ -26,4 +26,23 @@ export async function resetPassword(
   param.append("code", code);
   param.append("newPassword", newPassword);
   return await request.post(`${BASE_PATH}/reset-password`, param);
+}
+
+export async function updateUser(
+  FirstName: string,
+  LastName: string,
+  Email: string,
+  PhoneNumber: string
+) {
+  const userIdCookies: any = (await config()).USER_ID;
+  const param = {
+    ID: userIdCookies,
+    FirstName: FirstName,
+    LastName: LastName,
+    Email: Email,
+    Address: "",
+    PhoneNumber: PhoneNumber,
+    Status: 0,
+  };
+  return await request.put(`${BASE_PATH}/updateUser`, param);
 }
