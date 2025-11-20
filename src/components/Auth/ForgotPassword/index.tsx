@@ -1,29 +1,21 @@
 import Modal from "@/components/Common/Modal";
+import Loading from "@/components/UI/Loading";
 import axios from "axios";
 import { useState } from "react";
-import { KeyedMutator } from "swr";
-import useSWRMutation from "swr/mutation";
 import ValidationItem from "../Signup/ValidationItem";
-import Loading from "@/components/UI/Loading";
-import { useDispatch } from "react-redux";
-import { AppDispatch } from "@/lib/store";
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  // deleteId: number;
-  // refetch: KeyedMutator<any>;
+  onShowAlert: () => void;
 }
-
 export const ModalForgotPassword = ({
   isOpen,
   onClose,
-  // deleteId,
+  onShowAlert,
   // refetch,
 }: Props) => {
   const [showInputCode, setShowInputCode] = useState(false);
   const [loading, setLoading] = useState(false);
-  const dispatch = useDispatch<AppDispatch>();
-  const [showAlert, setShowAlert] = useState(false);
   const [error, setError] = useState(null);
   const [formForgotPassword, setFormForgotPassword] = useState<any>({
     email: "",
@@ -35,7 +27,6 @@ export const ModalForgotPassword = ({
   const resetState = () => {
     setShowInputCode(false);
     setLoading(false);
-    setShowAlert(false);
     setError(null);
     setFormForgotPassword({
       email: "",
@@ -97,7 +88,9 @@ export const ModalForgotPassword = ({
           `/api/auth/forgot-password/reset-password?email=${formForgotPassword.email}&newPassword=${formForgotPassword.newPassword}&code=${formForgotPassword.code}`
         );
         if (response.data.data.Success) {
-          setShowAlert(true);
+          onShowAlert();
+          resetState();
+          onClose();
         } else {
           if (response?.data?.data.Message === "Invalid reset code.") {
             setError("Invalid reset code.");
@@ -263,7 +256,7 @@ export const ModalForgotPassword = ({
             </div>
             {error && <p className="text-red-400 text-sm">{error}</p>}
             <button
-              className="w-full font-bold py-3 rounded-xl  bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 text-sm transition-colors disabled:opacity-60"
+              className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm w-full"
               onClick={sendPassword}
             >
               {loading ? <Loading height={22} /> : "Send"}
