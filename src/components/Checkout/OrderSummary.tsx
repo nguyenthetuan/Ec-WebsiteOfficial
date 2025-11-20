@@ -84,7 +84,9 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
 
         // Redirect đến trang thank you
         setTimeout(() => {
-          router.push(`/thanks?orderCode=${event.data.orderCode || ""}`);
+          router.push(
+            `/thanks?orderCode=${event.data.orderCode || ""}&deliType=direct`
+          );
         }, 1500);
       } else if (event.data.type === "PAYPAL_PAYMENT_CANCELLED") {
         // Đóng popup
@@ -213,7 +215,7 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
                 productName: product?.Name || "Product",
                 description: product?.Description || product?.Name || "Product",
                 quantity: 1,
-                unitPrice: product?.Price || 0,
+                unitPrice: product?.Price_USD || 0,
                 weight: Number(packageWeight.toFixed(3)),
                 dimensions: {
                   length: Number(packageDimensions.length.toFixed(3)),
@@ -270,7 +272,7 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
         productId: product.ID,
         shippingAddressId: selectedLoc?.ID ? selectedLoc.ID : undefined,
         paymentMethod: selectedPayment,
-        shipFee: shippingCost,
+        shipFee: dhlPriceUSD,
         deliveryMethod: deliType === "direct" ? 1 : 2,
         trackingNumber: undefined,
       });

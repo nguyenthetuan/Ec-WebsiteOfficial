@@ -101,7 +101,7 @@ const ProductCard = ({ item }: { item: Product }) => {
               className={`${style.color} hover-lift press focus-glow ring-0 text-black rounded text-sm font-medium transition-colors flex items-center space-x-1 pixel-button`}
             >
               <div
-                className={`${style.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-15 h-10`}
+                className={`${style.color} text-white rounded px-2 shadow-lg flex items-center justify-center w-15 h-10`}
               >
                 <Image
                   src={style.icon}
