@@ -41,7 +41,7 @@ const ProductCard = ({ item }: { item: Product }) => {
           />
 
           {/* Favorite button */}
-          <button className="hover-lift press focus-glow ring-0 absolute top-3 right-3 p-2 bg-white/80 rounded-full hover:bg-white transition-colors">
+          {/* <button className="hover-lift press focus-glow ring-0 absolute top-3 right-3 p-2 bg-white/80 rounded-full hover:bg-white transition-colors">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="24"
@@ -56,7 +56,7 @@ const ProductCard = ({ item }: { item: Product }) => {
             >
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
             </svg>
-          </button>
+          </button> */}
 
           {/* Tag */}
           {/* <div className="absolute top-3 left-3">
@@ -76,8 +76,8 @@ const ProductCard = ({ item }: { item: Product }) => {
           <div className="mb-3">
             <div className="flex items-center space-x-2">
               <span className="text-lg font-bold neo-gradient pixel-font">
-                ¥
-                {item.Price.toLocaleString(undefined, {
+                $
+                {item.Price_USD.toLocaleString(undefined, {
                   maximumFractionDigits: 0,
                 })}
               </span>
@@ -86,9 +86,9 @@ const ProductCard = ({ item }: { item: Product }) => {
                 ¥{item.Price.toLocaleString()}
               </span> */}
             </div>
-            <div className="text-xs text-white/60 mt-1 pixel-text">
+            {/* <div className="text-xs text-white/60 mt-1 pixel-text">
               Best price from {item.Market}
-            </div>
+            </div> */}
           </div>
           <div className="flex space-x-2">
             <AddToCartButton productId={item.ID} className="text-sm" />

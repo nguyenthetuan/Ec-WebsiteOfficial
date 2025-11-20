@@ -9,14 +9,14 @@ interface Props {
 
 const CheckoutCard = ({ item }: Props) => {
   return (
-    <div className="flex items-start space-x-6 py-6 border-b border-white/20 last:border-b-0">
+    <div className="flex flex-col md:flex-row justify-center items-center md:items-start space-x-6 py-6 border-b border-white/20 last:border-b-0 space-y-6">
       {/* Product Image */}
-      <div className="w-32 h-32 flex items-center justify-center bg-gray-800 rounded-md overflow-hidden">
+      <div className="aspect-square h-60 flex items-center justify-center bg-gray-800 rounded-md overflow-hidden">
         <SafeImage
           src={item.ImageUrl}
           alt={item.Name}
-          width={128}
-          height={128}
+          width={160}
+          height={200}
           className="object-contain"
         />
       </div>
@@ -29,18 +29,12 @@ const CheckoutCard = ({ item }: Props) => {
 
         <div className="space-y-2 mb-4">
           <div className="text-lg text-white/70">
-            <div>Price: ￥{item.Price?.toLocaleString()}</div>
+            <div>Price: ${item.Price_USD?.toLocaleString()}</div>
           </div>
         </div>
       </div>
 
       {/* Price & Checkout */}
-      <div className="text-right">
-        <div className="text-sm text-white/60 mb-1">Subtotal:</div>
-        <div className="text-2xl font-bold neo-gradient pixel-font">
-          ￥{item.Price?.toLocaleString()}
-        </div>
-      </div>
     </div>
   );
 };

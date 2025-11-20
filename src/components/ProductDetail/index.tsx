@@ -70,8 +70,8 @@ export default function ProductDetail({ id }: { id: string }) {
                 {/* Price */}
                 <h3 className="font-medium text-custom-1 mb-4">
                   <span className="text-2xl sm:text-4xl text-cyan-400 tracking-wider">
-                    <span className="text-sm sm:text-lg">¥</span>
-                    {product?.Price?.toLocaleString()}
+                    <span className="text-sm sm:text-lg">$</span>
+                    {product?.Price_USD?.toLocaleString()}
                   </span>
                 </h3>
 
