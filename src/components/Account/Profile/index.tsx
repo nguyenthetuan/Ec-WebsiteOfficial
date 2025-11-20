@@ -11,6 +11,7 @@ const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
 
 export default function Profile() {
   const { data, isLoading, mutate } = useSWR("/api/account/profile", fetcher);
+  console.log("data", data);
 
   const [profile, setProfile] = useState({
     firstName: "",
@@ -18,7 +19,6 @@ export default function Profile() {
     email: "",
     phone: "",
   });
-
   const [security, setSecurity] = useState({
     currentPassword: "",
     newPassword: "",
@@ -35,7 +35,7 @@ export default function Profile() {
         firstName: data.FirstName || "",
         lastName: data.LastName || "",
         email: data.Email || "",
-        phone: data.Phone || "",
+        phone: data.PhoneNumber || "",
       });
     }
   }, [data]);
@@ -51,7 +51,7 @@ export default function Profile() {
   };
 
   const validateProfile = () => {
-    if (!profile.name.trim()) return "Name is required.";
+    if (!profile.firstName.trim()) return "Name is required.";
     if (!profile.email.match(/^\S+@\S+\.\S+$/)) return "Invalid email format.";
     if (!profile.phone.match(/^[0-9+\-() ]+$/)) return "Invalid phone number.";
     return "";
@@ -75,7 +75,10 @@ export default function Profile() {
       setLoading(true);
       setErrorMsg(null);
       setSuccessMsg(null);
-      await axios.post("/api/account/update-profile", profile);
+      await axios.put(
+        `/api/account/profile/update-profile?firstName=${profile.firstName}&lastName=${profile.lastName}&email=${profile.email}&phone=${profile.phone}`,
+        profile
+      );
       setSuccessMsg("Profile updated successfully!");
       mutate();
     } catch (err: any) {
@@ -295,7 +298,7 @@ export default function Profile() {
             disabled={loading}
             className="w-full font-bold py-3 rounded-xl bg-white/10 text-white border border-white/20 hover:bg-white/20 transition-colors disabled:opacity-60"
           >
-            {loading ? <Loading height={22} /> : "Save security settings"}
+            {"Save security settings"}
           </button>
         </form>
       </div>
