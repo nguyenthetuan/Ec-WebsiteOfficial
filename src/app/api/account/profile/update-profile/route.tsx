@@ -7,11 +7,6 @@ export async function PUT(request: NextRequest) {
   const LastName = String(searchParams.get("lastName"));
   const Email = String(searchParams.get("email"));
   const PhoneNumber = String(searchParams.get("phone"));
-  console.log("FirstName", FirstName);
-  console.log("LastName", LastName);
-  console.log("Email", Email);
-  console.log("PhoneNumber", PhoneNumber);
-
   try {
     const result = await updateUser(FirstName, LastName, Email, PhoneNumber);
     return NextResponse.json({ success: true, data: result });
