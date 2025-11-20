@@ -154,7 +154,7 @@ const Verify = ({ email }: { email: string }) => {
           </form>
 
           <div className="text-sm text-white/60 text-center">
-            By clicking 'Log In' you agree to our website{" "}
+            By clicking &apos;Log In&apos; you agree to our website
             <button className="hover-lift press focus-glow ring-0 text-white underline hover:text-cyan-400">
               KicksClub Terms &amp; Conditions
             </button>

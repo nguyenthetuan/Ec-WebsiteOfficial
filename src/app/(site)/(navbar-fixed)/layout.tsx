@@ -21,7 +21,7 @@ export default function Layout({ children }) {
       dispatch(setNotifyMessage({ notifyMessage: "", severity: "info" }));
     }, 3000);
     return () => clearTimeout(timer);
-  }, [useSelector((state: RootState) => state.notify.notifyMessage)]);
+  }, [notifyMessage, dispatch]);
 
   return (
     <div className="flex flex-col min-h-screen">
