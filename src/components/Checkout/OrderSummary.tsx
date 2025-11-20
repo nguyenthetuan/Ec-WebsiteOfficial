@@ -281,7 +281,7 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
 
       const orderData = response.data;
 
-      if (selectedPayment === "Paypal") {
+      if (selectedPayment === "Paypal" && deliType === "direct") {
         const paypalLink = orderData.PayPalApproveLink || orderData.approveLink;
         if (paypalLink) {
           const width = 700;
@@ -305,6 +305,11 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
           return;
         }
       }
+
+      dispatch(decreaseTotalItems());
+      router.push(
+        `/thanks?orderCode=${orderData.OrderCode ?? ""}&deliType=${deliType}`
+      );
     } catch (err) {
       console.error("Checkout error:", err);
       dispatch(

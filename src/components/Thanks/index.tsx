@@ -18,6 +18,8 @@ const fetcher = async (url: string) => {
 export default function Thanks() {
   const searchParams = useSearchParams();
   const orderCode = searchParams.get("orderCode");
+  const deliType = searchParams.get("deliType");
+
   const [isProcessingConsolidation, setIsProcessingConsolidation] =
     useState(false);
   const [consolidationError, setConsolidationError] = useState<string | null>(
@@ -187,12 +189,12 @@ export default function Thanks() {
               </span>
             </div>
 
-            <div className="flex items-center justify-between">
+            {/* <div className="flex items-center justify-between">
               <span className="text-white/60">Shipping Service:</span>
               <span className="font-bold text-white">
                 {orderDetail.ShippingMethod}
               </span>
-            </div>
+            </div> */}
           </div>
         ) : (
           <div className="flex items-center justify-center my-20">
@@ -231,11 +233,19 @@ export default function Thanks() {
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link href="/account/orders">
-            <button className="hover-lift press focus-glow ring-0 bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button">
-              View purchase history
-            </button>
-          </Link>
+          {deliType === "direct" ? (
+            <Link href="/account/orders">
+              <button className="hover-lift press focus-glow ring-0 bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button">
+                View purchase history
+              </button>
+            </Link>
+          ) : (
+            <Link href="/account/warehouse">
+              <button className="hover-lift press focus-glow ring-0 bg-gradient-to-r from-cyan-500 to-blue-500 text-black py-4 px-6 rounded-lg text-lg font-bold hover:from-cyan-400 hover:to-blue-400 transition-colors pixel-button">
+                View your warehouse inventory
+              </button>
+            </Link>
+          )}
           <Link href="/">
             <button className="hover-lift press focus-glow ring-0 bg-white/10 text-white py-4 px-6 rounded-lg text-lg font-bold hover:bg-white/20 transition-colors pixel-button">
               Back to home

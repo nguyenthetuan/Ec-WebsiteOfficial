@@ -4,10 +4,7 @@ const ProductOrderList = ({ products }) => {
   return (
     <div className="space-y-4 mb-8">
       {products.map((item) => (
-        <div
-          key={item.ID}
-          className="flex items-center space-x-4 p-4 rounded-lg bg-white/5"
-        >
+        <div key={item.ID} className="flex space-x-4 p-4 rounded-lg bg-white/5">
           <Image
             src={item.ProductImage}
             alt={item.ProductName}
@@ -17,15 +14,13 @@ const ProductOrderList = ({ products }) => {
           />
 
           <div className="flex-1 text-left">
-            <p className="font-medium text-white">{item.ProductName}</p>
-            <p className="text-sm text-white/60">
-              {item.Quantity} x ${item.UnitPrice.toLocaleString()}
+            <p className="font-medium text-white line-clamp-2">
+              {item.ProductName}
+            </p>
+            <p className="font-bold text-white text-lg mt-5">
+              Price: ${item.TotalPrice.toLocaleString()}
             </p>
           </div>
-
-          <p className="font-bold text-white">
-            ${item.TotalPrice.toLocaleString()}
-          </p>
         </div>
       ))}
     </div>
