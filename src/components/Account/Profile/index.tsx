@@ -11,8 +11,6 @@ const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
 
 export default function Profile() {
   const { data, isLoading, mutate } = useSWR("/api/account/profile", fetcher);
-  console.log("data", data);
-
   const [profile, setProfile] = useState({
     firstName: "",
     lastName: "",
