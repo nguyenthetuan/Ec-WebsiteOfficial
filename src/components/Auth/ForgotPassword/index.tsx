@@ -1,30 +1,21 @@
 import Modal from "@/components/Common/Modal";
+import Loading from "@/components/UI/Loading";
 import axios from "axios";
 import { useState } from "react";
-import { KeyedMutator } from "swr";
-import useSWRMutation from "swr/mutation";
 import ValidationItem from "../Signup/ValidationItem";
-import Loading from "@/components/UI/Loading";
-import { useDispatch } from "react-redux";
-import { AppDispatch } from "@/lib/store";
-import Alert from "@/components/UI/Alert";
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  // deleteId: number;
-  // refetch: KeyedMutator<any>;
+  onShowAlert: () => void;
 }
-
 export const ModalForgotPassword = ({
   isOpen,
   onClose,
-  // deleteId,
+  onShowAlert,
   // refetch,
 }: Props) => {
   const [showInputCode, setShowInputCode] = useState(false);
   const [loading, setLoading] = useState(false);
-  const dispatch = useDispatch<AppDispatch>();
-  const [showAlert, setShowAlert] = useState(false);
   const [error, setError] = useState(null);
   const [formForgotPassword, setFormForgotPassword] = useState<any>({
     email: "",
@@ -36,7 +27,6 @@ export const ModalForgotPassword = ({
   const resetState = () => {
     setShowInputCode(false);
     setLoading(false);
-    setShowAlert(false);
     setError(null);
     setFormForgotPassword({
       email: "",
@@ -97,8 +87,10 @@ export const ModalForgotPassword = ({
         const response = await axios.post(
           `/api/auth/forgot-password/reset-password?email=${formForgotPassword.email}&newPassword=${formForgotPassword.newPassword}&code=${formForgotPassword.code}`
         );
+        console.log("ressssss", response);
+
         if (response.data.data.Success) {
-          setShowAlert(true);
+          onShowAlert();
           resetState();
           onClose();
         } else {
@@ -134,16 +126,6 @@ export const ModalForgotPassword = ({
   return (
     <Modal isOpen={isOpen}>
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-gray-900 p-6 shadow-2xl">
-        {showAlert && (
-          <Alert
-            severity="info"
-            title={"Success"}
-            autoHideDuration={6000}
-            onClose={() => setShowAlert(false)}
-          >
-            Forgot password success
-          </Alert>
-        )}
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-bold pixel-font text-white">
             Reset password
@@ -279,7 +261,7 @@ export const ModalForgotPassword = ({
               className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm w-full"
               onClick={sendPassword}
             >
-              {true ? <Loading height={22} /> : "Send"}
+              {loading ? <Loading height={22} /> : "Send"}
             </button>
           </div>
         )}
