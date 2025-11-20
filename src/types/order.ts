@@ -70,6 +70,7 @@ export interface OrderData {
   PaymentMethod?: string;
   PaymentStatus?: number;
   CustomerNote?: string;
+  Currency?: string; // ✅ Thêm currency
   OrderItems?: Array<{
     ID: number;
     ProductName: string;
@@ -81,6 +82,19 @@ export interface OrderData {
     PostalCode: string;
     Country: string;
   };
+}
+
+// ✅ Thêm interface cho ShippingAddress từ LocationEntity
+export interface ShippingAddress {
+  ID: number;
+  UserId: number;
+  Address1: string;
+  Address2?: string;
+  City: string;
+  State?: string;
+  Country: string;
+  PostalCode: string;
+  IsDefault: boolean;
 }
 
 export interface OrderDetailResponse {
@@ -107,6 +121,7 @@ export interface OrderProduct {
 export interface OrderWithProductsResponse {
   Order: OrderData;
   Products: OrderProduct[];
+  ShippingAddress?: ShippingAddress; // ✅ Thêm ShippingAddress
 }
 
 export interface OrderListItem {

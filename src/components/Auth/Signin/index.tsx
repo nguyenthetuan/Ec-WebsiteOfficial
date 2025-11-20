@@ -6,10 +6,12 @@ import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { ModalForgotPassword } from "../ForgotPassword";
 
 const Signin = () => {
   const dispatch = useDispatch<any>();
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const { loading, error } = useSelector((state: any) => state.auth);
 
   const [email, setEmail] = useState("");
@@ -24,6 +26,14 @@ const Signin = () => {
         .unwrap()
         .then(() => router.push("/"));
     }
+  };
+
+  const openForgotPassword = () => {
+    setOpen(true);
+  };
+
+  const closeForgotPassword = () => {
+    setOpen(false);
   };
 
   return (
@@ -61,7 +71,10 @@ const Signin = () => {
           </div>
 
           <div className="mb-2">
-            <button className="hover-lift press focus-glow ring-0 text-white/70 hover:text-cyan-400 underline text-sm">
+            <button
+              onClick={openForgotPassword}
+              className="hover-lift press focus-glow ring-0 text-white/70 hover:text-cyan-400 underline text-sm"
+            >
               Forgot your password?
             </button>
           </div>
@@ -144,6 +157,7 @@ const Signin = () => {
           </div>
         </div>
       </div>
+      <ModalForgotPassword isOpen={open} onClose={closeForgotPassword} />
     </div>
   );
 };

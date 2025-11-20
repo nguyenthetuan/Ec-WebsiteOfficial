@@ -96,8 +96,10 @@ export default function MarketCard({ item }: { item: Product }) {
           <div className="mb-3">
             <div className="flex items-center space-x-2">
               <span className="text-lg font-bold neo-gradient pixel-font">
-               $
-                {item.Price_USD}
+                $
+                {item.Price_USD.toLocaleString(undefined, {
+                  maximumFractionDigits: 2,
+                })}
               </span>
               {/* <span className="text-sm text-white/50 line-through">
                 ¥{item.Price.toLocaleString()}

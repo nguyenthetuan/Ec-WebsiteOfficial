@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import RateTable from "./RateTable";
 import type { Location } from "@/types/location";
 import axios from "axios";
@@ -8,6 +8,8 @@ import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import { getCountryCode } from "@/utils";
 import Loading from "../UI/Loading";
+
+import fx from "money";
 
 type ShippingEstimatorProps = {
   onClose: () => void;
@@ -64,11 +66,6 @@ export default function ShippingEstimator({
     Width: number;
     Height: number;
   } | null>(null);
-
-  const userLocation =
-    typeof window !== "undefined"
-      ? JSON.parse(localStorage.getItem("user-location") || "{}")
-      : {};
 
   const { data: locData, isLoading: locDataIsLoading } = useSWR(
     "/api/location/by-user",
@@ -155,10 +152,32 @@ export default function ShippingEstimator({
     }
   }, [selectedLocationId, locations, productDhl, trigger]);
 
+  useEffect(() => {
+    fx.base = "USD";
+    fx.rates = {
+      USD: 1,
+      JPY: 157.32,
+    };
+  }, []);
+
+  const dhlPriceUSD = useMemo(() => {
+    try {
+      const rateData = Array.isArray(rates) ? rates[0] : rates;
+      if (!fx.rates || !fx.rates.JPY) return 0;
+      return fx.convert((rateData as any)?.totalPrice?.[0]?.price, {
+        from: "JPY",
+        to: "USD",
+      });
+    } catch (err) {
+      console.warn("FX conversion failed:", err);
+      return 0;
+    }
+  }, [rates]);
+
   return (
     <div className="w-full max-w-3xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl mx-auto my-4 sm:my-6 overflow-hidden">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 sm:px-6 py-4 border-b border-white/10 gap-3 sm:gap-0">
+      <div className="flex sm:items-center justify-between px-4 sm:px-6 py-4 border-b border-white/10 gap-3 sm:gap-0">
         <div className="flex space-x-2 sm:space-x-4">
           <button
             onClick={() => setActiveTab("estimator")}
@@ -252,10 +271,7 @@ export default function ShippingEstimator({
               },
               {
                 name: "DHL",
-                price: (() => {
-                  const rateData = Array.isArray(rates) ? rates[0] : rates;
-                  return (rateData as any)?.totalPrice?.[0]?.price || 0;
-                })(),
+                price: dhlPriceUSD,
                 details: (() => {
                   const rateData = Array.isArray(rates) ? rates[0] : rates;
                   const transitDays = (rateData as any)?.deliveryCapabilities

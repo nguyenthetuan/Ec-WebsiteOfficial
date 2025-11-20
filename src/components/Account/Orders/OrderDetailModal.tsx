@@ -131,6 +131,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
 
   const order: OrderData = data?.Order || {};
   const product: OrderProduct = data?.Products?.[0] || {};
+  const shippingAddress = data?.ShippingAddress || null;
 
   const handleCreateReview = async () => {
     try {
@@ -206,7 +207,14 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
             <div>
               <p className="text-white/60 text-sm">Total</p>
               <p className="font-bold text-white">
-                ¥{order.TotalAmount.toLocaleString()}
+                {order.Currency === "USD" ? "$" : "¥"}
+                {order.GrandTotal?.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }) || order.TotalAmount?.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }) || "0.00"}
               </p>
             </div>
           </div>
@@ -310,24 +318,41 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
           <div className="grid grid-cols-2 gap-2">
             <p className="text-white/60 text-sm col-span-1">
               Service:
-              <p className="font-bold text-white text-lg">Air Parcel</p>
+              <p className="font-bold text-white text-lg">
+                {order.ShippingMethod || "Standard"}
+              </p>
             </p>
             <p className="text-white/60 text-sm col-span-1">
-              Cost: <p className="font-bold text-white text-lg">$24.00</p>
+              Cost:{" "}
+              <p className="font-bold text-white text-lg">
+                {order.Currency === "USD" ? "$" : "¥"}
+                {order.ShippingFee?.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }) || "0.00"}
+              </p>
             </p>
-            <p className="text-white/60 text-sm">
-              ETA:
-              <p className="font-bold text-white text-lg">6–10 days</p>
-            </p>
-            <p className="text-white/60 text-sm">
-              Tracking #:
-              <p className="font-bold text-white text-lg">JP96704567</p>
-            </p>
+            {order.TrackingNumber && (
+              <>
+                <p className="text-white/60 text-sm">
+                  Tracking #:
+                  <p className="font-bold text-white text-lg">
+                    {order.TrackingNumber}
+                  </p>
+                </p>
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(order.TrackingNumber);
+                    showNotify("Tracking number copied!", "success");
+                  }}
+                  className="mt-2 inline-flex items-center space-x-2 rounded-lg border border-white/20 px-3 py-2 text-xs text-white/70 hover:border-cyan-400/40 hover:text-cyan-200"
+                >
+                  <Truck className="h-3 w-3" />
+                  <span>Copy tracking number</span>
+                </button>
+              </>
+            )}
           </div>
-          <button className="mt-2 inline-flex items-center space-x-2 rounded-lg border border-white/20 px-3 py-2 text-xs text-white/70 hover:border-cyan-400/40 hover:text-cyan-200">
-            <Truck className="h-3 w-3" />
-            <span>Copy tracking number</span>
-          </button>
 
           {/* PROGRESS */}
           <div className="space-y-3">
@@ -384,27 +409,50 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
           <div className="space-y-2">
             <h3 className="text-xl font-bold text-white pixel-font">Payment</h3>
             <p className="text-white/60 text-sm">
-              Method: <span className="font-bold text-white">card</span>
+              Method: <span className="font-bold text-white">
+                {order.PaymentMethod || "N/A"}
+              </span>
             </p>
-            <p className="text-white/60 text-sm">
-              Card: **** **** ****{" "}
-              <span className="font-bold text-white">2312</span>
-            </p>
-            <p className="text-white/60 text-sm">
-              Auth ID: <span className="font-bold text-white">CARD-704080</span>
-            </p>
+            {order.CustomerNote && (
+              <p className="text-white/60 text-sm">
+                PayPal Order ID: <span className="font-bold text-white">
+                  {order.CustomerNote}
+                </span>
+              </p>
+            )}
           </div>
 
           {/* ADDRESS */}
           <div className="space-y-2">
             <h3 className="text-xl font-bold text-white pixel-font">Ship To</h3>
-            <p className="text-white/60 text-sm">
-              Name: <span className="font-bold text-white">213123</span>
-            </p>
-            <p className="text-white/60 text-sm">
-              Address:{" "}
-              <span className="font-bold text-white">23, 123, 123, 123</span>
-            </p>
+            {shippingAddress ? (
+              <>
+                <p className="text-white/60 text-sm">
+                  Address:{" "}
+                  <span className="font-bold text-white">
+                    {[
+                      shippingAddress.Address1,
+                      shippingAddress.Address2,
+                      shippingAddress.City,
+                      shippingAddress.State,
+                      shippingAddress.Country,
+                      shippingAddress.PostalCode
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </span>
+                </p>
+                {shippingAddress.PostalCode && (
+                  <p className="text-white/60 text-sm">
+                    Postal Code: <span className="font-bold text-white">
+                      {shippingAddress.PostalCode}
+                    </span>
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="text-white/60 text-sm">No shipping address available</p>
+            )}
           </div>
 
           {/* FOOTER */}

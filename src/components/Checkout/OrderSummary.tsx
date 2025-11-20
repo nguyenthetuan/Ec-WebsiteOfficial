@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
 import axios from "axios";
 import useSWRMutation from "swr/mutation";
+import fx from "money";
 
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
@@ -122,9 +123,14 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
 
   const handleCreateOrder = async () => {
     try {
-      const shippingCost = selectedRate?.totalPrice?.[0]?.price
-        ? parseFloat(selectedRate.totalPrice[0].price)
-        : 0;
+      // ✅ Sửa: Dùng dhlPriceUSD (đã convert) thay vì giá JPY gốc
+      const shippingCost =
+        selectedRate &&
+        deliType === "direct" &&
+        selectedRate.totalPrice &&
+        selectedRate.totalPrice[0]
+          ? dhlPriceUSD // ✅ Dùng giá USD đã convert (number)
+          : 0;
 
       if (!selectedLoc && deliType === "direct") {
         dispatch(
@@ -145,13 +151,12 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
         );
         return;
       }
-  
 
       const response = await checkout({
         productId: product.ID,
         shippingAddressId: selectedLoc?.ID ? selectedLoc.ID : undefined,
         paymentMethod: selectedPayment,
-        shipFee: shippingCost,
+        shipFee: shippingCost,  // ✅ Bây giờ là USD
         deliveryMethod: deliType === "direct" ? 1 : 2,
         trackingNumber: undefined,
       });
@@ -196,6 +201,28 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
       );
     }
   };
+
+  useEffect(() => {
+    fx.base = "USD";
+    fx.rates = {
+      USD: 1,
+      JPY: 157.32,
+    };
+  }, []);
+
+  const dhlPriceUSD = useMemo(() => {
+    try {
+      const rateData = Array.isArray(rates) ? rates[0] : rates;
+      if (!fx.rates || !fx.rates.JPY) return 0;
+      return fx.convert((rateData as any)?.totalPrice?.[0]?.price, {
+        from: "JPY",
+        to: "USD",
+      });
+    } catch (err) {
+      console.warn("FX conversion failed:", err);
+      return 0;
+    }
+  }, [rates]);
 
   return (
     <>
@@ -250,9 +277,7 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
                   {selectedRate &&
                   selectedRate.totalPrice &&
                   selectedRate.totalPrice[0]
-                    ? `${
-                        selectedRate.totalPrice[0].priceCurrency
-                      } ${selectedRate.totalPrice[0].price.toFixed(2)}`
+                    ? `${"USD"} ${dhlPriceUSD.toFixed(2)}`
                     : "$0.00"}
                 </span>
               </div>
@@ -303,16 +328,15 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
 
           <div className="border-t border-white/20 pt-4">
             {selectedRate && deliType === "direct" && (
-              <div className="flex justify-between items-center text-sm mb-2">
+              <div className="flex justify-between items-center text-base mb-2">
                 <span className="text-white/70">Shipping Cost</span>
                 <span className="font-semibold text-cyan-300">
                   +
                   {selectedRate.totalPrice && selectedRate.totalPrice[0]
-                    ? `${
-                        selectedRate.totalPrice[0].priceCurrency
-                      } ${selectedRate.totalPrice[0].price
-                        .toFixed(2)
-                        .toLocaleString()}`
+                    ? `$${dhlPriceUSD.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}`
                     : "$0.00"}
                 </span>
               </div>
@@ -320,14 +344,14 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
             <div className="flex justify-between items-center text-xl font-bold">
               <span className="text-white">Total</span>
               <span className="neo-gradient pixel-font tracking-widest">
-                ¥
+                $
                 {Number(
-                  (product.Price || 0) +
+                  (product.Price_USD || 0) +
                     (selectedRate &&
                     deliType === "direct" &&
                     selectedRate.totalPrice &&
                     selectedRate.totalPrice[0]
-                      ? parseFloat(selectedRate.totalPrice[0].price)
+                      ? dhlPriceUSD
                       : 0)
                 ).toLocaleString(undefined, {
                   minimumFractionDigits: 2,

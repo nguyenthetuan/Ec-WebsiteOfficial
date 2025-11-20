@@ -1,6 +1,5 @@
-import { config } from "@/constants/config";
-import { forgotPassword, getProfile, resetPassword } from "@/lib/api/profile";
-import { NextResponse, NextRequest } from "next/server";
+import { resetPassword } from "@/lib/api/profile";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   const { searchParams } = new URL(request.url);
