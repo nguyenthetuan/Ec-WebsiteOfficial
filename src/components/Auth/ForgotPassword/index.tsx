@@ -7,6 +7,7 @@ import ValidationItem from "../Signup/ValidationItem";
 import Loading from "@/components/UI/Loading";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "@/lib/store";
+import Alert from "@/components/UI/Alert";
 interface Props {
   isOpen: boolean;
   onClose: () => void;
@@ -98,6 +99,8 @@ export const ModalForgotPassword = ({
         );
         if (response.data.data.Success) {
           setShowAlert(true);
+          resetState();
+          onClose();
         } else {
           if (response?.data?.data.Message === "Invalid reset code.") {
             setError("Invalid reset code.");
@@ -131,6 +134,16 @@ export const ModalForgotPassword = ({
   return (
     <Modal isOpen={isOpen}>
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-gray-900 p-6 shadow-2xl">
+        {showAlert && (
+          <Alert
+            severity="info"
+            title={"Success"}
+            autoHideDuration={6000}
+            onClose={() => setShowAlert(false)}
+          >
+            Forgot password success
+          </Alert>
+        )}
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-bold pixel-font text-white">
             Reset password
@@ -263,10 +276,10 @@ export const ModalForgotPassword = ({
             </div>
             {error && <p className="text-red-400 text-sm">{error}</p>}
             <button
-              className="w-full font-bold py-3 rounded-xl  bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 text-sm transition-colors disabled:opacity-60"
+              className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm w-full"
               onClick={sendPassword}
             >
-              {loading ? <Loading height={22} /> : "Send"}
+              {true ? <Loading height={22} /> : "Send"}
             </button>
           </div>
         )}
