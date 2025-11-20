@@ -282,7 +282,7 @@ export default function ShippingEstimator({
                         productName: service.name,
                         totalPrice: [
                           {
-                            priceCurrency: "¥",
+                            priceCurrency: "$",
                             price: service.price,
                           },
                         ],
@@ -304,7 +304,7 @@ export default function ShippingEstimator({
                     )}
                   </div>
                   <div className="text-cyan-400 text-lg sm:text-xl font-extrabold mt-1 flex items-center space-x-2">
-                    ¥
+                    $
                     {isMutating ? (
                       <Loading height={18} width={40} />
                     ) : (
