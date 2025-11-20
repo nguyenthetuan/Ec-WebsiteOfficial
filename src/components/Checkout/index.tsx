@@ -11,20 +11,6 @@ import { ArrowLeft } from "lucide-react";
 export default function Checkout() {
   const product = useSelector((state: RootState) => state.checkout.product);
   const [deliType, setDeliType] = useState<"direct" | "store">("direct");
-  const [isEstimateOpen, setIsEstimateOpen] = useState(false);
-  const [estimateParams, setEstimateParams] = useState<{
-    initialCountry?: string;
-    initialZip?: string;
-    onApply?: (data: {
-      country: string;
-      city: string;
-      zip: string;
-      weight: number;
-      length: number;
-      width: number;
-      height: number;
-    }) => void;
-  } | null>(null);
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
@@ -123,36 +109,12 @@ export default function Checkout() {
         {/* Right: Order Summary */}
         <div className="lg:col-span-1">
           <div className="sticky top-4">
-            <OrderSummary
-              deliType={deliType}
-              onOpenEstimateShipping={(params) => {
-                setEstimateParams(params);
-                setIsEstimateOpen(true);
-              }}
-            />
+            <OrderSummary deliType={deliType} />
           </div>
         </div>
       </div>
 
       {/* Shipping Estimator Modal */}
-      {isEstimateOpen && estimateParams && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-2 sm:px-0">
-          <div className="w-full sm:w-auto">
-            <ShippingEstimator
-              onClose={() => setIsEstimateOpen(false)}
-              productId={product.ID}
-              initialCountry={estimateParams.initialCountry}
-              initialZip={estimateParams.initialZip}
-              onApply={(data) => {
-                if (estimateParams.onApply) {
-                  estimateParams.onApply(data);
-                }
-                setIsEstimateOpen(false);
-              }}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -18,6 +18,8 @@ export async function POST(request: NextRequest) {
       PlannedShippingDate: getPlannedShippingDate(6),
     });
 
+    console.log("DATA: ", data.Data.products);
+
     if (!data?.Success) {
       return NextResponse.json(
         {

@@ -2,8 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import EmptyWarehouse from "./EmptyWarehouse";
-import NotFoundWarehouse from "./NotFoundWarehouse";
 import axios from "axios";
 import useSWR from "swr";
 import Loading from "@/components/UI/Loading";
@@ -65,10 +63,10 @@ export default function WarehouseInventory() {
 
           // Lấy tracking number từ sessionStorage (đã được lưu khi tạo DHL shipment)
           const finalTrackingNumber = pendingData.trackingNumber;
-          
+
           if (!finalTrackingNumber) {
-            alert('Tracking number not found. Please try again.');
-            router.push('/account/warehouse');
+            alert("Tracking number not found. Please try again.");
+            router.push("/account/warehouse");
             return;
           }
 
@@ -76,7 +74,7 @@ export default function WarehouseInventory() {
           const response = await axios.post(
             `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/combine-orders`,
             {
-              UserId: 7, 
+              UserId: 7,
               WarehouseItemIds: pendingData.warehouseItemIds,
               TotalCombineShippingCost: pendingData.totalCombineShippingCost,
               TrackingNumber: finalTrackingNumber,
@@ -192,25 +190,28 @@ export default function WarehouseInventory() {
     setSelectedItems(selectedItemsData);
   };
 
-  const { totalWeight, totalChargeableWeight, totalVolumetricWeight } = useMemo(() => {
-    const weight = selectedItems.reduce((sum, item) => sum + (item?.Weight || 0), 0);
-    const chargeable = selectedItems.reduce(
-      (sum, item) => sum + (item?.ChargeableWeight || 0),
-      0
-    );
-    const volumetric = Math.max(weight, chargeable);
+  const { totalWeight, totalChargeableWeight, totalVolumetricWeight } =
+    useMemo(() => {
+      const weight = selectedItems.reduce(
+        (sum, item) => sum + (item?.Weight || 0),
+        0
+      );
+      const chargeable = selectedItems.reduce(
+        (sum, item) => sum + (item?.ChargeableWeight || 0),
+        0
+      );
+      const volumetric = Math.max(weight, chargeable);
 
-    return {
-      totalWeight: weight,
-      totalChargeableWeight: chargeable,
-      totalVolumetricWeight: volumetric,
-    };
-  }, [selectedItems]);
+      return {
+        totalWeight: weight,
+        totalChargeableWeight: chargeable,
+        totalVolumetricWeight: volumetric,
+      };
+    }, [selectedItems]);
 
   return (
     <>
       <ConsolidationShipment
-        
         isOpen={showConsolidation}
         onClose={() => setShowConsolidation(false)}
         selectedItems={selectedItems}
