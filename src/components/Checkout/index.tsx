@@ -11,6 +11,9 @@ export default function Checkout() {
   const product = useSelector((state: RootState) => state.checkout.product);
   const [deliType, setDeliType] = useState<"direct" | "store">("direct");
 
+  console.log("deliType", deliType);
+  
+
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
       {/* Back button */}

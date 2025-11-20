@@ -28,6 +28,9 @@ const post = async (url: string, { arg }) => {
 };
 
 const OrderSummary = ({ deliType }: OrderSummaryProps) => {
+
+  console.log("deliType222", deliType);
+  
   const router = useRouter();
   const dispatch = useDispatch();
   const [rates, setRates] = useState<any[]>([]);
@@ -84,8 +87,9 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
 
         // Redirect đến trang thank you
         setTimeout(() => {
+          console.log("deliType333", deliType);
           router.push(
-            `/thanks?orderCode=${event.data.orderCode || ""}&deliType=direct`
+            `/thanks?orderCode=${event.data.orderCode || ""}&deliType=${deliType}`
           );
         }, 1500);
       } else if (event.data.type === "PAYPAL_PAYMENT_CANCELLED") {
@@ -112,7 +116,7 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
         paypalWindowRef.current.close();
       }
     };
-  }, [dispatch, router]);
+  }, [dispatch, router, deliType]);
 
   const onOpenEstimateShipping = (params) => {
     setEstimateParams(params);
@@ -170,7 +174,7 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
 
       const orderData = response.data;
 
-      if (selectedPayment === "Paypal" && (deliType === "direct" || deliType === "store")) {
+      if (selectedPayment === "Paypal" ) {
         const paypalLink = orderData.PayPalApproveLink || orderData.approveLink;
         if (paypalLink) {
           const width = 700;
@@ -196,9 +200,6 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
       }
 
       dispatch(decreaseTotalItems());
-      router.push(
-        `/thanks?orderCode=${orderData.OrderCode ?? ""}&deliType=${deliType}`
-      );
     } catch (err) {
       console.error("Checkout error:", err);
       dispatch(

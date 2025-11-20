@@ -459,7 +459,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
           <div className="flex flex-wrap gap-3 pt-4 border-t border-white/10">
             <AddToCartButton
               className="!w-auto text-sm"
-              productId={product.ID}
+              productId={product.ProductId}
               text="ADD BACK TO CART"
             />
           </div>
