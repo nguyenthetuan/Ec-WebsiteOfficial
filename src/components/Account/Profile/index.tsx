@@ -49,7 +49,7 @@ export default function Profile() {
   };
 
   const validateProfile = () => {
-    if (!profile.firstName.trim()) return "Name is required.";
+    if (!profile.firstName.trim()) return "First name is required.";
     if (!profile.email.match(/^\S+@\S+\.\S+$/)) return "Invalid email format.";
     if (!profile.phone.match(/^[0-9+\-() ]+$/)) return "Invalid phone number.";
     return "";
@@ -110,14 +110,6 @@ export default function Profile() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center min-h-[60vh]">
-        <Loading height={60} color="#00ffff" />
-      </div>
-    );
-  }
-
   const goToSelectAuthenticationMethod = () => {
     router.push("/account/profile/method");
   };
@@ -151,61 +143,70 @@ export default function Profile() {
             <h2 className="text-xl font-bold pixel-font text-white">Profile</h2>
             <Globe className="h-5 w-5 text-cyan-300" />
           </div>
+          {isLoading ? (
+            <div className="flex justify-center items-center pt-20">
+              <Loading />
+            </div>
+          ) : (
+            <>
+              {successMsg && (
+                <p className="text-green-400 text-sm">{successMsg}</p>
+              )}
+              {errorMsg && <p className="text-red-400 text-sm">{errorMsg}</p>}
 
-          {successMsg && <p className="text-green-400 text-sm">{successMsg}</p>}
-          {errorMsg && <p className="text-red-400 text-sm">{errorMsg}</p>}
+              <label className="block text-sm text-white/60">
+                First Name
+                <input
+                  name="firstName"
+                  value={profile.firstName}
+                  onChange={handleProfileChange}
+                  type="text"
+                  className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
+                />
+              </label>
 
-          <label className="block text-sm text-white/60">
-            First Name
-            <input
-              name="firstName"
-              value={profile.firstName}
-              onChange={handleProfileChange}
-              type="text"
-              className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
-            />
-          </label>
+              <label className="block text-sm text-white/60">
+                Lastss Name
+                <input
+                  name="lastName"
+                  value={profile.lastName}
+                  onChange={handleProfileChange}
+                  type="text"
+                  className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
+                />
+              </label>
 
-          <label className="block text-sm text-white/60">
-            Lastss Name
-            <input
-              name="lastName"
-              value={profile.lastName}
-              onChange={handleProfileChange}
-              type="text"
-              className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
-            />
-          </label>
+              <label className="block text-sm text-white/60">
+                Email
+                <input
+                  name="email"
+                  value={profile.email}
+                  onChange={handleProfileChange}
+                  type="email"
+                  className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
+                />
+              </label>
 
-          <label className="block text-sm text-white/60">
-            Email
-            <input
-              name="email"
-              value={profile.email}
-              onChange={handleProfileChange}
-              type="email"
-              className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
-            />
-          </label>
+              <label className="block text-sm text-white/60">
+                Phone
+                <input
+                  name="phone"
+                  value={profile.phone}
+                  onChange={handleProfileChange}
+                  type="tel"
+                  className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
+                />
+              </label>
 
-          <label className="block text-sm text-white/60">
-            Phone
-            <input
-              name="phone"
-              value={profile.phone}
-              onChange={handleProfileChange}
-              type="tel"
-              className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
-            />
-          </label>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-cyan-500 text-black font-bold py-3 rounded-xl hover:bg-cyan-400 transition-colors disabled:opacity-60  flex justify-center items-center"
-          >
-            {loading ? <Loading height={22} /> : "Save changes"}
-          </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-cyan-500 text-black font-bold py-3 rounded-xl hover:bg-cyan-400 transition-colors disabled:opacity-60"
+              >
+                {loading ? <Loading height={22} /> : "Save changes"}
+              </button>
+            </>
+          )}
         </form>
 
         {/* Security Form */}

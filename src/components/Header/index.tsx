@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import AccountDropdown from "./AccountDropdown";
@@ -14,7 +14,6 @@ import {
   Clock,
   ExternalLink,
   Menu,
-  MessageCircle,
   Search,
   ShoppingCart,
   Trash2,
@@ -26,13 +25,16 @@ import FCMNotificationToast from "../Notification/FCMNotificationToast";
 import dynamic from "next/dynamic";
 
 const Header = () => {
+  const searchParams = useSearchParams();
+  const nameSearch = searchParams.get("nameSearch");
+
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
     setIsMounted(true);
   }, []);
   const [showMenu, setShowMenu] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(nameSearch);
   const [showSearchType, setShowSearchType] = useState(false);
   const [searchType, setSearchType] = useState("word");
 

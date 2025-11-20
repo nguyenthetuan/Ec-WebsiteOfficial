@@ -10,6 +10,7 @@ import { getCountryCode } from "@/utils";
 import Loading from "../UI/Loading";
 
 import fx from "money";
+import Link from "next/link";
 
 type ShippingEstimatorProps = {
   onClose: () => void;
@@ -219,8 +220,13 @@ export default function ShippingEstimator({
         <div className="p-4 sm:p-6 space-y-4">
           {/* Address */}
           <div>
-            <label className="block text-white/70 text-sm mb-2">
+            <label className="text-white/70 text-sm mb-2 flex justify-between">
               Select saved address
+              <Link href="/account/profile">
+                <span className="ms-2 underline hover:text-white">
+                  Add new shipping address
+                </span>
+              </Link>
             </label>
             <select
               className="w-full bg-white/10 border border-white/20 rounded px-3 py-2 text-white text-sm sm:text-base"
