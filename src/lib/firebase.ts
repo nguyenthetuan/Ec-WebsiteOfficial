@@ -10,14 +10,29 @@ const firebaseConfig = {
   appId: "1:859362015357:web:9f1b208bd024750b895914",
   measurementId: "G-VBQJCE7RYJ"
 };
+
 // Initialize Firebase
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 
 let messaging: Messaging | null = null;
 
-// Only initialize messaging on client side
+// Only initialize messaging on client side with proper checks
 if (typeof window !== 'undefined') {
-  messaging = getMessaging(app);
+  try {
+    // Check if browser supports required APIs
+    if (
+      'serviceWorker' in navigator &&
+      'Notification' in window &&
+      typeof window.addEventListener === 'function'
+    ) {
+      messaging = getMessaging(app);
+    } else {
+      console.warn('Firebase Messaging: Browser does not support required APIs');
+    }
+  } catch (error) {
+    console.error('Firebase Messaging initialization error:', error);
+    messaging = null;
+  }
 }
 
 export { app, messaging };
@@ -25,12 +40,12 @@ export { app, messaging };
 // Function to get FCM token
 export const requestFCMToken = async (): Promise<string | null> => {
   if (!messaging) {
-    console.error('Firebase messaging not initialized');
+    console.warn('Firebase messaging not available');
     return null;
   }
 
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
-    console.error('Service worker not supported in this environment');
+    console.warn('Service worker not supported in this environment');
     return null;
   }
 
@@ -77,18 +92,19 @@ export const requestFCMToken = async (): Promise<string | null> => {
 };
 
 // Function to listen for foreground messages
-// This sets up a continuous listener that calls the callback for each message
-// Note: onMessage doesn't return an unsubscribe function, it sets up a permanent listener
 export const onMessageListener = (callback: (payload: any) => void) => {
   if (!messaging) {
-    console.error('Firebase messaging not initialized');
+    console.warn('Firebase messaging not available');
     return;
   }
   
-  // onMessage sets up a permanent listener that will call the callback for each message
-  onMessage(messaging, (payload) => {
-    console.log('Message received in foreground:', payload);
-    callback(payload);
-  });
+  try {
+    onMessage(messaging, (payload) => {
+      console.log('Message received in foreground:', payload);
+      callback(payload);
+    });
+  } catch (error) {
+    console.error('Error setting up message listener:', error);
+  }
 };
 

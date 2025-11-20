@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import NotificationDropdown from "./NotificationDropdown";
 import FCMNotificationToast from "../Notification/FCMNotificationToast";
+import dynamic from "next/dynamic";
 
 const Header = () => {
   const searchParams = useSearchParams();

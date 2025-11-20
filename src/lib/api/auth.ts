@@ -38,6 +38,9 @@ export async function getUserProfileApi(token: string) {
   return await request.get("/api/Auth/Profile");
 }
 
+export async function updateProfileApi(profile: any) {
+  return await request.post("/api/User/addOrUpdateUser", profile);
+}
 export async function forgotPassword(email: string) {
   const param = new FormData();
   param.append("email", email);

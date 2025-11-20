@@ -125,9 +125,14 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
 
   const handleCreateOrder = async () => {
     try {
-      const shippingCost = selectedRate?.totalPrice?.[0]?.price
-        ? parseFloat(selectedRate.totalPrice[0].price)
-        : 0;
+      // ✅ Sửa: Dùng dhlPriceUSD (đã convert) thay vì giá JPY gốc
+      const shippingCost =
+        selectedRate &&
+        deliType === "direct" &&
+        selectedRate.totalPrice &&
+        selectedRate.totalPrice[0]
+          ? dhlPriceUSD // ✅ Dùng giá USD đã convert (number)
+          : 0;
 
       if (!selectedLoc && deliType === "direct") {
         dispatch(
@@ -454,7 +459,10 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
                 <span className="font-semibold text-cyan-300">
                   +
                   {selectedRate.totalPrice && selectedRate.totalPrice[0]
-                    ? `${"$"} ${dhlPriceUSD.toFixed(2).toLocaleString()}`
+                    ? `$${dhlPriceUSD.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}`
                     : "$0.00"}
                 </span>
               </div>

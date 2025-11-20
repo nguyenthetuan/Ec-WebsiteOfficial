@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 const ProductOrderList = ({ products }) => {
+  console.log(products);
   return (
     <div className="space-y-4 mb-8">
       {products.map((item) => (
