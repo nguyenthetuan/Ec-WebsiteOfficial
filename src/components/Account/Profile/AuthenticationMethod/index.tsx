@@ -23,6 +23,7 @@ const AuthenticationMethod = () => {
     code: "",
   });
   const email = localStorage.getItem("email");
+
   const sendEmail = async () => {
     try {
       setLoading(true);
@@ -124,7 +125,7 @@ const AuthenticationMethod = () => {
           ) : (
             <>
               <h3 className="text-2xl font-bold pixel-font text-white">
-                Email Verification Code Enter the 6-digit code from your email
+                Email Verification Code Enter the 4-digit code from your email
               </h3>
               <h6 className="text-1xl font-bold pixel-font text-white">
                 into {email}
@@ -210,10 +211,6 @@ const AuthenticationMethod = () => {
                 <ValidationItem
                   isValid={passwordValidations.hasNumber}
                   text="Contains number (0-9)"
-                />
-                <ValidationItem
-                  isValid={passwordValidations.hasSymbol}
-                  text="Contains special character (!@#$%^&*)"
                 />
                 <ValidationItem
                   isValid={passwordValidations.hasSymbol}
