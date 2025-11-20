@@ -2,11 +2,64 @@
 const nextConfig = {
   images: {
     remotePatterns: [
+      // eBay images
       {
         protocol: "https",
-        hostname: "**",
+        hostname: "i.ebayimg.com",
+      },
+      {
+        protocol: "http",
+        hostname: "i.ebayimg.com",
+      },
+      // Yahoo Shopping images (Japan)
+      {
+        protocol: "https",
+        hostname: "item-shopping.c.yimg.jp",
+      },
+      {
+        protocol: "http",
+        hostname: "item-shopping.c.yimg.jp",
+      },
+      {
+        protocol: "https",
+        hostname: "shopping.c.yimg.jp",
+      },
+      {
+        protocol: "http",
+        hostname: "shopping.c.yimg.jp",
+      },
+      // Rakuten images (Japan)
+      {
+        protocol: "https",
+        hostname: "thumbnail.image.rakuten.co.jp",
+      },
+      {
+        protocol: "http",
+        hostname: "thumbnail.image.rakuten.co.jp",
+      },
+      {
+        protocol: "https",
+        hostname: "image.rakuten.co.jp",
+      },
+      {
+        protocol: "http",
+        hostname: "image.rakuten.co.jp",
+      },
+      // Other common image hosts
+      {
+        protocol: "https",
+        hostname: "t4.ftcdn.net",
+      },
+      {
+        protocol: "https",
+        hostname: "www.cined.com",
+      },
+      {
+        protocol: "https",
+        hostname: "www.comwave.net",
       },
     ],
+    unoptimized: false,
   },
   // Add service worker support
   webpack: (config, { isServer }) => {

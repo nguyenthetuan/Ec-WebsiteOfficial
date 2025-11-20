@@ -227,7 +227,7 @@ export const useFCM = () => {
         );
         const base = process.env.NEXT_PUBLIC_BASE_URL || "";
         const res = await fetch(
-          `${base}api/Notification/by-user?userId=${resolvedUserId}`,
+          `${base}/api/Notification/by-user?userId=${resolvedUserId}`,
           {
             headers: { "Content-Type": "application/json" },
             cache: "no-store",
