@@ -1,5 +1,4 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { addProductToCart, getCart, removeProductFromCart } from "../api/cart";
 import { CartData } from "@/types/cart";
 
 const initialState = {
@@ -45,7 +44,7 @@ export const addToCart = createAsyncThunk(
       const data = await res.json();
       if (!data.success) {
         if (res.status === 401) {
-          window.location.href = "/signin";
+          window.location.href = "/auth/signin";
           return;
         }
         return rejectWithValue("Product already in cart");

@@ -7,7 +7,9 @@ export default function NoOrders({ status }: { status: string }) {
       <h3 className="text-xl font-semibold text-white mb-2 pixel-font">
         No orders found
       </h3>
-      <p className="text-white/60">No orders with status "{status}".</p>
+      <p className="text-white/60">
+        No orders with status &quot;{status}&quot;.
+      </p>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import Modal from "@/components/Common/Modal";
 import Loading from "@/components/UI/Loading";
-import { WarehouseItemDetail } from "@/types/warehouse";
+import type { WarehouseItemDetail } from "@/types/warehouse";
 import { formatDate, formatStatus } from "@/utils";
 import axios from "axios";
 import Image from "next/image";
@@ -15,12 +15,12 @@ interface Props {
 const fetcher = (url) => axios.get(url).then((res) => res.data);
 
 const WarehouseItemDetail = ({ wId, isOpen, onClose }: Props) => {
-  if (!wId) return null;
-
   const { data, isLoading, error, mutate } = useSWR(
-    `/api/account/warehouse/${wId}`,
+    wId ? `/api/account/warehouse/${wId}` : null,
     fetcher
   );
+
+  if (!wId) return null;
 
   if (isLoading)
     return (

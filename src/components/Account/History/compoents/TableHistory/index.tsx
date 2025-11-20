@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { getAllCategories } from "@/lib/api/category";
 import useSWR from "swr";
 import Loading from "@/components/UI/Loading";
+import Image from "next/image";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "";
 const TableHistory = (props) => {
@@ -24,7 +25,9 @@ const TableHistory = (props) => {
     { revalidateOnFocus: false, dedupingInterval: 30000 }
   );
 
-  const categories = data?.Data || [];
+  const categories = useMemo(() => {
+    return data?.Data || [];
+  }, [data]);
 
   const {
     handleCheckboxChange,
@@ -63,7 +66,7 @@ const TableHistory = (props) => {
     switch (SearchType) {
       case "image":
         const url = `${BASE_URL}${searchTerm}`;
-        return <img src={url} className="h-20 w-20" />;
+        return <Image src={url} alt={searchTerm} width={20} height={20} />;
       case "word":
         return (
           <h5
@@ -299,7 +302,10 @@ const TableHistory = (props) => {
             <tbody className="bg-gray-800 divide-y divide-gray-700">
               {history?.map((item) => {
                 return (
-                  <tr className="hover:bg-gray-700 transition-colors ">
+                  <tr
+                    key={item.ID}
+                    className="hover:bg-gray-700 transition-colors "
+                  >
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                       <button
                         className="flex items-center justify-center w-5 h-5"

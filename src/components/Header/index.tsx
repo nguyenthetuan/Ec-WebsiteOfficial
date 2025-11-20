@@ -607,13 +607,13 @@ const Header = () => {
                     ) : (
                       <>
                         <button
-                          onClick={() => router.push("/signin")}
+                          onClick={() => router.push("/auth/signin")}
                           className="hover-lift press focus-glow ring-0 text-white/80 hover:text-cyan-400 font-medium transition-all duration-200 px-4 py-2"
                         >
                           Sign In
                         </button>
                         <button
-                          onClick={() => router.push("/register")}
+                          onClick={() => router.push("/auth/register")}
                           className="uppercase font-orbitron inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button"
                         >
                           Register
@@ -697,7 +697,7 @@ const Header = () => {
                   {/* Auth Section */}
                   <div className="border-t border-cyan-500/30 pt-4 space-y-3">
                     <button
-                      onClick={() => router.push("/signin")}
+                      onClick={() => router.push("/auth/signin")}
                       className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2"
                     >
                       <svg

@@ -91,7 +91,7 @@ const ShippingAddressForm = ({ isOpen, editId, onClose, refetch }: Props) => {
       localStorage.setItem("user-location", JSON.stringify(loc));
       setSavedLocation(loc);
     }
-  }, [detectedLocation]);
+  }, [detectedLocation, savedLocation]);
 
   useEffect(() => {
     if (savedLocation && !formData.Country) {
@@ -100,7 +100,7 @@ const ShippingAddressForm = ({ isOpen, editId, onClose, refetch }: Props) => {
         Country: savedLocation.country,
       }));
     }
-  }, [savedLocation]);
+  }, [savedLocation, formData.Country]);
 
   useEffect(() => {
     if (!isOpen) {
