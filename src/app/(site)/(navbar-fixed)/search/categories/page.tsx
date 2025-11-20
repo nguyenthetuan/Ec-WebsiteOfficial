@@ -4,9 +4,16 @@ import Loading from "@/components/UI/Loading";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import axios from "axios";
+import { useSelector } from "react-redux";
+import { RootState } from "@/lib/store";
+import { useCallback, useMemo } from "react";
 
 const fetcher = (url) => axios.get(url).then((res) => res.data);
-
+const authUserId = useSelector((state: RootState) => state.auth?.userId);
+const resolvedUserId = useMemo(() => {
+  if (typeof window === "undefined") return Number(authUserId ?? NaN);
+  return Number(authUserId ?? localStorage.getItem("userId") ?? NaN);
+}, [authUserId]);
 const SearchCategories = () => {
   const router = useRouter();
   const { data, error, isLoading } = useSWR(
@@ -30,20 +37,27 @@ const SearchCategories = () => {
       </div>
     );
 
-  const toCategory = async (cat) => {
-    router.push(`/search?categoryId=${cat.ID}`);
-    const formData = new FormData();
-    formData.append("UserId", "7");
-    formData.append("SearchType", "category");
-    formData.append("SearchTerm", cat.ID);
-    try {
-      const res = await axios.post("/api/account/history/create", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-    } catch (error) {}
-  };
+    const toCategory = useCallback(
+      async (cat: { ID: string | number }) => {
+        router.push(`/search?categoryId=${cat.ID}`);
+ 
+        if (!resolvedUserId || Number.isNaN(resolvedUserId)) return;
+ 
+        const formData = new FormData();
+        formData.append("UserId", String(resolvedUserId));
+        formData.append("SearchType", "category");
+        formData.append("SearchTerm", String(cat.ID));
+ 
+        try {
+          await axios.post("/api/account/history/create", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+          });
+        } catch (err) {
+          console.error("[SearchCategories] history create failed:", err);
+        }
+      },
+      [resolvedUserId, router]
+    );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

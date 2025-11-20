@@ -77,7 +77,7 @@ const PaymentSuccessPage: React.FC = () => {
         setStatus("combining");
 
         const combineBody = {
-          UserId: 7, // TODO: replace with real user id from auth context
+          UserId: localStorage.getItem("userId") ? Number(localStorage.getItem("userId")) : null, // TODO: replace with real user id from auth context
           WarehouseItemIds: pending.warehouseItemIds,
           TotalCombineShippingCost: pending.totalCombineShippingCost,
           TrackingNumber: pending.trackingNumber,

@@ -9,6 +9,7 @@ export default function ConsolidationCompletePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<"processing" | "success" | "error">("processing");
+  const userID = localStorage.getItem("userId");
 
   useEffect(() => {
     const completeConsolidation = async () => {
@@ -40,7 +41,7 @@ export default function ConsolidationCompletePage() {
         const response = await axios.post(
           `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/combine-orders`,
           {
-            UserId: 7, // TODO: Get from auth context
+            UserId: userID ? Number(userID) : null,
             WarehouseItemIds: warehouseItemIds,
             TotalCombineShippingCost: totalCombineShippingCost,
             TrackingNumber: trackingNumber,
