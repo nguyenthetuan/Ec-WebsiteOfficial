@@ -4,3 +4,9 @@ export interface RegisterData {
   Email: string;
   Password: string;
 }
+export interface UpdateProfileData {
+  FirstName: string;
+  LastName: string;
+  Email: string;
+  PhoneNumber: string;
+}

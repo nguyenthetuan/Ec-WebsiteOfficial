@@ -37,3 +37,7 @@ export async function resendCode(email: string) {
 export async function getUserProfileApi(token: string) {
   return await request.get("/api/Auth/Profile");
 }
+
+export async function updateProfileApi(profile: any) {
+  return await request.post("/api/User/addOrUpdateUser", profile);
+}
