@@ -7,6 +7,7 @@ export interface Product {
   Description_EN: string;
   Link: string;
   Price: number;
+  Price_USD: number;
   Stock: boolean;
   ImageUrl: string;
   Market: string;

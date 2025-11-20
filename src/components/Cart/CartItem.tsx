@@ -25,7 +25,7 @@ const CartItem = ({ item, onDelete }: CartItemProps) => {
     <div className="flex flex-col md:grid md:grid-cols-12 gap-4 md:gap-x-6 py-6 border-b border-white/20 last:border-b-0">
       {/* 🖼 Product Image */}
       <div className="flex justify-center md:justify-start md:col-span-2">
-        <div className="w-full h-32 sm:w-32 flex items-center justify-center bg-gray-800 rounded-md overflow-hidden">
+        <div className="aspect-square h-50 sm:h-32 sm:w-32 flex items-center justify-center bg-gray-800 rounded-md overflow-hidden">
           <SafeImage
             src={item.ImageUrl}
             alt={item.Name}
@@ -44,7 +44,7 @@ const CartItem = ({ item, onDelete }: CartItemProps) => {
 
         <div className="space-y-2 mb-4">
           <div className="text-lg text-white/70">
-            Price: ￥{item.Price?.toLocaleString()}
+            Price: ${item.Price_USD?.toLocaleString()}
           </div>
         </div>
 
@@ -64,13 +64,8 @@ const CartItem = ({ item, onDelete }: CartItemProps) => {
       </div>
 
       {/* 💰 Price & Checkout */}
-      <div className="md:col-span-3 flex flex-col justify-between items-end mt-4 md:mt-0">
-        <div className="text-right w-full md:w-auto">
-          <div className="text-sm text-white/60 mb-1">Subtotal:</div>
-          <div className="text-2xl font-bold neo-gradient pixel-font break-words">
-            ￥{item.Price?.toLocaleString()}
-          </div>
-        </div>
+      <div className="md:col-span-3 flex flex-col justify-between items-end">
+        <div></div>
 
         <button
           onClick={handleCheckout}
