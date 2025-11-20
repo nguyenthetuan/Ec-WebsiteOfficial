@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import OrderSummary from "./OrderSummary";
-import ShippingEstimator from "./ShippingEstimator";
 import CheckoutCard from "./CheckoutCard";
 import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";

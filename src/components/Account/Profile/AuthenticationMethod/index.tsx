@@ -130,14 +130,10 @@ const AuthenticationMethod = () => {
               <h6 className="text-1xl font-bold pixel-font text-white">
                 into {email}
               </h6>
-              <h6 className="text-1xl font-bold pixel-font text-white">
-                Reset Password Please enter least 8, including English letters,
-                numbers and special characters.
-              </h6>
             </>
           )}
         </div>
-        <div className="flex w-full items-center flex flex-col">
+        <div className="flex w-full items-center flex-col">
           {!showInputCode ? (
             <>
               <button
