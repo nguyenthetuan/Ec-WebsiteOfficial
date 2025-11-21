@@ -66,7 +66,7 @@ const TableHistory = (props) => {
     switch (SearchType) {
       case "image":
         const url = `${BASE_URL}${searchTerm}`;
-        return <Image src={url} alt={searchTerm} width={20} height={20} />;
+        return <Image src={url} alt={searchTerm} width={60} height={60} />;
       case "word":
         return (
           <h5
