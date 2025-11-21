@@ -225,11 +225,11 @@ const ShippingAddressForm = ({ isOpen, editId, onClose, refetch }: Props) => {
   }, [locDetailData, locDetailIsLoading]);
 
   return (
-    <Modal isOpen={isOpen}>
-      <div className="w-full max-w-2xl bg-gray-900 border border-white/10 rounded-2xl shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
+    <Modal isOpen={isOpen} width={800}>
+      <div className="w-full  bg-gray-900 border border-white/10 rounded-2xl shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-gray-900 border-b border-white/10 flex justify-between items-center px-6 py-4 z-10">
           <h2 className="text-2xl font-bold text-white pixel-font">
-            Add New Shipping Address
+            {editId ? "Edit" : "Add New"} Shipping Address
           </h2>
           <button
             type="button"

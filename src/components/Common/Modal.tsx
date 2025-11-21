@@ -22,10 +22,10 @@ const Modal: React.FC<ModalProps> = ({
       } fixed inset-0 flex items-center justify-center bg-black/70 backdrop-blur-sm z-99999`}
     >
       <div
-        className={`max-w-[1100px] rounded-xl shadow-3 relative modal-content ${className} p-10`}
+        className={`rounded-xl shadow-3 relative modal-content ${className} p-10`}
         style={{
-          width: typeof width === "number" ? `${width}px` : width,
-          height: typeof height === "number" ? `${height}px` : height,
+          maxWidth: typeof width === "number" ? `${width}px` : width,
+          maxHeight: typeof height === "number" ? `${height}px` : height,
         }}
       >
         {children}

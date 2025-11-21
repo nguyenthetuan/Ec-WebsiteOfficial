@@ -152,12 +152,6 @@ export default function OrderCard({ order, onOpenDetail }: Props) {
 
       <div className="mt-4 flex flex-wrap gap-2 text-xs">
         <button
-          onClick={() => handleOrderAgain()}
-          className="rounded-lg border border-cyan-400/40 px-3 py-2 font-semibold text-cyan-200 hover:bg-cyan-500/10"
-        >
-          Order again
-        </button>
-        <button
           onClick={() => onOpenDetail(order.ID)}
           className="rounded-lg border border-white/20 px-3 py-2 font-semibold text-white/70 hover:border-cyan-400/40 hover:text-cyan-200"
         >
