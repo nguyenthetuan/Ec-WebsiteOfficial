@@ -37,8 +37,7 @@ const MARKET_STYLES: Record<string, { color: string; icon: string }> = {
 
 export default function MarketCard({ item }: { item: Product }) {
   const style = MARKET_STYLES[item.Market] || MARKET_STYLES.default;
-  // console.log(item);
-  
+
   return (
     <Link href={`/${generateSlug(item.Name_EN)}/dp/${item.ID}`}>
       <div
@@ -91,7 +90,6 @@ export default function MarketCard({ item }: { item: Product }) {
           <h3 className="font-medium text-white mb-2 text-sm leading-tight pixel-font line-clamp-2">
             {item.Name_EN}
           </h3>
-          
 
           <div className="mb-3">
             <div className="flex items-center space-x-2">
