@@ -1,4 +1,5 @@
 /** @type {import('next').NextConfig} */
+const IMAGE_URL = process.env.NEXT_PUBLIC_BASE_IMAGE_URL || "";
 const nextConfig = {
   images: {
     remotePatterns: [
@@ -57,6 +58,14 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "www.comwave.net",
+      },
+      {
+        protocol: "https",
+        hostname: "secureir.ebaystatic.com",
+      },
+      {
+        protocol: "http",
+        hostname: IMAGE_URL,
       },
     ],
     unoptimized: false,
