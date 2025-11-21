@@ -719,7 +719,7 @@ const Header = () => {
                     </button>
 
                     <button
-                      onClick={() => router.push("/register")}
+                      onClick={() => router.push("/auth/register")}
                       className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button w-full"
                     >
                       Register
