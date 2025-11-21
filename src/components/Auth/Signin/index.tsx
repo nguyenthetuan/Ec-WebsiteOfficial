@@ -166,7 +166,7 @@ const Signin = () => {
               <p className="text-white/70">
                 Don't have an account?{" "}
                 <button
-                  onClick={() => router.push("/register")}
+                  onClick={() => router.push("/auth/register")}
                   className="hover-lift press focus-glow ring-0 text-cyan-400 hover:text-cyan-300 font-medium underline"
                 >
                   Register here

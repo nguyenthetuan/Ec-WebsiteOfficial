@@ -98,7 +98,7 @@ const StepPayment = ({
                   className="w-10 h-10 object-cover rounded"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-white truncate">{item.ProductName}</p>
+                  <p className="text-sm text-white truncate">{item.ProductName_EN}</p>
                   <p className="text-xs text-white/60">Order: {item.OrderCode}</p>
                 </div>
               </div>

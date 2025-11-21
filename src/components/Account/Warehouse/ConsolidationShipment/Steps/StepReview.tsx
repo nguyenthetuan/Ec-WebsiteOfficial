@@ -42,14 +42,14 @@ const StepReview = ({ selectedItems, weightSummary }: StepReviewProps) => {
               >
                 <Image
                   src={item.ProductImage}
-                  alt={item.ProductName}
+                  alt={item.ProductName_EN}
                   width={64}
                   height={64}
                   className="w-16 h-16 object-cover rounded"
                 />
                 <div className="flex-1">
                   <p className="font-medium text-white line-clamp-2">
-                    {item.ProductName}
+                    {item.ProductName_EN}
                   </p>
                   <p className="text-sm text-white/60">
                     Order: {item.OrderCode} • Qty: 1

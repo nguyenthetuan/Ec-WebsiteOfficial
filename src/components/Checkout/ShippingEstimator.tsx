@@ -164,11 +164,16 @@ export default function ShippingEstimator({
   const dhlPriceUSD = useMemo(() => {
     try {
       const rateData = Array.isArray(rates) ? rates[0] : rates;
+      const jpyPrice = (rateData as any)?.totalPrice?.[0]?.price;
+  
+      // Nếu chưa có giá hoặc không phải số, coi như 0 (chưa sẵn sàng)
+      const numericPrice = Number(jpyPrice);
+      if (!Number.isFinite(numericPrice) || numericPrice <= 0) return 0;
+  
       if (!fx.rates || !fx.rates.JPY) return 0;
-      return fx.convert((rateData as any)?.totalPrice?.[0]?.price, {
-        from: "JPY",
-        to: "USD",
-      });
+  
+      const usd = fx.convert(numericPrice, { from: "JPY", to: "USD" });
+      return Number.isFinite(usd) ? usd : 0;
     } catch (err) {
       console.warn("FX conversion failed:", err);
       return 0;

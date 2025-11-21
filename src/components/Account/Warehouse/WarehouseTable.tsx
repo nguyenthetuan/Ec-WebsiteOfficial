@@ -269,7 +269,7 @@ export default function WarehouseTable({
                       />
                       <div className="min-w-0 flex-1">
                         <p className="font-medium text-white hover:text-cyan-400 transition-colors cursor-pointer break-words line-clamp-2">
-                          {item.ProductName}
+                          {item.ProductName_EN}
                         </p>
                         <p className="text-xs text-white/60 break-all">
                           SKU: {item.SKU}

@@ -21,6 +21,7 @@ export interface WarehouseItem {
   CreatedBy: number;
   ModifiedDate: string;
   ModifiedBy: number;
+  ProductName_EN: string;
 }
 
 export interface WarehouseItemDetail {

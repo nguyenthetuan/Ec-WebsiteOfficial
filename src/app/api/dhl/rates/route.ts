@@ -15,21 +15,26 @@ export async function POST(request: NextRequest) {
     const data = await getDHLRates({
       ...body,
       ...shipperAddress,
-      PlannedShippingDate: getPlannedShippingDate(6),
+      // Tăng lên 10 ngày để đảm bảo DHL có thể xử lý
+      PlannedShippingDate: getPlannedShippingDate(10),
+      // Đảm bảo có ProductCode
+      ProductCode: body.ProductCode || "P",
     });
-
-    console.log("DATA: ", data.Data.products);
 
     if (!data?.Success) {
       return NextResponse.json(
         {
           error: "Failed to fetch rates data",
+          message: data?.Message || "Unknown error",
         },
         { status: 422 }
       );
     }
 
-    return NextResponse.json(data.Data?.products, { status: 200 });
+    // Backend trả về { Success: true, Data: { products: [...] } }
+    const products = data.Data?.products || data.Data || [];
+    
+    return NextResponse.json(Array.isArray(products) ? products : [products], { status: 200 });
   } catch (error: any) {
     return NextResponse.json(
       { error: "Failed to fetch DHL rates", message: error.message },
