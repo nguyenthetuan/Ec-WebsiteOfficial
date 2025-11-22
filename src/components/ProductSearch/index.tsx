@@ -8,6 +8,7 @@ import Pagination from "@/components/Common/Pagination";
 import Loading from "@/components/UI/Loading";
 import axios from "axios";
 import NotFoundResults from "../Common/NotFoundResults";
+import Image from "next/image";
 
 const fetcher = (url: string) => axios.get(url).then((res) => res.data);
 const photoSearchFetcher = async ([key, imageFile]: [string, File | null]) => {
@@ -139,21 +140,23 @@ export default function ProductSearch() {
               Photo Search Results
             </h2>
             <div className="flex items-center gap-4 mb-4">
-              <img
+              <Image
                 src={imagePreview}
                 alt="Search image"
                 className="w-24 h-24 object-cover rounded-lg border border-white/20"
+                width={100}
+                height={100}
               />
               <p className="text-white/70 pixel-text">Searching by image...</p>
             </div>
           </>
         ) : nameSearch ? (
           <h2 className="text-2xl font-bold text-white mb-2 pixel-font">
-            Search Results for "{nameSearch}"
+            Search Results for &quot;{nameSearch}&quot;
           </h2>
         ) : (
           <h2 className="text-2xl font-bold text-white mb-2 pixel-font">
-            All Products {market && <span>from "{market}"</span>}
+            All Products {market && <span>from &quot;{market}&quot;</span>}
           </h2>
         )}
 

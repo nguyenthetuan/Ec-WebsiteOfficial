@@ -164,7 +164,7 @@ const Signin = () => {
 
             <div className="text-center">
               <p className="text-white/70">
-                Don't have an account?{" "}
+                Don&apos;t have an account?{" "}
                 <button
                   onClick={() => router.push("/auth/register")}
                   className="hover-lift press focus-glow ring-0 text-cyan-400 hover:text-cyan-300 font-medium underline"
