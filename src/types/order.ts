@@ -111,6 +111,7 @@ export interface OrderProduct {
   UnitPrice: number;
   TotalPrice: number;
   ProductName: string;
+  Name_EN: string;
   ProductImage: string;
   CreatedDate: string; // ISO date string
   CreatedBy: number;
@@ -121,7 +122,7 @@ export interface OrderProduct {
 export interface OrderWithProductsResponse {
   Order: OrderData;
   Products: OrderProduct[];
-  ShippingAddress?: ShippingAddress; // ✅ Thêm ShippingAddress
+  ShippingAddress?: ShippingAddress; 
 }
 
 export interface OrderListItem {

@@ -76,7 +76,7 @@ const ProductCard = ({ item }: { item: Product }) => {
           <div className="mb-3">
             <div className="flex items-center space-x-2">
               <span className="text-lg font-bold neo-gradient pixel-font">
-                ${item?.Price_USD.toLocaleString()}
+                ${item?.Price_USD?.toLocaleString()}
               </span>
               <span className="text-lg">🛒</span>
               {/* <span className="text-sm text-white/50 line-through">

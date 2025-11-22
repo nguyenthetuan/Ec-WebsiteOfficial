@@ -19,7 +19,7 @@ export default function Thanks() {
   const searchParams = useSearchParams();
   const orderCode = searchParams.get("orderCode");
   const deliType = searchParams.get("deliType");
-
+  console.log("deliType111", deliType);
   const [isProcessingConsolidation, setIsProcessingConsolidation] =
     useState(false);
   const [consolidationError, setConsolidationError] = useState<string | null>(
@@ -223,6 +223,7 @@ export default function Thanks() {
             </div>
           </div>
         </div> */}
+        
 
         {/* Order Summary */}
         <h2 className="text-2xl font-bold mb-6 pixel-font text-white">

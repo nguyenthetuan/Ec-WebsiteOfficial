@@ -28,6 +28,9 @@ const post = async (url: string, { arg }) => {
 };
 
 const OrderSummary = ({ deliType }: OrderSummaryProps) => {
+
+  console.log("deliType222", deliType);
+  
   const router = useRouter();
   const dispatch = useDispatch();
   const [rates, setRates] = useState<any[]>([]);
@@ -84,8 +87,9 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
 
         // Redirect đến trang thank you
         setTimeout(() => {
+          console.log("deliType333", deliType);
           router.push(
-            `/thanks?orderCode=${event.data.orderCode || ""}&deliType=direct`
+            `/thanks?orderCode=${event.data.orderCode || ""}&deliType=${deliType}`
           );
         }, 1500);
       } else if (event.data.type === "PAYPAL_PAYMENT_CANCELLED") {
@@ -112,7 +116,7 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
         paypalWindowRef.current.close();
       }
     };
-  }, [dispatch, router]);
+  }, [dispatch, router, deliType]);
 
   const onOpenEstimateShipping = (params) => {
     setEstimateParams(params);
@@ -154,124 +158,6 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
         return;
       }
 
-      let trackingNumber = "";
-      if (deliType === "direct" && selectedRate) {
-        try {
-          const sanitizeNumber = (
-            value: number,
-            fallback: number,
-            min?: number
-          ) => {
-            const parsed = Number(value);
-            if (!Number.isFinite(parsed) || parsed <= 0) {
-              return min ? Math.max(min, fallback) : fallback;
-            }
-            return min ? Math.max(min, parsed) : parsed;
-          };
-
-          const receiverEmail =
-            selectedLoc.Email && selectedLoc.Email.trim().length > 0
-              ? selectedLoc.Email
-              : "customer@example.com";
-          const receiverPhone =
-            selectedLoc.PhoneNumber && selectedLoc.PhoneNumber.trim().length > 0
-              ? selectedLoc.PhoneNumber
-              : selectedLoc.Phone && selectedLoc.Phone.trim().length > 0
-                ? selectedLoc.Phone
-                : "+84123456789";
-          const receiverAddressLine2 =
-            selectedLoc.Address2 && selectedLoc.Address2.trim().length > 0
-              ? selectedLoc.Address2
-              : "N/A";
-          const orderCode =
-            product && product.ID
-              ? `ORD-${product.ID}-${Date.now()}`
-              : `ORD-${Date.now()}`;
-
-          const packageWeight = sanitizeNumber(
-            estimatorData.weight,
-            selectedRate?.chargeableWeight || 0.5,
-            0.001
-          );
-          const packageDimensions = {
-            length: sanitizeNumber(estimatorData.length, 10, 1),
-            width: sanitizeNumber(estimatorData.width, 10, 1),
-            height: sanitizeNumber(estimatorData.height, 5, 1),
-          };
-
-          const dhlShipmentRequest: DHLShipmentRequest = {
-            orderId: 0,
-            orderCode,
-            receiver: {
-              name:
-                selectedLoc.FullName && selectedLoc.FullName.trim().length > 0
-                  ? selectedLoc.FullName
-                  : selectedLoc.Address1,
-              postalCode: selectedLoc.PostalCode,
-              cityName: selectedLoc.City,
-              countryCode: getCountryCode(selectedLoc.Country),
-              addressLine1: selectedLoc.Address1,
-              addressLine2: receiverAddressLine2,
-              email: receiverEmail,
-              phone: receiverPhone,
-            },
-            packages: [
-              {
-                productName: product?.Name || "Product",
-                description: product?.Description || product?.Name || "Product",
-                quantity: 1,
-                unitPrice: product?.Price_USD || 0,
-                weight: Number(packageWeight.toFixed(3)),
-                dimensions: {
-                  length: Number(packageDimensions.length.toFixed(3)),
-                  width: Number(packageDimensions.width.toFixed(3)),
-                  height: Number(packageDimensions.height.toFixed(3)),
-                },
-              },
-            ],
-            declaredValueCurrency:
-              selectedRate?.totalPrice?.[0]?.priceCurrency || "USD",
-            productCode:
-              selectedRate?.localProductCode ||
-              selectedRate?.productCode ||
-              "P",
-          };
-
-          const dhlResponse = await getShipment(dhlShipmentRequest);
-
-          console.log("DHL Response (checkout):", dhlResponse);
-
-          const dhlPayload = dhlResponse.Data;
-          const isDhlSuccess = dhlResponse.Success;
-
-          let resolvedTrackingNumber = null;
-          if (dhlPayload.shipmentTrackingNumber) {
-            resolvedTrackingNumber = dhlPayload.shipmentTrackingNumber;
-          }
-
-          if (!isDhlSuccess || !resolvedTrackingNumber) {
-            dispatch(
-              setNotifyMessage({
-                notifyMessage:
-                  "Failed to create DHL shipment. Please try again or contact support.",
-                severity: "error",
-              })
-            );
-          } else {
-            trackingNumber = resolvedTrackingNumber;
-            console.log("Tracking Number saved:", trackingNumber);
-          }
-        } catch (err) {
-          console.warn("DHL shipment failed", err);
-          dispatch(
-            setNotifyMessage({
-              notifyMessage:
-                "Could not create DHL shipment. Please try again after updating the shipping info.",
-              severity: "error",
-            })
-          );
-        }
-      }
 
       const response = await checkout({
         productId: product.ID,
@@ -288,7 +174,7 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
 
       const orderData = response.data;
 
-      if (selectedPayment === "Paypal" && deliType === "direct") {
+      if (selectedPayment === "Paypal" ) {
         const paypalLink = orderData.PayPalApproveLink || orderData.approveLink;
         if (paypalLink) {
           const width = 700;
@@ -314,9 +200,6 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
       }
 
       dispatch(decreaseTotalItems());
-      router.push(
-        `/thanks?orderCode=${orderData.OrderCode ?? ""}&deliType=${deliType}`
-      );
     } catch (err) {
       console.error("Checkout error:", err);
       dispatch(
