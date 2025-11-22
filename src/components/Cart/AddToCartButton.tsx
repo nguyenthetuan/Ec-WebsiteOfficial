@@ -20,7 +20,6 @@ export default function AddToCartButton({
   const dispatch = useDispatch<any>();
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
-  const { notifyMessage } = useSelector((state: RootState) => state.notify);
 
   const handleAddToCart = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
