@@ -63,17 +63,26 @@ const TableHistory = (props) => {
   }, [categories]);
 
   const renderSearchTerm = (SearchType, searchTerm) => {
+    // Validate searchTerm
+    if (!searchTerm || searchTerm.trim() === "") {
+      return <span className="text-gray-400">—</span>;
+    }
+  
     switch (SearchType) {
       case "image":
         const url = `${BASE_URL}${searchTerm}`;
-        return <Image src={url} alt={searchTerm} width={60} height={60} />;
+        // Ensure url is valid
+        if (!url || url === BASE_URL) {
+          return <span className="text-gray-400">—</span>;
+        }
+        return <Image src={url} alt={searchTerm || "Search image"} width={60} height={60} />;
       case "word":
         return (
           <h5
             style={{
-              whiteSpace: "normal", // ✅ Cho phép xuống dòng
-              wordWrap: "break-word", // ✅ Ngắt dòng nếu từ quá dài
-              overflow: "visible", // ✅ Không cắt nội dung
+              whiteSpace: "normal",
+              wordWrap: "break-word",
+              overflow: "visible",
               margin: 0,
             }}
           >
@@ -84,9 +93,9 @@ const TableHistory = (props) => {
         return (
           <h5
             style={{
-              whiteSpace: "normal", // ✅ Cho phép xuống dòng
-              wordWrap: "break-word", // ✅ Ngắt dòng nếu từ quá dài
-              overflow: "visible", // ✅ Không cắt nội dung
+              whiteSpace: "normal",
+              wordWrap: "break-word",
+              overflow: "visible",
               margin: 0,
             }}
           >
@@ -94,6 +103,9 @@ const TableHistory = (props) => {
           </h5>
         );
       case "url":
+        if (!searchTerm || searchTerm.trim() === "") {
+          return <span className="text-gray-400">—</span>;
+        }
         return (
           <a
             href={searchTerm}
@@ -105,7 +117,7 @@ const TableHistory = (props) => {
           </a>
         );
       default:
-        break;
+        return <span className="text-gray-400">—</span>;
     }
   };
 

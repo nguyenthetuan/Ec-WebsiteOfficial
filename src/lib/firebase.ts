@@ -1,110 +1,125 @@
-import { initializeApp, getApps } from 'firebase/app';
-import { getMessaging, getToken, onMessage, Messaging } from 'firebase/messaging';
+import { initializeApp, getApps } from "firebase/app";
+import {
+  getMessaging,
+  getToken,
+  onMessage,
+  Messaging,
+  MessagePayload,
+} from "firebase/messaging";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAuPrDRZBsRv7rj7ZCcf1ymPvgYnbJGzoo",
-  authDomain: "thanhsintecha-e808d.firebaseapp.com",
-  projectId: "thanhsintecha-e808d",
-  storageBucket: "thanhsintecha-e808d.firebasestorage.app",
-  messagingSenderId: "859362015357",
-  appId: "1:859362015357:web:9f1b208bd024750b895914",
-  measurementId: "G-VBQJCE7RYJ"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? "",
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ?? "",
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "",
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ?? "",
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID ?? "",
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID ?? "",
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID ?? "",
 };
 
-// Initialize Firebase
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+const getFirebaseApp = () => {
+  const apps = getApps();
+  return apps.length === 0 ? initializeApp(firebaseConfig) : apps[0];
+};
+
+const supportsMessagingApis = () => {
+  if (typeof window === "undefined") return false;
+  return (
+    "serviceWorker" in navigator &&
+    typeof Notification !== "undefined" &&
+    typeof window.addEventListener === "function"
+  );
+};
+
+const app = getFirebaseApp();
 
 let messaging: Messaging | null = null;
 
-// Only initialize messaging on client side with proper checks
-if (typeof window !== 'undefined') {
+if (supportsMessagingApis()) {
   try {
-    // Check if browser supports required APIs
-    if (
-      'serviceWorker' in navigator &&
-      'Notification' in window &&
-      typeof window.addEventListener === 'function'
-    ) {
-      messaging = getMessaging(app);
-    } else {
-      console.warn('Firebase Messaging: Browser does not support required APIs');
-    }
+    messaging = getMessaging(app);
   } catch (error) {
-    console.error('Firebase Messaging initialization error:', error);
+    console.error("Firebase Messaging initialization error:", error);
     messaging = null;
   }
+} else {
+  console.warn("Firebase Messaging: Browser does not support required APIs");
 }
 
 export { app, messaging };
 
-// Function to get FCM token
 export const requestFCMToken = async (): Promise<string | null> => {
   if (!messaging) {
-    console.warn('Firebase messaging not available');
+    console.warn("Firebase messaging not available");
     return null;
   }
 
-  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
-    console.warn('Service worker not supported in this environment');
+  if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
+    console.warn("Service worker not supported in this environment");
     return null;
   }
 
   try {
     const permission = await Notification.requestPermission();
-    if (permission !== 'granted') {
-      console.warn('Notification permission denied');
+    if (permission !== "granted") {
+      console.warn("Notification permission denied");
       return null;
     }
 
     let registration: ServiceWorkerRegistration | undefined =
-      await navigator.serviceWorker.getRegistration('/firebase-messaging-sw.js');
+      await navigator.serviceWorker.getRegistration("/firebase-messaging-sw.js");
 
     if (!registration) {
-      try {
-        registration = await navigator.serviceWorker.register(
-          '/firebase-messaging-sw.js',
-          { scope: '/' }
-        );
-      } catch (swError) {
-        console.error('Failed to register service worker:', swError);
-        return null;
-      }
+      registration = await navigator.serviceWorker.register(
+        "/firebase-messaging-sw.js",
+        { scope: "/" }
+      );
     }
 
-    try {
-      await navigator.serviceWorker.ready;
-    } catch (readyError) {
-      console.error('Service worker not ready:', readyError);
+    await navigator.serviceWorker.ready;
+
+    const vapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
+    if (!vapidKey) {
+      console.warn("Missing NEXT_PUBLIC_FIREBASE_VAPID_KEY");
       return null;
     }
 
     const token = await getToken(messaging, {
-      vapidKey: 'BET18T0Lt_zKa7yqGlvBS1jFQg0ZlMToofazehluyYAAu0oDDDcdTtiXHeQlwnWhmXUSqfCPXGb6gGuyx6mTNvc',
+      vapidKey,
       serviceWorkerRegistration: registration,
     });
 
-    console.log('FCM Token:', token);
+    console.log("FCM Token:", token);
     return token;
   } catch (error) {
-    console.error('Error getting FCM token:', error);
+    console.error("Error getting FCM token:", error);
     return null;
   }
 };
 
-// Function to listen for foreground messages
-export const onMessageListener = (callback: (payload: any) => void) => {
+export const registerForegroundListener = (
+  callback: (payload: MessagePayload) => void
+) => {
   if (!messaging) {
-    console.warn('Firebase messaging not available');
-    return;
+    console.warn("Firebase messaging not available");
+    return () => {};
   }
-  
+
   try {
-    onMessage(messaging, (payload) => {
-      console.log('Message received in foreground:', payload);
+    const unsubscribe = onMessage(messaging, (payload) => {
+      console.log("Message received in foreground:", payload);
       callback(payload);
     });
+
+    return () => {
+      try {
+        unsubscribe();
+      } catch (error) {
+        console.error("Error removing message listener:", error);
+      }
+    };
   } catch (error) {
-    console.error('Error setting up message listener:', error);
+    console.error("Error setting up message listener:", error);
+    return () => {};
   }
 };
-

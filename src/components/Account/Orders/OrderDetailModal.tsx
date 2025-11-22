@@ -208,7 +208,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
               <p className="text-white/60 text-sm">Total</p>
               <p className="font-bold text-white">
                 {order.Currency === "USD" ? "$" : "¥"}
-                {order.GrandTotal?.toLocaleString(undefined, {
+                {order.TotalAmount?.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 }) || order.TotalAmount?.toLocaleString(undefined, {
@@ -227,7 +227,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
                 <button className="flex-shrink-0 relative group">
                   <Image
                     src={product.ProductImage}
-                    alt={product.ProductName}
+                    alt={product.Name_EN}
                     width={64}
                     height={64}
                     className="w-16 h-16 object-cover rounded transition-opacity group-hover:opacity-75"
@@ -239,11 +239,11 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
 
                 <div className="flex-1">
                   <button className="font-medium text-white hover:text-cyan-400 transition-colors text-left flex items-center gap-2 group">
-                    {product.ProductName}
+                    {product.Name_EN}
                     <ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </button>
                 </div>
-                <p className="font-bold text-white">¥{product.TotalPrice}</p>
+                <p className="font-bold text-white">$ {product.TotalPrice}</p>
               </div>
 
               {order.Status === 4 && (
@@ -459,7 +459,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId }: Props) {
           <div className="flex flex-wrap gap-3 pt-4 border-t border-white/10">
             <AddToCartButton
               className="!w-auto text-sm"
-              productId={product.ID}
+              productId={product.ProductId}
               text="ADD BACK TO CART"
             />
           </div>

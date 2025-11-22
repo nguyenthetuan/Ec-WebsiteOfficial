@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { requestFCMToken, onMessageListener } from "@/lib/firebase";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  requestFCMToken,
+  registerForegroundListener,
+} from "@/lib/firebase";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "@/lib/store";
 import { addNotification } from "@/lib/store/fcmSlice";
@@ -20,174 +23,178 @@ interface FCMNotification {
   };
 }
 
-// Module-level flag to ensure onMessage listener is only set up once globally
+type NotificationCallback = (notification: FCMNotification) => void;
+
+const notificationCallbacks = new Set<NotificationCallback>();
 let foregroundListenerInitialized = false;
-// Callback registry for component-specific notification handlers
-const notificationCallbacks = new Set<
-  (notification: FCMNotification) => void
->();
+
+const buildNotificationData = (payload: any): FCMNotification => ({
+  title:
+    payload?.notification?.title ||
+    payload?.data?.title ||
+    "New Notification",
+  body: payload?.notification?.body || payload?.data?.body || "",
+  data: payload?.data,
+});
+
+const dispatchNotification = (notificationData: FCMNotification) => {
+  const notificationId = `${Date.now()}-${Math.random()
+    .toString(36)
+    .slice(2, 8)}`;
+
+  store.dispatch(
+    addNotification({
+      id: notificationId,
+      title: notificationData.title,
+      body: notificationData.body,
+      data: notificationData.data,
+      receivedAt: new Date().toISOString(),
+      read: false,
+    })
+  );
+
+  notificationCallbacks.forEach((callback) => {
+    try {
+      callback(notificationData);
+    } catch (error) {
+      console.error("Error in notification callback:", error);
+    }
+  });
+
+  if (
+    typeof Notification !== "undefined" &&
+    Notification.permission === "granted"
+  ) {
+    new Notification(notificationData.title, {
+      body: notificationData.body,
+      icon: "/images/logo/logo.svg",
+      data: notificationData.data,
+    });
+  }
+};
+
+const ensureForegroundListener = () => {
+  if (foregroundListenerInitialized) return;
+  foregroundListenerInitialized = true;
+  console.log("[useFCM] Initializing foreground listener");
+  registerForegroundListener((payload) => {
+    const notificationData = buildNotificationData(payload);
+    dispatchNotification(notificationData);
+  });
+};
 
 export const useFCM = () => {
-  const [notification, setNotification] = useState<FCMNotification | null>(
-    null
-  );
+  const [notification, setNotification] = useState<FCMNotification | null>(null);
   const [fcmToken, setFcmToken] = useState<string | null>(null);
-  const userId = useSelector((state: RootState) => state.auth?.userId);
   const dispatch = useDispatch<AppDispatch>();
-  const existing = useSelector((state: RootState) => state.fcm.notifications);
-  const resolvedUserId =
-    typeof window !== "undefined"
-      ? Number(userId ?? localStorage.getItem("userId") ?? NaN)
-      : Number(userId ?? NaN);
+  const userId = useSelector((state: RootState) => state.auth?.userId);
 
-  // Always listen for SW postMessage and foreground FCM messages
-  useEffect(() => {
-    if (typeof window === "undefined") return;
+  const resolvedUserId = useMemo(() => {
+    if (typeof window === "undefined") {
+      return Number(userId ?? NaN);
+    }
+    return Number(userId ?? localStorage.getItem("userId") ?? NaN);
+  }, [userId]);
 
-    let isMounted = true;
-
-    const handleServiceWorkerMessage = (event: MessageEvent) => {
-      console.log("[useFCM] Service worker message received:", event.data);
-      if (event.data?.type !== "FCM_BACKGROUND_MESSAGE") {
-        console.log(
-          "[useFCM] Message type is not FCM_BACKGROUND_MESSAGE, ignoring"
+  const updateFCMTokenOnServer = useCallback(
+    async (token: string, resolvedId: number) => {
+      try {
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_BASE_URL}/api/User/update-fcm-token`,
+          {
+            userId: resolvedId,
+            FCMToken: token,
+          }
         );
-        return;
+        console.log("FCM token updated on server");
+      } catch (error) {
+        console.error("Error updating FCM token on server:", error);
       }
+    },
+    []
+  );
 
-      const payload = event.data.payload;
-      if (!payload) {
-        console.warn("[useFCM] No payload in service worker message");
-        return;
-      }
+  const fetchInitialNotifications = useCallback(async () => {
+    if (!resolvedUserId || Number.isNaN(resolvedUserId)) return;
 
-      console.log("[useFCM] Processing service worker payload:", payload);
-      const notificationData: FCMNotification = {
-        title:
-          payload.notification?.title ||
-          payload.data?.title ||
-          "New Notification",
-        body: payload.notification?.body || payload.data?.body || "",
-        data: payload.data,
-      };
-      console.log(
-        "[useFCM] notificationData from service worker:",
-        notificationData
-      );
-
-      // Dispatch to Redux store
-      store.dispatch(
-        addNotification({
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          title: notificationData.title,
-          body: notificationData.body,
-          data: notificationData.data,
-          receivedAt: new Date().toISOString(),
-          read: false,
-        })
-      );
-
-      // Notify all registered callbacks (for toast notifications)
-      notificationCallbacks.forEach((callback) => {
-        try {
-          callback(notificationData);
-        } catch (error) {
-          console.error("Error in notification callback:", error);
+    try {
+      const base = process.env.NEXT_PUBLIC_BASE_URL || "";
+      const res = await fetch(
+        `${base}/api/Notification/by-user?userId=${resolvedUserId}`,
+        {
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
         }
-      });
-    };
+      );
+      const text = await res.text();
+      if (!text) return;
 
-    // Set up continuous listener for foreground messages
-    // This will keep listening for all incoming messages
-    // Only set up once globally to avoid duplicate listeners
-    // Note: We use a closure to access the current dispatch and setNotification
-    if (!foregroundListenerInitialized) {
-      foregroundListenerInitialized = true;
-      console.log("[useFCM] Setting up foreground message listener...");
-      onMessageListener((payload: any) => {
-        console.log("[useFCM] Foreground notification received:", payload);
-        console.log("[useFCM] Payload structure:", {
-          hasNotification: !!payload.notification,
-          hasData: !!payload.data,
-          notification: payload.notification,
-          data: payload.data,
-        });
+      const json = JSON.parse(text);
+      const list = Array.isArray(json) ? json : json.Data || json.data || [];
+      if (!Array.isArray(list)) return;
 
-        const notificationData: FCMNotification = {
-          title:
-            payload.notification?.title ||
-            payload.data?.title ||
-            "New Notification",
-          body: payload.notification?.body || payload.data?.body || "",
-          data: payload.data,
-        };
+      const existingIds = new Set(
+        store.getState().fcm.notifications.map((n) => n.id)
+      );
 
-        console.log("[useFCM] Processed notification data:", notificationData);
+      list.forEach((n: any) => {
+        const id = String(
+          n.ID ?? n.Id ?? `${n.UserId}-${n.ReferenceId ?? n.CreatedDate}`
+        );
+        if (existingIds.has(id)) return;
 
-        // Dispatch to Redux store (this will be available globally)
-        const notificationId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        console.log("[useFCM] Dispatching to Redux with ID:", notificationId);
-        store.dispatch(
+        dispatch(
           addNotification({
-            id: notificationId,
-            title: notificationData.title,
-            body: notificationData.body,
-            data: notificationData.data,
-            receivedAt: new Date().toISOString(),
-            read: false,
+            id,
+            title: n.Title ?? n.NotificationTitle ?? "Notification",
+            body: n.Message ?? n.NotificationMessage ?? "",
+            data: {
+              type: n.NotificationType ?? n.Type ?? "",
+              warehouseItemId: n.WarehouseItemId
+                ? String(n.WarehouseItemId)
+                : undefined,
+              amount: n.Amount != null ? String(n.Amount) : undefined,
+              paymentLink: n.PaymentLink ?? undefined,
+              orderCode: n.OrderCode ?? undefined,
+            },
+            receivedAt: n.CreatedDate ?? new Date().toISOString(),
+            read: !!n.IsRead,
           })
         );
-        console.log(
-          "[useFCM] Notification dispatched to Redux. Current notifications:",
-          store.getState().fcm.notifications.length
-        );
-
-        // Notify all registered callbacks (for toast notifications)
-        console.log(
-          "[useFCM] Notifying",
-          notificationCallbacks.size,
-          "registered callbacks"
-        );
-        let callbackIndex = 0;
-        notificationCallbacks.forEach((callback) => {
-          try {
-            callbackIndex++;
-            console.log(`[useFCM] Calling callback ${callbackIndex}`);
-            callback(notificationData);
-          } catch (error) {
-            console.error(
-              `[useFCM] Error in notification callback ${callbackIndex}:`,
-              error
-            );
-          }
-        });
-
-        if (Notification.permission === "granted") {
-          console.log("[useFCM] Creating browser notification");
-          new Notification(notificationData.title, {
-            body: notificationData.body,
-            icon: "/images/logo/logo.svg",
-            data: notificationData.data,
-          });
-        } else {
-          console.warn(
-            "[useFCM] Notification permission not granted:",
-            Notification.permission
-          );
-        }
       });
-      console.log("[useFCM] Foreground message listener set up successfully");
-    } else {
-      console.log(
-        "[useFCM] Foreground listener already initialized, skipping setup"
-      );
+    } catch (error) {
+      console.error("[useFCM] Error fetching notifications:", error);
     }
+  }, [dispatch, resolvedUserId]);
 
-    // Register this component's notification handler
+  const setupFCM = useCallback(async () => {
+    if (!resolvedUserId || Number.isNaN(resolvedUserId)) return;
+    try {
+      const token = await requestFCMToken();
+      if (token) {
+        setFcmToken(token);
+        await updateFCMTokenOnServer(token, resolvedUserId);
+      }
+    } catch (error) {
+      console.error("Error setting up FCM:", error);
+    }
+  }, [resolvedUserId, updateFCMTokenOnServer]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    ensureForegroundListener();
+
+    const handleServiceWorkerMessage = (event: MessageEvent) => {
+      if (event.data?.type !== "FCM_BACKGROUND_MESSAGE") return;
+      if (!event.data.payload) return;
+      const notificationData = buildNotificationData(event.data.payload);
+      dispatchNotification(notificationData);
+    };
+
     const handleNotification = (notificationData: FCMNotification) => {
-      if (!isMounted) return;
       setNotification(notificationData);
     };
+
     notificationCallbacks.add(handleNotification);
 
     if ("serviceWorker" in navigator) {
@@ -198,11 +205,7 @@ export const useFCM = () => {
     }
 
     return () => {
-      isMounted = false;
-      // Unregister this component's notification handler
       notificationCallbacks.delete(handleNotification);
-      // Note: onMessage listener is permanent and cannot be unsubscribed
-      // We use isMounted flag to prevent callbacks after unmount
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.removeEventListener(
           "message",
@@ -210,118 +213,15 @@ export const useFCM = () => {
         );
       }
     };
-  }, [dispatch]);
+  }, []);
 
-  // Register token and fetch initial notifications for this user
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!resolvedUserId || Number.isNaN(resolvedUserId)) return;
 
-    let isMounted = true;
-
-    const fetchInitialNotifications = async () => {
-      try {
-        console.log(
-          "[useFCM] Fetching notifications for userId:",
-          resolvedUserId
-        );
-        const base = process.env.NEXT_PUBLIC_BASE_URL || "";
-        const res = await fetch(
-          `${base}/api/Notification/by-user?userId=${resolvedUserId}`,
-          {
-            headers: { "Content-Type": "application/json" },
-            cache: "no-store",
-          }
-        );
-        const text = await res.text();
-        if (!text) {
-          console.log("[useFCM] No response text");
-          return;
-        }
-        const json = JSON.parse(text);
-        const list = Array.isArray(json) ? json : json.Data || json.data || [];
-        if (!Array.isArray(list)) {
-          console.log("[useFCM] Response is not an array:", list);
-          return;
-        }
-        console.log(`[useFCM] Fetched ${list.length} notifications`);
-        const existingIds = new Set(existing.map((n) => n.id));
-        for (const n of list) {
-          const id = String(
-            n.ID ?? n.Id ?? `${n.UserId}-${n.ReferenceId ?? n.CreatedDate}`
-          );
-          if (existingIds.has(id)) {
-            console.log(`[useFCM] Skipping duplicate notification: ${id}`);
-            continue;
-          }
-          const title = n.Title ?? n.NotificationTitle ?? "Notification";
-          const body = n.Message ?? n.NotificationMessage ?? "";
-          const receivedAt = n.CreatedDate ?? new Date().toISOString();
-          const data: Record<string, string> = {
-            type: n.NotificationType ?? n.Type ?? "",
-            warehouseItemId: n.WarehouseItemId
-              ? String(n.WarehouseItemId)
-              : undefined,
-            amount: n.Amount != null ? String(n.Amount) : undefined,
-            paymentLink: n.PaymentLink ?? undefined,
-            orderCode: n.OrderCode ?? undefined,
-          };
-          console.log(
-            `[useFCM] Adding notification: ${id}, type: ${data.type}, title: ${title}`
-          );
-          dispatch(
-            addNotification({
-              id,
-              title,
-              body,
-              data,
-              receivedAt,
-              read: !!n.IsRead,
-            })
-          );
-        }
-      } catch (error) {
-        console.error("[useFCM] Error fetching notifications:", error);
-      }
-    };
-
-    const setupFCM = async () => {
-      try {
-        const token = await requestFCMToken();
-
-        if (token && isMounted) {
-          setFcmToken(token);
-          console.log("FCM Token received:", token);
-          await updateFCMTokenOnServer(token, resolvedUserId);
-        }
-      } catch (error) {
-        console.error("Error setting up FCM:", error);
-      }
-    };
-
-    setupFCM();
     fetchInitialNotifications();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [dispatch, resolvedUserId, existing]);
-
-  // Update FCM token on server
-  const updateFCMTokenOnServer = async (token: string, userId: number) => {
-    try {
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/User/update-fcm-token`,
-        {
-          userId,
-          FCMToken: token,
-        }
-      );
-      console.log("FCM token updated on server");
-    } catch (error) {
-      console.error("Error updating FCM token on server:", error);
-    }
-  };
+    setupFCM();
+  }, [fetchInitialNotifications, resolvedUserId, setupFCM]);
 
   const clearNotification = () => {
     setNotification(null);
