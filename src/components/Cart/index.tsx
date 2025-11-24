@@ -12,11 +12,20 @@ import EmptyCart from "./EmptyCart";
 import CartItem from "./CartItem";
 import Loading from "../UI/Loading";
 import { ArrowLeft } from "lucide-react";
+import ProductCard from "../Shop/ProductCard";
+import useSWR from "swr";
+import axios from "axios";
+
+const fetcher = (url: string) => axios.get(url).then((res) => res.data);
 
 export default function Cart() {
   const dispatch = useDispatch<AppDispatch>();
   const { Products, TotalItems, status } = useSelector(
     (state: RootState) => state.cart
+  );
+  const { data: productList, isLoading: productListIsLoading } = useSWR(
+    `/api/product/search?pageSize=20&pageIndex=1`,
+    fetcher
   );
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -116,6 +125,28 @@ export default function Cart() {
             ))
           )}
         </div>
+      </div>
+
+      {/* Divider */}
+      <div className="my-12 flex items-center justify-center">
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"></div>
+        <div className="mx-4 text-cyan-400/60 text-2xl">✦</div>
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"></div>
+      </div>
+
+      <div className="mt-6 text-white">
+        <h3 className="text-2xl font-bold mb-4">Related items</h3>
+        {productListIsLoading ? (
+          <div className="flex items-center justify-center py-10">
+            <Loading />
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {productList?.Data?.map((prod: any) => (
+              <ProductCard key={prod.ID} item={prod} />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* 🧾 Delete Confirmation Modal */}

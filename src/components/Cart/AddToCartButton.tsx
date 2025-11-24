@@ -1,9 +1,8 @@
 "use client";
 
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { addToCart, fetchCart } from "@/lib/store/cartSlice";
-import { useState, useEffect } from "react";
-import { RootState } from "@/lib/store";
+import { useState } from "react";
 import { setNotifyMessage } from "@/lib/store/notifySlice";
 
 interface Props {
@@ -50,7 +49,7 @@ export default function AddToCartButton({
       <button
         onClick={(e: React.MouseEvent<HTMLButtonElement>) => handleAddToCart(e)}
         disabled={loading}
-        className={`${className} w-full hover-lift press focus-glow ring-0 px-6 py-3 rounded-lg flex items-center justify-center space-x-2 pixel-button font-medium transition-all duration-200
+        className={`${className} w-full hover-lift press focus-glow ring-0 py-3 px-1 md:px-6 md:py-3 rounded-md flex text-xs md:text-base items-center justify-center space-x-2 pixel-button font-medium transition-all duration-200
     ${
       added
         ? "bg-green-400 text-black"

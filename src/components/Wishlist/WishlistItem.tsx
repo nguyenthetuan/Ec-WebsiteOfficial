@@ -51,9 +51,9 @@ const WishlistItem = ({ item, onDelete }: Props) => {
         <div className="flex items-center space-x-4">
           <button
             onClick={onDelete}
-            className="hover-lift press focus-glow ring-0 p-2 text-white/40 hover:text-red-400 transition-colors"
+            className="ring-0 text-white/40 hover:text-red-400 transition-colors"
           >
-            <Trash2 className="w-5 h-5" />
+            Remove from wishlist
           </button>
         </div>
       </div>

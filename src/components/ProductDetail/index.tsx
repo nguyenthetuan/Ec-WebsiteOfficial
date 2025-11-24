@@ -10,21 +10,27 @@ import ProductDetailSkeleton from "./ProductDetailSkeleton";
 import useSWR from "swr";
 import { getMarketStyle } from "@/utils";
 import { useEffect } from "react";
+import AddToWishlistButton from "../Wishlist/AddToWishlistButton";
+import Link from "next/link";
+import ProductCard from "../Shop/ProductCard";
+import Loading from "../UI/Loading";
 
-const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
+const fetcher = (url: string) => axios.get(url).then((res) => res.data);
 
 export default function ProductDetail({ id }: { id: string }) {
   const { data, isLoading } = useSWR(`/api/product/${id}`, fetcher, {
     revalidateOnFocus: false,
   });
+  const { data: productList, isLoading: productListIsLoading } = useSWR(
+    `/api/product/search?pageSize=20&pageIndex=1`,
+    fetcher
+  );
 
   if (isLoading) {
     return <ProductDetailSkeleton />;
   }
 
-  console.log("DATA: ", data);
-
-  const product = data?.Data;
+  const product = data?.data?.Data;
   const linkBtn = product ? getMarketStyle(product.Market || "Rakuten") : null;
 
   return (
@@ -108,21 +114,19 @@ export default function ProductDetail({ id }: { id: string }) {
                     className={`${linkBtn.color} w-full hover-lift press focus-glow ring-0 text-black rounded text-sm font-medium transition-all flex items-center space-x-1 pixel-button`}
                   >
                     <div
-                      className={`${linkBtn.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-full px-2 h-12`}
+                      className={`${linkBtn.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-full p-2`}
                     >
                       <Image
                         src={linkBtn.icon}
                         alt="store-icon"
-                        width={50}
-                        height={50}
+                        width={100}
+                        height={100}
                         className="object-contain"
                       />
                     </div>
                   </a>
                 )}
-                <button className="hover-lift w-full press focus-glow ring-0 border border-gray-600 text-white px-6 py-3 rounded-lg hover:border-gray-500 transition-all pixel-button font-medium">
-                  ADD TO WISHLIST
-                </button>
+                <AddToWishlistButton productId={product?.ID} className="mt-2" />
               </div>
             </div>
           </div>
@@ -157,6 +161,44 @@ export default function ProductDetail({ id }: { id: string }) {
           </div>
 
           <ProductReviews productId={product?.ID} />
+
+          <div className="bg-white/5 border-white/10 p-6 mt-6">
+            <div className="text-center">
+              <p className="text-white/60 text-sm">
+                📝 Only verified purchasers can write reviews. After receiving
+                your order, you can submit a review from your{" "}
+                <Link
+                  href="/account/orders"
+                  className="text-cyan-400 hover:text-cyan-300"
+                >
+                  Order History
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div className="my-12 flex items-center justify-center">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"></div>
+            <div className="mx-4 text-cyan-400/60 text-2xl">✦</div>
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"></div>
+          </div>
+
+          <div className="mt-6 text-white">
+            <h3 className="text-2xl font-bold mb-4">Related items</h3>
+            {productListIsLoading ? (
+              <div className="flex items-center justify-center py-10">
+                <Loading />
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {productList?.Data?.map((prod: any) => (
+                  <ProductCard key={prod.ID} item={prod} />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
     </main>

@@ -40,16 +40,9 @@ export default function MarketCard({ item }: { item: Product }) {
 
   return (
     <Link href={`/${generateSlug(item.Name_EN)}/dp/${item.ID}`}>
-      <div
-        className="hover-lift press focus-glow ring-0 bg-black/30 border border-white/10 backdrop-blur-sm rounded-xl overflow-hidden hover:shadow-lg hover:border-cyan-400/40 transition-all group cursor-pointer flex-shrink-0 md:w-auto snap-center"
-        tabIndex={0}
-        role="button"
-        aria-label={`View ${item.Name_EN} details`}
-      >
-        <div className="relative aspect-[4/3] overflow-hidden">
-          {/* 🩶 Skeleton while image loads */}
-
-          {/* 🖼 Product Image */}
+      <div className="hover-lift press focus-glow ring-0 bg-black/30 border border-white/10 backdrop-blur-sm rounded-xl overflow-hidden hover:shadow-lg hover:border-cyan-400/40 transition-all group cursor-pointer flex-shrink-0 md:w-auto snap-center h-full">
+        {/* 🔹 FIXED HEIGHT IMAGE WRAPPER */}
+        <div className="relative w-full h-[180px] overflow-hidden">
           <SafeImage
             src={item.ImageUrl}
             alt={item.Name_EN}
@@ -58,14 +51,7 @@ export default function MarketCard({ item }: { item: Product }) {
             className="object-contain"
           />
 
-          {/* 🔖 Discount tag */}
-          {/* <div className="absolute top-2 left-2">
-            <span className="bg-red-500 text-white px-2 py-1 rounded text-xs font-bold pixel-badge">
-              -10%
-            </span>
-          </div> */}
-
-          {/* 🏪 Market badge */}
+          {/* Market badge */}
           <div className="absolute top-2 right-2">
             <div
               className={`${style.color} text-white rounded pixel-badge shadow-lg flex items-center justify-center w-20 h-5`}
@@ -85,27 +71,24 @@ export default function MarketCard({ item }: { item: Product }) {
           </div>
         </div>
 
-        {/* 📦 Product info */}
-        <div className="p-4">
-          <h3 className="font-medium text-white mb-2 text-sm leading-tight pixel-font line-clamp-2">
+        {/* 🔹 FIXED HEIGHT CONTENT AREA */}
+        <div className="p-4 flex flex-col justify-between h-[170px]">
+          <h3 className="font-medium text-white text-sm leading-tight pixel-font line-clamp-3">
             {item.Name_EN}
           </h3>
 
-          <div className="mb-3">
-            <div className="flex items-center space-x-2">
+          <div>
+            <div className="flex items-center space-x-2 mb-2">
               <span className="text-lg font-bold neo-gradient pixel-font">
                 $
                 {item.Price_USD.toLocaleString(undefined, {
                   maximumFractionDigits: 2,
                 })}
               </span>
-              {/* <span className="text-sm text-white/50 line-through">
-                ¥{item.Price.toLocaleString()}
-              </span> */}
             </div>
-          </div>
 
-          <AddToCartButton className="w-full" productId={item.ID} />
+            <AddToCartButton productId={item.ID} />
+          </div>
         </div>
       </div>
     </Link>
