@@ -9,6 +9,7 @@ import { ArrowLeft } from "lucide-react";
 import useSWR from "swr";
 import axios from "axios";
 import useSWRMutation from "swr/mutation";
+import ProductCard from "../Shop/ProductCard";
 
 const fetcher = (url: string) => axios.get(url).then((res) => res.data);
 const post = async (url: string, { arg }) => {
@@ -18,6 +19,11 @@ const post = async (url: string, { arg }) => {
 
 export default function Wishlist() {
   const { data, isLoading } = useSWR("/api/wishlist/by-user", fetcher);
+  const { data: productList, isLoading: productListIsLoading } = useSWR(
+    `/api/product/search?pageSize=20&pageIndex=1`,
+    fetcher
+  );
+
   const {
     trigger,
     isMutating: isDeleting,
@@ -82,6 +88,28 @@ export default function Wishlist() {
             ))
           )}
         </div>
+      </div>
+
+      {/* Divider */}
+      <div className="my-12 flex items-center justify-center">
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"></div>
+        <div className="mx-4 text-cyan-400/60 text-2xl">✦</div>
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"></div>
+      </div>
+
+      <div className="mt-6 text-white">
+        <h3 className="text-2xl font-bold mb-4">Related items</h3>
+        {productListIsLoading ? (
+          <div className="flex items-center justify-center py-10">
+            <Loading />
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {productList?.Data?.map((prod: any) => (
+              <ProductCard key={prod.ID} item={prod} />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* 🧾 Delete Confirmation Modal */}

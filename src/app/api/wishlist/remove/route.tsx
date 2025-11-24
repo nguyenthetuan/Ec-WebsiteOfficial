@@ -5,7 +5,6 @@ import { removeFromWishlist } from "@/lib/api/wishlist";
 export async function POST(req: Request) {
   try {
     const { productId } = await req.json();
-    console.log("PRODUCT ID: ", productId);
     const userId = (await config()).USER_ID;
 
     const data = await removeFromWishlist({ userId, productId });

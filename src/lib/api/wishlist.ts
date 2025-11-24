@@ -13,7 +13,14 @@ export const getUserWishlist = async (
 export const addToWishlist = async (
   body: ToggleWishlist
 ): Promise<ApiResponse<any>> => {
-  return await request.post(`${BASE_PATH}/addToWishlist`, body);
+  console.log("BODY: ", {
+    UserID: body.userId,
+    ProductID: body.productId,
+  });
+  return await request.post(`${BASE_PATH}/addToWishlist`, {
+    UserID: body.userId,
+    ProductID: body.productId,
+  });
 };
 
 export const removeFromWishlist = async (

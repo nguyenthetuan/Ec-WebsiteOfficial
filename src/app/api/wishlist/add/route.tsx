@@ -8,9 +8,13 @@ export async function POST(req: Request) {
     const userId = (await config()).USER_ID;
 
     const data = await addToWishlist({ userId, productId });
+    console.log("DATA: ", data);
     if (!data?.Success) {
       return NextResponse.json(
-        { success: false, message: "Failed to add to wishlist" },
+        {
+          success: false,
+          message: data?.Message || "Failed to add to wishlist",
+        },
         { status: 400 }
       );
     }
