@@ -104,18 +104,18 @@ const ShippingAddressForm = ({ isOpen, editId, onClose, refetch }: Props) => {
 
   useEffect(() => {
     if (!isOpen) {
-      setFormData({
-        ...formData,
+      setFormData((prev) => ({
+        ...prev,
         Address1: "",
         Address2: "",
         City: savedLocation?.city,
         Country: savedLocation?.country,
         PostalCode: "",
-      });
+      }));
       setErrors({});
       setAlert(null);
     }
-  }, [isOpen]);
+  }, [isOpen, savedLocation]);
 
   useEffect(() => {
     if (alert) {

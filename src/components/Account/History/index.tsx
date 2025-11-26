@@ -150,37 +150,34 @@ const HistoryPage = () => {
     return Math.ceil(data?.data?.Data?.totalRow / pageSize);
   }, [data]);
 
-  const exportSearchHistoryToExcel = useCallback(
-    (data) => {
-      console.log("data", data?.Data?.data?.length);
+  const exportSearchHistoryToExcel = useCallback((data) => {
+    console.log("data", data?.Data?.data?.length);
 
-      if (!data?.data.Data?.data?.length) {
-        alert("Không có dữ liệu để xuất Excel");
-        return;
-      }
+    if (!data?.data.Data?.data?.length) {
+      alert("Không có dữ liệu để xuất Excel");
+      return;
+    }
 
-      const items = data.data.Data.data;
+    const items = data.data.Data.data;
 
-      // Chuẩn bị dữ liệu cho Excel
-      const formattedData = items.map((item) => ({
-        Date: new Date(item.SearchDate).toLocaleString("vi-VN"),
-        Type: item.SearchType,
-        Query: item.SearchTerm,
-      }));
+    // Chuẩn bị dữ liệu cho Excel
+    const formattedData = items.map((item) => ({
+      Date: new Date(item.SearchDate).toLocaleString("vi-VN"),
+      Type: item.SearchType,
+      Query: item.SearchTerm,
+    }));
 
-      // Tạo worksheet và workbook
-      const worksheet = XLSX.utils.json_to_sheet(formattedData);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "SearchHistory");
+    // Tạo worksheet và workbook
+    const worksheet = XLSX.utils.json_to_sheet(formattedData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "SearchHistory");
 
-      // Ghi trực tiếp ra file (Không cần file-saver)
-      XLSX.writeFile(
-        workbook,
-        `SearchHistory_${new Date().toISOString().split("T")[0]}.xlsx`
-      );
-    },
-    [data]
-  );
+    // Ghi trực tiếp ra file (Không cần file-saver)
+    XLSX.writeFile(
+      workbook,
+      `SearchHistory_${new Date().toISOString().split("T")[0]}.xlsx`
+    );
+  }, []);
 
   function downloadJSON(data, filename = "data.json") {
     // Chuyển object thành chuỗi JSON

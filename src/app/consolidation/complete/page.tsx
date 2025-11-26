@@ -8,7 +8,9 @@ import axios from "axios";
 export default function ConsolidationCompletePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [status, setStatus] = useState<"processing" | "success" | "error">("processing");
+  const [status, setStatus] = useState<"processing" | "success" | "error">(
+    "processing"
+  );
   const userID = localStorage.getItem("userId");
 
   useEffect(() => {
@@ -16,7 +18,7 @@ export default function ConsolidationCompletePage() {
       try {
         // Lấy data từ sessionStorage (đã lưu trước khi redirect đến PayPal)
         const pendingDataStr = sessionStorage.getItem("pendingConsolidation");
-        
+
         if (!pendingDataStr) {
           setStatus("error");
           setTimeout(() => {
@@ -84,7 +86,7 @@ export default function ConsolidationCompletePage() {
     };
 
     completeConsolidation();
-  }, [router, searchParams]);
+  }, [router, searchParams, userID]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-black to-gray-900">
@@ -131,4 +133,3 @@ export default function ConsolidationCompletePage() {
     </div>
   );
 }
-
