@@ -1,5 +1,5 @@
 import Signin from "@/components/Auth/Signin";
-import React from "react";
+import React, { Suspense } from "react";
 import { Metadata } from "next";
 import Signup from "@/components/Auth/Signup";
 
@@ -15,10 +15,14 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+export const dynamic = 'force-dynamic';
+
 const SigninPage = () => {
   return (
     <main>
-      <Signup />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Signup />
+      </Suspense>
     </main>
   );
 };

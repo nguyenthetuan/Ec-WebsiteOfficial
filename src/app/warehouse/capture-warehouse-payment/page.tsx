@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import Loading from "@/components/UI/Loading";
 
-const CaptureWarehousePaymentPage: React.FC = () => {
+function CaptureWarehousePaymentContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<"init" | "capturing" | "done" | "error">("init");
@@ -102,6 +102,23 @@ const CaptureWarehousePaymentPage: React.FC = () => {
         )}
       </div>
     </div>
+  );
+}
+
+const CaptureWarehousePaymentPage: React.FC = () => {
+  return (
+    <Suspense fallback={
+      <div className="min-h-[60vh] flex items-center justify-center px-6">
+        <div className="max-w-md w-full bg-white/5 border border-white/10 rounded-2xl p-8 text-center">
+          <div className="flex items-center justify-center mb-4">
+            <Loading height={28} color="#22d3ee" />
+          </div>
+          <h1 className="text-xl font-bold text-white mb-2">Please wait...</h1>
+        </div>
+      </div>
+    }>
+      <CaptureWarehousePaymentContent />
+    </Suspense>
   );
 };
 

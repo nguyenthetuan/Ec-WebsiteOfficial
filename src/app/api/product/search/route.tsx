@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getAllProducts, searchProductsByImage } from "@/lib/api/products";
-import { config } from "@/constants/config";
 
 // ✅ GET: Word search (mặc định)
 export async function GET(req: Request) {
@@ -38,9 +37,7 @@ export async function GET(req: Request) {
 // ✅ POST: Photo search với FormData (giống như /api/account/history/create)
 export async function POST(req: Request) {
   try {
-    // 🧩 Lấy form data (vì client gửi multipart/form-data)
     const formData = await req.formData();
-    console.log("Photo search formData:", formData);
 
     // Lấy từng field
     const searchType = String(formData.get("SearchType") || "");
@@ -63,7 +60,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // 🔥 Gọi API backend để search products by image (giống như /api/account/history/create)
     const result = await searchProductsByImage(
       imageFile as File,
       pageIndex,

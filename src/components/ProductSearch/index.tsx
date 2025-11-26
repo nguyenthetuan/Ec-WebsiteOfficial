@@ -11,27 +11,28 @@ import NotFoundResults from "../Common/NotFoundResults";
 import Image from "next/image";
 
 const fetcher = (url: string) => axios.get(url).then((res) => res.data);
-const photoSearchFetcher = async ([key, imageFile]: [string, File | null]) => {
-  if (!imageFile) {
-    throw new Error("Image file is required for photo search");
-  }
 
+const photoSearchFetcher = async ([key, imageFile]: [string, File]) => {
   const formData = new FormData();
   formData.append("SearchType", "photo");
   formData.append("ImageFile", imageFile);
+
   const url = new URL(key, window.location.origin);
   formData.append("pageIndex", url.searchParams.get("pageIndex") || "1");
   formData.append("pageSize", url.searchParams.get("pageSize") || "20");
 
-  const response = await axios.post("api/product/search", formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
+  const response = await fetch("http://207.148.66.204:8001/api/findPhoto", {
+    method: "POST",
+    body: formData,
   });
 
-  return response.data.Data;
-};
+  if (!response.ok) {
+    throw new Error("Photo search failed");
+  }
 
+  const result = await response.json();
+  return result.data.Data;
+};
 export default function ProductSearch() {
   const searchParams = useSearchParams();
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -116,7 +117,7 @@ export default function ProductSearch() {
       </div>
     );
 
-  if (error)
+  if ( data == null)
     return (
       <div className="text-center text-red-400 py-20">
         Error loading products.
@@ -125,7 +126,7 @@ export default function ProductSearch() {
 
   console.log("data", data);
 
-  const products = data?.Data || [];
+  const products = data?.Data?.Data || data?.Data  ||data ||[];
   const total = data?.totalRow || 0;
   const currentPage = parseInt(pageIndex);
   const perPage = parseInt(pageSize);

@@ -8,10 +8,6 @@ import Verify from "../Verify";
 import axios from "axios";
 import ValidationItem from "./ValidationItem";
 
-async function registerFetcher(url: string, { arg }) {
-  return await axios.post(url, arg);
-}
-
 export default function RegisterPage() {
   const router = useRouter();
 
@@ -26,7 +22,7 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const { trigger, isMutating, error } = useSWRMutation(
     "/api/auth/register",
-    registerFetcher
+    (url, { arg }) => axios.post(url, arg)
   );
 
   // Password validation rules
