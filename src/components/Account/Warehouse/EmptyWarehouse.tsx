@@ -28,9 +28,9 @@ export default function EmptyWarehouse() {
         <p className="font-semibold mb-2">How to add items:</p>
         <ol className="text-left space-y-1 text-white/80">
           <li>1. Add products to your cart</li>
-          <li>2. Select "Warehouse Storage" as delivery option</li>
+          <li>2. Select &quot;Warehouse Storage&quot; as delivery option</li>
           <li>3. Complete checkout</li>
-          <li>4. Items will appear here as "Awaiting Arrival"</li>
+          <li>4. Items will appear here as &quot;Awaiting Arrival&quot;</li>
         </ol>
       </div>
     </div>
