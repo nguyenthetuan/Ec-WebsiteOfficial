@@ -16,7 +16,7 @@ import {
 import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
 
-export default function AccountDropdown() {
+export default function AccountDropdown({ className }: { className?: string }) {
   const dispatch = useDispatch<AppDispatch>();
   const notifications = useSelector(
     (state: RootState) => state.fcm.notifications
@@ -37,10 +37,10 @@ export default function AccountDropdown() {
     }
   };
   return (
-    <div className="absolute right-0 top-full mt-2 w-56 bg-black/90 border border-cyan-500/30 rounded-lg shadow-lg overflow-hidden">
+    <div className={`${className}`}>
       <div className="p-2">
         <Link href={"/account/profile"}>
-          <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
+          <button className="block w-full text-left px-4 py-2  text-white hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
             <div className="flex items-center space-x-2">
               <User className="w-4 h-4" />
               <span>Profile</span>
@@ -48,7 +48,7 @@ export default function AccountDropdown() {
           </button>
         </Link>
 
-        <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
+        <button className="block w-full text-left px-4 py-2  text-white hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <span>💰</span>
@@ -59,13 +59,13 @@ export default function AccountDropdown() {
               title="$0.00 USD equivalent"
             >
               <Coins className="w-4 h-4 text-cyan-400" />
-              <span className="text-white font-medium text-sm">0</span>
+              <span className="text-white font-medium ">0</span>
             </div>
           </div>
         </button>
 
         <Link href="/account/wishlist">
-          <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
+          <button className="block w-full text-left px-4 py-2  text-white hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
             <div className="flex items-center space-x-2">
               <Heart className="w-4 h-4" />
               <span>Your Wishlist</span>
@@ -74,7 +74,7 @@ export default function AccountDropdown() {
         </Link>
 
         <Link href="/account/history">
-          <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
+          <button className="block w-full text-left px-4 py-2  text-white hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
             <div className="flex items-center space-x-2">
               <Clock className="w-4 h-4" />
               <span>Search History</span>
@@ -83,7 +83,7 @@ export default function AccountDropdown() {
         </Link>
 
         <Link href="/account/orders">
-          <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
+          <button className="block w-full text-left px-4 py-2  text-white hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
             <div className="flex items-center space-x-2">
               <FileText className="w-4 h-4" />
               <span>Purchase History</span>
@@ -91,7 +91,7 @@ export default function AccountDropdown() {
           </button>
         </Link>
         <Link href="/account/warehouse">
-          <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
+          <button className="block w-full text-left px-4 py-2  text-white hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
             <div className="flex items-center space-x-2">
               <ShoppingCart className="w-4 h-4" />
               <span>Warehouse Inventory</span>
@@ -104,13 +104,13 @@ export default function AccountDropdown() {
         <div className="px-4 py-2 text-xs font-medium text-white/60 uppercase tracking-wider">
           Services
         </div>
-        <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
+        <button className="block w-full text-left px-4 py-2  text-white hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
           <div className="flex items-center space-x-2">
             <span>📦</span>
             <span>Bulk Purchase</span>
           </div>
         </button>
-        <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
+        <button className="block w-full text-left px-4 py-2  text-white hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
           <div className="flex items-center space-x-2">
             <span>🔗</span>
             <span>eBay Integration</span>
@@ -119,7 +119,7 @@ export default function AccountDropdown() {
       </div>
 
       <div className="border-t border-white/10 p-2">
-        <button className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
+        <button className="block w-full text-left px-4 py-2  text-white hover:text-cyan-400 transition-colors hover:bg-white/10 rounded">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <span>🤝</span>
@@ -133,7 +133,7 @@ export default function AccountDropdown() {
       <div className="border-t border-white/10 p-2">
         <button
           onClick={handleLogout}
-          className="block w-full text-left px-4 py-2 text-sm text-white/80 hover:text-red-400 transition-colors hover:bg-white/10 rounded"
+          className="block w-full text-left px-4 py-2  text-white hover:text-red-400 hover:bg-red-500/10 transition-colors rounded"
         >
           <div className="flex items-center space-x-2">
             <LogOut className="w-4 h-4" />

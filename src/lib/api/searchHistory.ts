@@ -11,6 +11,7 @@ interface GetSearchHistorParams {
 }
 
 const BASE_PATH = "api/SearchHistory";
+
 export async function getSearchHistoryPaging({
   startDate,
   endDate,
@@ -36,13 +37,15 @@ export async function getSearchHistoryPaging({
   const queryString = new URLSearchParams(params).toString();
   const url = `${BASE_PATH}/getSearchHistoryPaging?${queryString}`;
 
-  console.log("✅ Final URL:", url); // 👉 kiểm tra trên console để chắc chắn không có 'null'
   return await request.post(url);
 }
+
 export async function deleteSearchHistory({ Ids }: any) {
+  console.log("IDS: ", Ids);
   const url = `${BASE_PATH}/deleteSearchHistories`;
   return await request.post(url, Ids);
 }
+
 export async function createSearchHistory(params) {
   const url = `/api/SearchHistory/createSearchHistory`;
   const userId: any = (await config()).USER_ID;

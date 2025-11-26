@@ -21,7 +21,7 @@ const photoSearchFetcher = async ([key, imageFile]: [string, File | null]) => {
   formData.append("ImageFile", imageFile);
   const url = new URL(key, window.location.origin);
   formData.append("pageIndex", url.searchParams.get("pageIndex") || "1");
-  formData.append("pageSize", url.searchParams.get("pageSize") || "20");
+  formData.append("pageSize", url.searchParams.get("pageSize") || "40");
 
   const response = await axios.post("api/product/search", formData, {
     headers: {
@@ -42,7 +42,7 @@ export default function ProductSearch() {
   const nameSearch = searchParams.get("nameSearch") || "";
   const market = searchParams.get("market") || "";
   const pageIndex = searchParams.get("pageIndex") || "1";
-  const pageSize = searchParams.get("pageSize") || "20";
+  const pageSize = searchParams.get("pageSize") || "40";
   const searchType = searchParams.get("searchType") || ""; // "photo", "word", "category", "url"
   const imageId = searchParams.get("imageId") || ""; // Nếu đã upload và có imageId
 
@@ -133,7 +133,7 @@ export default function ProductSearch() {
   return (
     <div className="relative z-10 max-w-7xl mx-auto lg:px-8 py-8">
       {/* Title */}
-      <div className="mb-6">
+      <div className="mb-6 px-2">
         {searchType === "photo" && imagePreview ? (
           <>
             <h2 className="text-2xl font-bold text-white mb-2 pixel-font">
@@ -166,7 +166,7 @@ export default function ProductSearch() {
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4 px-2">
         {products.map((item: any) => (
           <ProductCard key={item.id} item={item} />
         ))}

@@ -228,13 +228,21 @@ option {
 }
 
 .press {
-  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s,
-    background-color 0.15s, color 0.15s;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    border-color 0.15s,
+    background-color 0.15s,
+    color 0.15s;
 }
 
 .hover-lift {
-  transition: transform 0.15s ease, box-shadow 0.15s ease,
-    border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .hover-lift:hover {
@@ -248,7 +256,8 @@ option {
 }
 
 .focus-glow:focus-visible {
-  box-shadow: 0 0 0 2px rgba(var(--neo-cyan), var(--neo-glow-o1)),
+  box-shadow:
+    0 0 0 2px rgba(var(--neo-cyan), var(--neo-glow-o1)),
     0 0 0 4px rgba(var(--neo-cyan), var(--neo-glow-o2)),
     0 0 12px rgba(var(--neo-cyan), var(--neo-glow-o3));
   border-color: rgba(var(--neo-cyan), 0.5);
@@ -257,7 +266,9 @@ option {
 .pixel-font {
   font-family: Orbitron, monospace;
   font-weight: 900;
-  text-shadow: 3px 3px 0px rgba(0, 0, 0, 0.1), 1px 1px 0px rgba(0, 0, 0, 0.05);
+  text-shadow:
+    3px 3px 0px rgba(0, 0, 0, 0.1),
+    1px 1px 0px rgba(0, 0, 0, 0.05);
   letter-spacing: -0.02em;
 }
 
@@ -308,7 +319,7 @@ option {
 }
 
 .btn-primary {
-  @apply inline-flex items-center space-x-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-6 py-3 rounded-lg font-bold focus-glow hover:from-cyan-400 hover:to-blue-400 transition-all hover-lift press ring-0;
+  @apply inline-flex items-center space-x-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-2 py-1 md:px-6 md:py-3 rounded-lg font-bold focus-glow hover:from-cyan-400 hover:to-blue-400 transition-all hover-lift press ring-0;
 }
 
 .animate-bounce {

@@ -41,7 +41,7 @@ export default function Wishlist() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center pt-20">
+      <div className="flex items-center justify-center min-h-[80vh]">
         <Loading />
       </div>
     );
