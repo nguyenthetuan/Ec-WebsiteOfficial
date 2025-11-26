@@ -474,7 +474,6 @@ const Header = () => {
                                   onMouseDown={(e) => e.preventDefault()} // chỉ ngăn mất focus khi click item
                                   onClick={() => handleSearch(item)} // xử lý search
                                   key={item.ID}
-                                  role="option"
                                   className="w-full px-4 py-3 cursor-pointer transition-colors border-b border-white/5 last:border-b-0 hover:bg-white/10"
                                 >
                                   <div className="flex space-x-3">

@@ -110,9 +110,12 @@ const Footer = () => {
                 </a>
               </li>
               <li>
-                <a href="/about" className="hover:text-white transition-colors">
+                <Link
+                  href="/about"
+                  className="hover:text-white transition-colors"
+                >
                   About PAKKU
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -152,9 +155,9 @@ const Footer = () => {
             <a href="#" className="hover:text-white transition-colors">
               Terms
             </a>
-            <a href="/faq" className="hover:text-white transition-colors">
+            <Link href="/faq" className="hover:text-white transition-colors">
               FAQ
-            </a>
+            </Link>
             <a href="#" className="hover:text-white transition-colors">
               Contact
             </a>

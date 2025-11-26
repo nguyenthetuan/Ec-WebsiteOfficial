@@ -24,6 +24,25 @@ export default function WarehouseInventory() {
   const [showConsolidation, setShowConsolidation] = useState(false);
   const [selectedItems, setSelectedItems] = useState<WarehouseItem[]>([]);
 
+  const { totalWeight, totalChargeableWeight, totalVolumetricWeight } =
+    useMemo(() => {
+      const weight = selectedItems.reduce(
+        (sum, item) => sum + (item?.Weight || 0),
+        0
+      );
+      const chargeable = selectedItems.reduce(
+        (sum, item) => sum + (item?.ChargeableWeight || 0),
+        0
+      );
+      const volumetric = Math.max(weight, chargeable);
+
+      return {
+        totalWeight: weight,
+        totalChargeableWeight: chargeable,
+        totalVolumetricWeight: volumetric,
+      };
+    }, [selectedItems]);
+
   const tabs = [
     "All",
     "Awaiting Arrival",
@@ -189,25 +208,6 @@ export default function WarehouseInventory() {
     setShowConsolidation(true);
     setSelectedItems(selectedItemsData);
   };
-
-  const { totalWeight, totalChargeableWeight, totalVolumetricWeight } =
-    useMemo(() => {
-      const weight = selectedItems.reduce(
-        (sum, item) => sum + (item?.Weight || 0),
-        0
-      );
-      const chargeable = selectedItems.reduce(
-        (sum, item) => sum + (item?.ChargeableWeight || 0),
-        0
-      );
-      const volumetric = Math.max(weight, chargeable);
-
-      return {
-        totalWeight: weight,
-        totalChargeableWeight: chargeable,
-        totalVolumetricWeight: volumetric,
-      };
-    }, [selectedItems]);
 
   const hasSelected = selectedItems && selectedItems.length > 0;
 
