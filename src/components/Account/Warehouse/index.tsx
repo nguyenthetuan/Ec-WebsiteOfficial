@@ -209,16 +209,24 @@ export default function WarehouseInventory() {
       };
     }, [selectedItems]);
 
+  const hasSelected = selectedItems && selectedItems.length > 0;
+
+  if (!selectedItems || selectedItems.length === 0) {
+    return null; // early return AFTER hooks
+  }
+
   return (
     <>
-      <ConsolidationShipment
-        isOpen={showConsolidation}
-        onClose={() => setShowConsolidation(false)}
-        selectedItems={selectedItems}
-        totalWeight={totalWeight}
-        totalChargeableWeight={totalChargeableWeight}
-        totalVolumetricWeight={totalVolumetricWeight}
-      />
+      {hasSelected && (
+        <ConsolidationShipment
+          isOpen={showConsolidation}
+          onClose={() => setShowConsolidation(false)}
+          selectedItems={selectedItems}
+          totalWeight={totalWeight}
+          totalChargeableWeight={totalChargeableWeight}
+          totalVolumetricWeight={totalVolumetricWeight}
+        />
+      )}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-white mb-2 pixel-font flex items-center gap-3">

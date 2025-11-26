@@ -50,8 +50,11 @@ const StepPayment = ({
             <h4 className="font-semibold text-white mb-3">Shipping Method</h4>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-white font-medium">{selectedRate.productName}</p>
-                {selectedRate.deliveryCapabilities?.estimatedDeliveryDateAndTime && (
+                <p className="text-white font-medium">
+                  {selectedRate.productName}
+                </p>
+                {selectedRate.deliveryCapabilities
+                  ?.estimatedDeliveryDateAndTime && (
                   <p className="text-sm text-white/60 mt-1">
                     Estimated delivery:{" "}
                     {new Date(
@@ -98,8 +101,12 @@ const StepPayment = ({
                   className="w-10 h-10 object-cover rounded"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-white truncate">{item.ProductName_EN}</p>
-                  <p className="text-xs text-white/60">Order: {item.OrderCode}</p>
+                  <p className="text-sm text-white truncate">
+                    {item.ProductName_EN}
+                  </p>
+                  <p className="text-xs text-white/60">
+                    Order: {item.OrderCode}
+                  </p>
                 </div>
               </div>
             ))}
@@ -176,16 +183,16 @@ const StepPayment = ({
 
           {selectedPayment === "Paypal" && (
             <div className="rounded-lg border border-yellow-400/40 bg-yellow-500/10 p-3 text-sm text-white/80">
-              Secure payment with PayPal. Click "Complete Payment" to proceed to
-              PayPal.
+              Secure payment with PayPal. Click &quot;Complete Payment&quot; to
+              proceed to PayPal.
             </div>
           )}
 
           {selectedPayment === "CreditCard" && (
             <div className="space-y-3">
               <div className="rounded-lg border border-cyan-400/40 bg-cyan-500/10 p-3 text-sm text-white/80">
-                Online payments support 3D Secure. Enter the one-time code on the
-                next screen to confirm your payment.
+                Online payments support 3D Secure. Enter the one-time code on
+                the next screen to confirm your payment.
               </div>
               <input
                 type="text"
@@ -218,4 +225,3 @@ const StepPayment = ({
 };
 
 export default StepPayment;
-
