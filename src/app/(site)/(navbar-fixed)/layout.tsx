@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { RootState } from "@/lib/store";
 import { setNotifyMessage } from "@/lib/store/notifySlice";
-import { useEffect } from "react";
+import { useEffect, Suspense } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 export default function Layout({ children }) {
@@ -30,7 +30,11 @@ export default function Layout({ children }) {
         message={notifyMessage}
         severity={severity}
       />
-      <Header />
+      <Suspense fallback={
+        <div className="h-20 bg-black/40 backdrop-blur-sm border-b border-cyan-500/30"></div>
+      }>
+        <Header />
+      </Suspense>
       <main className="flex-1 bg-gradient-to-br from-gray-900 via-blue-900 to-black w-full">
         {children}
       </main>

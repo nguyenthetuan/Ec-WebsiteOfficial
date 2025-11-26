@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Loading from "@/components/UI/Loading";
 
-export default function PayPalCallback() {
+function PayPalCallbackContent() {
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<"processing" | "success" | "error" | "cancelled">("processing");
 
@@ -52,7 +52,6 @@ export default function PayPalCallback() {
     } else if (paymentStatus === "cancelled" || searchParams.get("cancelled") === "true") {
       setStatus("cancelled");
 
-      // Gửi message về parent window (nếu là popup)
       if (window.opener && !window.opener.closed) {
         window.opener.postMessage(
           {
@@ -61,12 +60,10 @@ export default function PayPalCallback() {
           window.location.origin
         );
         
-        // Tự động đóng popup sau 2 giây
         setTimeout(() => {
           window.close();
         }, 2000);
       } else {
-        // Nếu không phải popup, redirect về warehouse hoặc cart
         setTimeout(() => {
           window.location.href = "/account/warehouse";
         }, 2000);
@@ -95,7 +92,6 @@ export default function PayPalCallback() {
         }, 3000);
       }
     } else {
-      // Nếu không có status rõ ràng, kiểm tra các params khác
       setStatus("error");
 
       if (window.opener && !window.opener.closed) {
@@ -120,8 +116,20 @@ export default function PayPalCallback() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-black to-gray-900">
-     
+      <Loading />
     </div>
+  );
+}
+
+export default function PayPalCallback() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-black to-gray-900">
+        <Loading />
+      </div>
+    }>
+      <PayPalCallbackContent />
+    </Suspense>
   );
 }
 

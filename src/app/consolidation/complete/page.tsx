@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Loading from "@/components/UI/Loading";
 import axios from "axios";
 
-export default function ConsolidationCompletePage() {
+function ConsolidationCompleteContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<"processing" | "success" | "error">("processing");
@@ -129,6 +129,25 @@ export default function ConsolidationCompletePage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ConsolidationCompletePage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-black to-gray-900">
+        <div className="bg-black/50 border border-white/10 backdrop-blur-sm rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4">
+          <div className="text-center">
+            <Loading height={60} color="#06b6d4" />
+            <h2 className="text-2xl font-bold text-white mt-6 pixel-font">
+              Processing Order
+            </h2>
+          </div>
+        </div>
+      </div>
+    }>
+      <ConsolidationCompleteContent />
+    </Suspense>
   );
 }
 

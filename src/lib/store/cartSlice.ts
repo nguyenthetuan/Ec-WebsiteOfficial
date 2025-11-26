@@ -36,10 +36,18 @@ export const addToCart = createAsyncThunk(
   "cart/addToCart",
   async (productId: number, { rejectWithValue }) => {
     try {
+      // Get userId from localStorage as fallback
+      const userId = typeof window !== "undefined" 
+        ? localStorage.getItem("userId") 
+        : null;
+      
       const res = await fetch("/api/cart/add-product", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId }),
+        body: JSON.stringify({ 
+          productId,
+          ...(userId && { userId: Number(userId) }) // Include userId if available
+        }),
       });
       const data = await res.json();
       if (!data.success) {

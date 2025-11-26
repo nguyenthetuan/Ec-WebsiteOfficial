@@ -37,6 +37,12 @@ const fcmSlice = createSlice({
         state.notifications = state.notifications.slice(0, MAX_NOTIFICATIONS);
       }
     },
+    setNotifications: (
+      state,
+      action: PayloadAction<FCMNotificationPayload[]>
+    ) => {
+      state.notifications = action.payload.slice(0, MAX_NOTIFICATIONS);
+    },
     markNotificationRead: (state, action: PayloadAction<string>) => {
       state.notifications = state.notifications.map((item) =>
         item.id === action.payload ? { ...item, read: true } : item
@@ -56,6 +62,7 @@ const fcmSlice = createSlice({
 
 export const {
   addNotification,
+  setNotifications,
   markNotificationRead,
   markAllNotificationsRead,
   clearNotifications,
