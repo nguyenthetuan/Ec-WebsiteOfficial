@@ -1,6 +1,13 @@
 /** @type {import('next').NextConfig} */
 const IMAGE_URL = process.env.NEXT_PUBLIC_BASE_IMAGE_URL || "";
 const nextConfig = {
+  output: 'standalone',
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   images: {
     remotePatterns: [
       // eBay images

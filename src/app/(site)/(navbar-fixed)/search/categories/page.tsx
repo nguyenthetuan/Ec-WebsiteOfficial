@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import axios from "axios";
@@ -10,7 +10,7 @@ import Loading from "@/components/UI/Loading";
 
 const fetcher = (url: string) => axios.get(url).then((res) => res.data);
 
-const SearchCategories = () => {
+function SearchCategoriesContent() {
   const router = useRouter();
   const authUserId = useSelector((state: RootState) => state.auth?.userId);
 
@@ -83,6 +83,16 @@ const SearchCategories = () => {
       </div>
     </div>
   );
-};
+}
 
-export default SearchCategories;
+export default function SearchCategories() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center w-full h-[40vh]">
+        <Loading />
+      </div>
+    }>
+      <SearchCategoriesContent />
+    </Suspense>
+  );
+}

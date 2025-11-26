@@ -33,15 +33,28 @@ export async function getDHLDetails(id: string): Promise<ApiResponse<Product>> {
 
 /* -----------------------------  SEARCH PRODUCTS BY IMAGE  ----------------------------- */
 export async function searchProductsByImage(
-  imageFile: File,
+  imageFile: Blob,
   pageIndex: string = "1",
   pageSize: string = "20"
 ): Promise<ApiResponse<Product[]>> {
   const formData = new FormData();
   formData.append("SearchType", "photo");
-  formData.append("ImageFile", imageFile);
+  formData.append(
+    "ImageFile",
+    imageFile,
+    imageFile instanceof File ? imageFile.name : "photo-search.jpg"
+  );
   formData.append("pageIndex", pageIndex);
   formData.append("pageSize", pageSize);
 
-  return await request.post(`http://192.168.2.79:8001/api/findPhoto`, formData);
+  const response = await fetch(`http://207.148.66.204:8001/api/findPhoto`, {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Photo search request failed: ${response.statusText}`);
+  }
+
+  return (await response.json()) as ApiResponse<Product[]>;
 }

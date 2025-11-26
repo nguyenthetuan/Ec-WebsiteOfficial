@@ -1,5 +1,7 @@
 import WarehouseInventory from "@/components/Account/Warehouse";
 import { Metadata } from "next";
+import { Suspense } from "react";
+import Loading from "@/components/UI/Loading";
 
 export const metadata: Metadata = {
   title: "Your Warehouse Inventory | Pakku Account",
@@ -8,10 +10,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export const dynamic = 'force-dynamic';
+
 export default function WarehousePage() {
   return (
     <main>
-      <WarehouseInventory />
+      <Suspense fallback={
+        <div className="flex items-center justify-center w-full h-[40vh]">
+          <Loading />
+        </div>
+      }>
+        <WarehouseInventory />
+      </Suspense>
     </main>
   );
 }

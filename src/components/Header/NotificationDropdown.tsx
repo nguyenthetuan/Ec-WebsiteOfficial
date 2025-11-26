@@ -9,30 +9,17 @@ import {
   DollarSign,
   Info,
 } from "lucide-react";
-import { useDispatch, useSelector } from "react-redux";
-import type { RootState, AppDispatch } from "@/lib/store";
-import {
-  markAllNotificationsRead,
-  markNotificationRead,
-} from "@/lib/store/fcmSlice";
+import { useSelector } from "react-redux";
+import type { RootState } from "@/lib/store";
+import type { FCMNotificationPayload } from "@/lib/store/fcmSlice";
 import Link from "next/link";
+import { mapNotificationToFCM } from "@/utils/notifications";
+import useSWRMutation from "swr/mutation";
+import axios from "axios";
+import type { AxiosResponse } from "axios";
+import type { NotificationApiResponse } from "@/types/notifications";
 
-const formatRelativeTime = (isoString: string) => {
-  const now = Date.now();
-  const received = new Date(isoString).getTime();
-  if (Number.isNaN(received)) return "";
 
-  const diff = now - received;
-  const seconds = Math.floor(diff / 1000);
-  if (seconds < 60) return `${seconds}s ago`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(received).toLocaleDateString();
-};
 
 const getNotificationIcon = (notificationType?: string) => {
   switch (notificationType) {
@@ -53,13 +40,57 @@ const getNotificationIcon = (notificationType?: string) => {
 
 const NotificationDropdown = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const dispatch = useDispatch<AppDispatch>();
-
-  const notifications = useSelector(
-    (state: RootState) => state.fcm.notifications
+  const [notifications, setNotifications] = useState<FCMNotificationPayload[]>(
+    []
   );
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const userId = useSelector((state: RootState) => state.auth.userId);
+  const numericUserId = Number(userId);
+  const canFetch = Number.isFinite(numericUserId) && numericUserId > 0;
   const unreadCount = notifications.filter((item) => !item.read).length;
+
+  type NotificationsResponse = {
+    success: boolean;
+    data?: NotificationApiResponse[];
+    message?: string;
+  };
+
+  const { trigger, isMutating: isLoading } = useSWRMutation<
+    AxiosResponse<NotificationsResponse>,
+    Error,
+    string,
+    { userId: number }
+  >("/api/notification/get-by-user", (url, { arg }) =>
+    axios.get<NotificationsResponse>(url, { params: arg })
+  );
+
+  useEffect(() => {
+    if (!canFetch) return;
+
+    let isMounted = true;
+    const fetchNotifications = async () => {
+      try {
+        const response = await trigger({ userId: numericUserId });
+        const payload = response?.data;
+        if (payload?.success !== true) {
+          throw new Error(payload?.message || "Failed to load notifications");
+        }
+        if (!isMounted) return;
+        const list = Array.isArray(payload.data) ? payload.data : [];
+        const mapped = list.map(mapNotificationToFCM);
+        setNotifications(mapped);
+      } catch (error) {
+        console.error("Failed to fetch notifications", error);
+      }
+    };
+
+    fetchNotifications();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [canFetch, numericUserId, trigger]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -74,8 +105,13 @@ const NotificationDropdown = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleNotificationClick = (id: string, data?: Record<string, string>) => {
-    dispatch(markNotificationRead(id));
+  const handleNotificationClick = (
+    id: string,
+    data?: FCMNotificationPayload["data"]
+  ) => {
+    setNotifications((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, read: true } : item))
+    );
 
     if (data?.paymentLink) {
       window.open(data.paymentLink, "_blank");
@@ -87,9 +123,8 @@ const NotificationDropdown = () => {
   };
 
   const handleMarkAllRead = () => {
-    if (notifications.length > 0) {
-      dispatch(markAllNotificationsRead());
-    }
+    if (notifications.length === 0) return;
+    setNotifications((prev) => prev.map((item) => ({ ...item, read: true })));
   };
 
   return (
@@ -120,7 +155,11 @@ const NotificationDropdown = () => {
           </div>
 
           <div className="max-h-96 overflow-y-auto">
-            {notifications.length === 0 ? (
+            {isLoading ? (
+              <div className="px-4 py-6 text-center text-sm text-white/70">
+                Loading notifications...
+              </div>
+            ) : notifications.length === 0 ? (
               <div className="px-4 py-6 text-center text-sm text-white/50">
                 You&apos;re all caught up! 🎉
               </div>
@@ -129,7 +168,7 @@ const NotificationDropdown = () => {
                 const paymentLink = notification.data?.paymentLink;
                 const amount = notification.data?.amount;
                 const showPayNow =
-                  notification.data?.type === "warehouse_bill" && paymentLink;
+                  (notification.data?.type === "warehouse_bill" && paymentLink) || (notification.data?.type === "warehouse_bill_created" &&  paymentLink);
 
                 return (
                   <div
@@ -157,7 +196,7 @@ const NotificationDropdown = () => {
                           {notification.body}
                         </p>
                         <p className="text-[11px] text-gray-500 mt-2">
-                          {formatRelativeTime(notification.receivedAt)}
+                          {(notification.receivedAt)}
                         </p>
                       </div>
                     </button>
@@ -185,14 +224,14 @@ const NotificationDropdown = () => {
             )}
           </div>
 
-          <div className="border-t border-gray-700 text-center py-2">
-            <button
-              className="text-sm text-cyan-400 hover:underline disabled:text-white/30"
-              disabled={notifications.length === 0}
-              onClick={() => (window.location.href = "/account/notifications")}
+          <div className="border-t border-gray-700 px-4 py-3 space-y-2">
+           
+            <Link
+              className="w-full text-sm text-cyan-400 hover:underline disabled:text-white/30 text-center"
+              href="/notifications/shipping"
             >
               View all notifications
-            </button>
+            </Link>
           </div>
         </div>
       )}

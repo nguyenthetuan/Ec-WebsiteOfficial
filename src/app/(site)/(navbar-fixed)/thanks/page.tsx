@@ -1,5 +1,7 @@
 import Thanks from "@/components/Thanks";
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import Loading from "@/components/UI/Loading";
 
 export const metadata: Metadata = {
   title: "Thank You for Your Order | Pakku",
@@ -8,12 +10,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export async function ThanksPage() {
+export const dynamic = 'force-dynamic';
+
+export default function ThanksPage() {
   return (
     <main>
-      <Thanks />
+      <Suspense fallback={
+        <div className="flex items-center justify-center w-full h-[40vh]">
+          <Loading />
+        </div>
+      }>
+        <Thanks />
+      </Suspense>
     </main>
   );
 }
-
-export default ThanksPage;

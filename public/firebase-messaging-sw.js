@@ -2,15 +2,20 @@
 importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js');
 
-// Initialize Firebase in the service worker
-firebase.initializeApp({
+// Get Firebase config from environment variables
+// Service workers don't support import.meta, so we use self.__FIREBASE_CONFIG__ 
+// which should be set by the main app, or fallback to hardcoded values
+const firebaseConfig = self.__FIREBASE_CONFIG__ || {
   apiKey: "AIzaSyAuPrDRZBsRv7rj7ZCcf1ymPvgYnbJGzoo",
   authDomain: "thanhsintecha-e808d.firebaseapp.com",
   projectId: "thanhsintecha-e808d",
   storageBucket: "thanhsintecha-e808d.firebasestorage.app",
   messagingSenderId: "859362015357",
   appId: "1:859362015357:web:9f1b208bd024750b895914",
-});
+};
+
+// Initialize Firebase in the service worker
+firebase.initializeApp(firebaseConfig);
 
 const messaging = firebase.messaging();
 

@@ -5,7 +5,7 @@ export async function POST(req: Request) {
   try {
     const { email, password } = await req.json();
 
-    const data = await loginUserApi(email, password);
+    const data = await loginUserApi(email, password) as any;
 
     if (!data?.Success) {
       return NextResponse.json(
@@ -24,18 +24,24 @@ export async function POST(req: Request) {
       userId,
     });
 
+    // For IP addresses and HTTP, use lax instead of strict, and only secure on HTTPS
+    // Check if URL is HTTPS (in production with HTTPS)
+    const url = new URL(req.url || "");
+    const isHttps = url.protocol === "https:";
+    const isSecure = isHttps && process.env.NODE_ENV === "production";
+    
     res.cookies.set("token", token, {
-      httpOnly: false, // secure: cannot be accessed by JavaScript
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      httpOnly: false, // client-side readable
+      secure: isSecure, // Only secure on HTTPS
+      sameSite: "lax", // Changed from "strict" to work with IP addresses and cross-site
       path: "/",
       maxAge: 60 * 60 * 24 * 7, // 7 days
     });
 
     res.cookies.set("userId", String(userId), {
       httpOnly: false, // client-side readable if needed
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      secure: isSecure, // Only secure on HTTPS
+      sameSite: "lax", // Changed from "strict" to work with IP addresses and cross-site
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });

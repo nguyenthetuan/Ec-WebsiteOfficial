@@ -1,5 +1,7 @@
 import ProductSearch from "@/components/ProductSearch";
 import type { Metadata, ResolvingMetadata } from "next";
+import { Suspense } from "react";
+import Loading from "@/components/UI/Loading";
 
 interface Props {
   searchParams: { nameSearch?: string };
@@ -33,10 +35,18 @@ export async function generateMetadata(
 }
 
 
+export const dynamic = 'force-dynamic';
+
 export default function ProductSearchPage() {
   return (
     <main>
-      <ProductSearch />
+      <Suspense fallback={
+        <div className="flex items-center justify-center w-full h-[40vh]">
+          <Loading />
+        </div>
+      }>
+        <ProductSearch />
+      </Suspense>
     </main>
   );
 }

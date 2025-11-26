@@ -2,8 +2,10 @@
 
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import { Suspense } from "react";
+import Loading from "@/components/UI/Loading";
 
-const SearchPhoto = () => {
+function SearchPhotoContent() {
   const router = useRouter();
   const find = async (image: File) => {
     const reader = new FileReader();
@@ -191,6 +193,16 @@ const SearchPhoto = () => {
       </div>
     </div>
   );
-};
+}
 
-export default SearchPhoto;
+export default function SearchPhoto() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center w-full h-[40vh]">
+        <Loading />
+      </div>
+    }>
+      <SearchPhotoContent />
+    </Suspense>
+  );
+}
