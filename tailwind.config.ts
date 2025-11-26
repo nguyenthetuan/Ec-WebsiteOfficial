@@ -13,6 +13,7 @@ const config: Config = {
     fontFamily: {
       "euclid-circular-a": ["Euclid Circular A"],
       orbitron: ["Orbitron", "monospace"],
+      inter: ["Inter", "sans-serif"],
     },
     container: {
       center: true,

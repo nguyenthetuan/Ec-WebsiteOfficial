@@ -1,8 +1,6 @@
 "use client";
 
-import AddToCartButton from "@/components/Cart/AddToCartButton";
 import SafeImage from "@/components/UI/SafeImage";
-import Skeleton from "@/components/UI/Skeleton";
 import type { Product } from "@/types/product";
 import { generateSlug } from "@/utils";
 import Image from "next/image";
@@ -72,22 +70,23 @@ export default function MarketCard({ item }: { item: Product }) {
         </div>
 
         {/* 🔹 FIXED HEIGHT CONTENT AREA */}
-        <div className="p-4 flex flex-col justify-between h-[170px]">
-          <h3 className="font-medium text-white text-sm leading-tight pixel-font line-clamp-3">
+        <div className="p-4 flex flex-col justify-between h-[150px]">
+          <h3 className="font-semibold text-white text-sm md:text-base line-clamp-3">
             {item.Name_EN}
           </h3>
 
           <div>
-            <div className="flex items-center space-x-2 mb-2">
-              <span className="text-lg font-bold neo-gradient pixel-font">
+            <div className="flex items-center">
+              <span className="text-lg md:text-xl lg:text-2xl font-bold neo-gradient pixel-font !tracking-wider">
                 $
                 {item.Price_USD.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })}
               </span>
             </div>
 
-            <AddToCartButton productId={item.ID} />
+            {/* <AddToCartButton productId={item.ID} /> */}
           </div>
         </div>
       </div>

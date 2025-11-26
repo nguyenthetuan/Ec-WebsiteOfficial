@@ -3,6 +3,7 @@
 import { useRouter, usePathname } from "next/navigation";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 const tabs = [
   { href: "/search", label: "📝 Word" },
   { href: "/search/photo", label: "📸 Photo", badge: "Beta" },
@@ -42,25 +43,12 @@ const SearchTabs = () => {
           onClick={() => router.back()}
           className="hover-lift press focus-glow ring-0 mb-4 flex items-center space-x-2 text-white/80 hover:text-cyan-400 transition-colors"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="lucide lucide-arrow-left w-5 h-5"
-          >
-            <path d="m12 19-7-7 7-7" />
-            <path d="M19 12H5" />
-          </svg>
+          <ArrowLeft className="w-5 h-5" />
           <span className="font-medium">Back</span>
         </button>
 
         {/* Tabs */}
-        <div className="flex justify-center gap-2 mb-6">
+        <div className="flex flex-col md:flex-row justify-center gap-2 mb-6">
           {tabs.map(({ href, label, badge }) => (
             <button
               key={href}

@@ -133,7 +133,7 @@ export default function ProductSearch() {
   return (
     <div className="relative z-10 max-w-7xl mx-auto lg:px-8 py-8">
       {/* Title */}
-      <div className="mb-6 px-2">
+      <div className="mb-6 px-4">
         {searchType === "photo" && imagePreview ? (
           <>
             <h2 className="text-2xl font-bold text-white mb-2 pixel-font">
@@ -151,11 +151,11 @@ export default function ProductSearch() {
             </div>
           </>
         ) : nameSearch ? (
-          <h2 className="text-2xl font-bold text-white mb-2 pixel-font">
+          <h2 className="text-lg md:text-2xl font-bold text-white mb-2 pixel-font">
             Search Results for &quot;{nameSearch}&quot;
           </h2>
         ) : (
-          <h2 className="text-2xl font-bold text-white mb-2 pixel-font">
+          <h2 className=" text-lg md:text-2xl font-bold text-white mb-2 pixel-font">
             All Products {market && <span>from &quot;{market}&quot;</span>}
           </h2>
         )}
@@ -166,7 +166,7 @@ export default function ProductSearch() {
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4 px-2">
+      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4 px-4">
         {products.map((item: any) => (
           <ProductCard key={item.id} item={item} />
         ))}
