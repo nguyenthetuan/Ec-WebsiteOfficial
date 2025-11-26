@@ -11,28 +11,7 @@ import NotFoundResults from "../Common/NotFoundResults";
 import Image from "next/image";
 
 const fetcher = (url: string) => axios.get(url).then((res) => res.data);
-// const photoSearchFetcher = async ([key, imageFile]: [string, File | null]) => {
-//   if (!imageFile) {
-//     throw new Error("Image file is required for photo search");
-//   }
 
-//   const formData = new FormData();
-//   formData.append("SearchType", "photo");
-//   formData.append("ImageFile", imageFile);
-//   const url = new URL(key, window.location.origin);
-//   formData.append("pageIndex", url.searchParams.get("pageIndex") || "1");
-//   formData.append("pageSize", url.searchParams.get("pageSize") || "20");
-
-//   const response = await fetch("http://207.148.66.204:8001/api/findPhoto", {
-//     method: "POST",
-//     body: formData,
-//     headers: {
-//       "Content-Type": "multipart/form-data",
-//     },
-//   });
-
-//   return response.data.Data;
-// };
 const photoSearchFetcher = async ([key, imageFile]: [string, File]) => {
   const formData = new FormData();
   formData.append("SearchType", "photo");
