@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { deleteLocation } from "@/lib/api/location";
 import { searchProductsByImage } from "@/lib/api/products";
 
 export async function POST(req: Request) {
