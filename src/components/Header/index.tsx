@@ -24,7 +24,7 @@ import useSWRMutation from "swr/mutation";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "";
 const fetcher = (url: string) => axios.get(url).then((res) => res);
-const post = (url: string, { arg }: any) =>
+const post = (url: string, { arg }) =>
   axios.post(url, arg).then((res) => res.data);
 
 const Header = () => {
@@ -128,6 +128,15 @@ const Header = () => {
     }
   };
 
+  const handleRoute = (type: string) => {
+    setSearchType(type);
+    setShowSearchType(false);
+    if (type === "word") return router.push("/search");
+    if (type === "photo") return router.push("/search/photo");
+    if (type === "category") return router.push("/search/categories");
+    if (type === "url") return router.push("/search/url");
+  };
+
   const handleSearch = async (item: any) => {
     setShowHistory(false);
     if (!item.SearchTerm) return;
@@ -168,10 +177,11 @@ const Header = () => {
     }
   };
 
-  const blobToBase64 = (blob: Blob) =>
-    new Promise((resolve) => {
+  const blobToBase64 = (blob: Blob): Promise<string> =>
+    new Promise((resolve, reject) => {
       const r = new FileReader();
-      r.onloadend = () => resolve(r.result);
+      r.onloadend = () => resolve(r.result as string);
+      r.onerror = reject;
       r.readAsDataURL(blob);
     });
 
@@ -299,7 +309,7 @@ const Header = () => {
                             className="absolute left-0 top-full mt-2 w-48 bg-black/90 border-cyan-500/30 border rounded-lg overflow-hidden z-50"
                           >
                             <button
-                              onClick={() => handleSeach("word")}
+                              onClick={() => handleRoute("word")}
                               className={`w-full text-left px-3 py-2 text-sm hover:bg-white/10 ${
                                 searchType === "word"
                                   ? "text-cyan-400"
@@ -310,7 +320,7 @@ const Header = () => {
                             </button>
 
                             <button
-                              onClick={() => handleSeach("photo")}
+                              onClick={() => handleRoute("photo")}
                               className={`w-full text-left px-3 py-2 text-sm hover:bg-white/10 ${
                                 searchType === "photo"
                                   ? "text-cyan-400"
@@ -321,7 +331,7 @@ const Header = () => {
                             </button>
 
                             <button
-                              onClick={() => handleSeach("category")}
+                              onClick={() => handleRoute("category")}
                               className={`w-full text-left px-3 py-2 text-sm hover:bg-white/10 ${
                                 searchType === "category"
                                   ? "text-cyan-400"
@@ -332,7 +342,7 @@ const Header = () => {
                             </button>
 
                             <button
-                              onClick={() => handleSeach("url")}
+                              onClick={() => handleRoute("url")}
                               className={`w-full text-left px-3 py-2 text-sm hover:bg-white/10 ${
                                 searchType === "url"
                                   ? "text-cyan-400"
