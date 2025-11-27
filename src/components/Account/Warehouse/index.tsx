@@ -211,9 +211,7 @@ export default function WarehouseInventory() {
 
   const hasSelected = selectedItems && selectedItems.length > 0;
 
-  if (!selectedItems || selectedItems.length === 0) {
-    return null; // early return AFTER hooks
-  }
+
 
   return (
     <>
