@@ -6,6 +6,7 @@ import axios from "axios";
 const BASE_PATH = "/api/Location";
 
 export async function getLocationsByUser(userId: number): Promise<Location[]> {
+  console.log('userIdss', userId);
   return await request.get<Location[]>(
     `${BASE_PATH}/getLocationsByUser?userId=${userId}`
   );

@@ -15,6 +15,8 @@ const fetcher = (url: string) => axios.get(url).then((res) => res.data.data);
 const ShippingAddressList = () => {
   const { data, isLoading, mutate } = useSWR("/api/location/by-user/", fetcher);
 
+  console.log('data', data);
+
   const [openDelete, setOpenDelete] = useState(false);
   const [locId, setLocId] = useState<number | null>(null);
   const [openAddForm, setOpenAddForm] = useState(false);

@@ -114,58 +114,58 @@ export const useFCM = () => {
     []
   );
 
-  const fetchInitialNotifications = useCallback(async () => {
-    if (!resolvedUserId || Number.isNaN(resolvedUserId)) return;
+  // const fetchInitialNotifications = useCallback(async () => {
+  //   if (!resolvedUserId || Number.isNaN(resolvedUserId)) return;
 
-    try {
-      const base = process.env.NEXT_PUBLIC_BASE_URL || "";
-      const res = await fetch(
-        `${base}/api/Notification/by-user?userId=${resolvedUserId}`,
-        {
-          headers: { "Content-Type": "application/json" },
-          cache: "no-store",
-        }
-      );
-      const text = await res.text();
-      if (!text) return;
+  //   try {
+  //     const base = process.env.NEXT_PUBLIC_BASE_URL || "";
+  //     const res = await fetch(
+  //       `${base}/api/Notification/by-user?userId=${resolvedUserId}`,
+  //       {
+  //         headers: { "Content-Type": "application/json" },
+  //         cache: "no-store",
+  //       }
+  //     );
+  //     const text = await res.text();
+  //     if (!text) return;
 
-      const json = JSON.parse(text);
-      const list = Array.isArray(json) ? json : json.Data || json.data || [];
-      if (!Array.isArray(list)) return;
+  //     const json = JSON.parse(text);
+  //     const list = Array.isArray(json) ? json : json.Data || json.data || [];
+  //     if (!Array.isArray(list)) return;
 
-      const existingIds = new Set(
-        store.getState().fcm.notifications.map((n) => n.id)
-      );
+  //     const existingIds = new Set(
+  //       store.getState().fcm.notifications.map((n) => n.id)
+  //     );
 
-      list.forEach((n: any) => {
-        const id = String(
-          n.ID ?? n.Id ?? `${n.UserId}-${n.ReferenceId ?? n.CreatedDate}`
-        );
-        if (existingIds.has(id)) return;
+  //     list.forEach((n: any) => {
+  //       const id = String(
+  //         n.ID ?? n.Id ?? `${n.UserId}-${n.ReferenceId ?? n.CreatedDate}`
+  //       );
+  //       if (existingIds.has(id)) return;
 
-        dispatch(
-          addNotification({
-            id,
-            title: n.Title ?? n.NotificationTitle ?? "Notification",
-            body: n.Message ?? n.NotificationMessage ?? "",
-            data: {
-              type: n.NotificationType ?? n.Type ?? "",
-              warehouseItemId: n.WarehouseItemId
-                ? String(n.WarehouseItemId)
-                : undefined,
-              amount: n.Amount != null ? String(n.Amount) : undefined,
-              paymentLink: n.PaymentLink ?? undefined,
-              orderCode: n.OrderCode ?? undefined,
-            },
-            receivedAt: n.CreatedDate ?? new Date().toISOString(),
-            read: !!n.IsRead,
-          })
-        );
-      });
-    } catch (error) {
-      console.error("[useFCM] Error fetching notifications:", error);
-    }
-  }, [dispatch, resolvedUserId]);
+  //       dispatch(
+  //         addNotification({
+  //           id,
+  //           title: n.Title ?? n.NotificationTitle ?? "Notification",
+  //           body: n.Message ?? n.NotificationMessage ?? "",
+  //           data: {
+  //             type: n.NotificationType ?? n.Type ?? "",
+  //             warehouseItemId: n.WarehouseItemId
+  //               ? String(n.WarehouseItemId)
+  //               : undefined,
+  //             amount: n.Amount != null ? String(n.Amount) : undefined,
+  //             paymentLink: n.PaymentLink ?? undefined,
+  //             orderCode: n.OrderCode ?? undefined,
+  //           },
+  //           receivedAt: n.CreatedDate ?? new Date().toISOString(),
+  //           read: !!n.IsRead,
+  //         })
+  //       );
+  //     });
+  //   } catch (error) {
+  //     console.error("[useFCM] Error fetching notifications:", error);
+  //   }
+  // }, [dispatch, resolvedUserId]);
 
   const setupFCM = useCallback(async () => {
     if (!resolvedUserId || Number.isNaN(resolvedUserId)) return;
@@ -215,13 +215,13 @@ export const useFCM = () => {
     };
   }, []);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!resolvedUserId || Number.isNaN(resolvedUserId)) return;
+  // useEffect(() => {
+  //   if (typeof window === "undefined") return;
+  //   if (!resolvedUserId || Number.isNaN(resolvedUserId)) return;
 
-    fetchInitialNotifications();
-    setupFCM();
-  }, [fetchInitialNotifications, resolvedUserId, setupFCM]);
+  //   // fetchInitialNotifications();
+  //   setupFCM();
+  // }, [fetchInitialNotifications, resolvedUserId, setupFCM]);
 
   const clearNotification = () => {
     setNotification(null);
