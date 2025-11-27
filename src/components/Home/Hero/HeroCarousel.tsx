@@ -43,7 +43,7 @@ const HeroCarousal = () => {
 
               {/* Content */}
               <div className="relative z-20 grid grid-cols-12 h-full md:items-end p-2 md:p-[40px]">
-                <div className="col-span-12 md:col-span-8">
+                <div className="col-span-12 lg:col-span-8">
                   <h1
                     className="text-lg md:text-4xl font-bold font-orbitron"
                     style={

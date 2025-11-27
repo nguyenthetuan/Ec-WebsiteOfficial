@@ -27,69 +27,69 @@ export default function Thanks() {
   );
 
   // Xử lý consolidation order nếu có trong sessionStorage
-  useEffect(() => {
-    const processConsolidation = async () => {
-      const pendingDataStr = sessionStorage.getItem("pendingConsolidation");
+  // useEffect(() => {
+  //   const processConsolidation = async () => {
+  //     const pendingDataStr = sessionStorage.getItem("pendingConsolidation");
 
-      if (!pendingDataStr) return; // Không phải consolidation order
+  //     if (!pendingDataStr) return; // Không phải consolidation order
 
-      setIsProcessingConsolidation(true);
+  //     setIsProcessingConsolidation(true);
 
-      try {
-        const pendingData = JSON.parse(pendingDataStr);
-        const {
-          warehouseItemIds,
-          totalCombineShippingCost,
-          trackingNumber,
-          shippingAddressId,
-          paymentMethod,
-        } = pendingData;
+  //     try {
+  //       const pendingData = JSON.parse(pendingDataStr);
+  //       const {
+  //         warehouseItemIds,
+  //         totalCombineShippingCost,
+  //         trackingNumber,
+  //         shippingAddressId,
+  //         paymentMethod,
+  //       } = pendingData;
 
-        // Gọi API combine-orders để xác nhận đơn hàng
-        const response = await axios.post(
-          `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/combine-orders`,
-          {
-            UserId: 7, // TODO: Get from auth context
-            WarehouseItemIds: warehouseItemIds,
-            TotalCombineShippingCost: totalCombineShippingCost,
-            TrackingNumber: trackingNumber,
-            ShippingAddressId: shippingAddressId,
-            PaymentMethod: paymentMethod,
-          },
-          {
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
+  //       // Gọi API combine-orders để xác nhận đơn hàng
+  //       const response = await axios.post(
+  //         `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/combine-orders`,
+  //         {
+  //           UserId: 7, // TODO: Get from auth context
+  //           WarehouseItemIds: warehouseItemIds,
+  //           TotalCombineShippingCost: totalCombineShippingCost,
+  //           TrackingNumber: trackingNumber,
+  //           ShippingAddressId: shippingAddressId,
+  //           PaymentMethod: paymentMethod,
+  //         },
+  //         {
+  //           headers: {
+  //             "Content-Type": "application/json",
+  //           },
+  //         }
+  //       );
 
-        if (!response.data?.Success) {
-          setConsolidationError(
-            response.data?.Message || "Failed to complete order"
-          );
-          return;
-        }
+  //       if (!response.data?.Success) {
+  //         setConsolidationError(
+  //           response.data?.Message || "Failed to complete order"
+  //         );
+  //         return;
+  //       }
 
-        // Xóa sessionStorage sau khi thành công
-        sessionStorage.removeItem("pendingConsolidation");
+  //       // Xóa sessionStorage sau khi thành công
+  //       sessionStorage.removeItem("pendingConsolidation");
 
-        // Reload page để fetch order mới với orderCode từ response
-        const newOrderCode = response.data.Data?.OrderCode || orderCode;
-        if (newOrderCode && newOrderCode !== orderCode) {
-          window.location.href = `/thanks?orderCode=${newOrderCode}`;
-        }
-      } catch (err: any) {
-        console.error("Consolidation completion error:", err);
-        setConsolidationError(
-          err.response?.data?.Message || "An error occurred"
-        );
-      } finally {
-        setIsProcessingConsolidation(false);
-      }
-    };
+  //       // Reload page để fetch order mới với orderCode từ response
+  //       const newOrderCode = response.data.Data?.OrderCode || orderCode;
+  //       if (newOrderCode && newOrderCode !== orderCode) {
+  //         window.location.href = `/thanks?orderCode=${newOrderCode}`;
+  //       }
+  //     } catch (err: any) {
+  //       console.error("Consolidation completion error:", err);
+  //       setConsolidationError(
+  //         err.response?.data?.Message || "An error occurred"
+  //       );
+  //     } finally {
+  //       setIsProcessingConsolidation(false);
+  //     }
+  //   };
 
-    processConsolidation();
-  }, [orderCode]);
+  //   processConsolidation();
+  // }, [orderCode]);
 
   const { data, error, isLoading } = useSWR(
     orderCode ? `/api/order?orderCode=${orderCode}` : null,

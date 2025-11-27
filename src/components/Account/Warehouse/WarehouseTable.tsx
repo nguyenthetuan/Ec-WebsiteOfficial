@@ -342,7 +342,7 @@ export default function WarehouseTable({
                       className={`inline-block px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
                         item.Status === "in_warehouse"
                           ? "bg-green-500/20 text-green-400"
-                          : item.Status === "awaiting_arrival"
+                          : item.Status === "awaiting_order"
                             ? "bg-blue-500/20 text-blue-400"
                             : item.Status === "packing"
                               ? "bg-yellow-500/20 text-yellow-300"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import axios from "axios";
 import useSWR from "swr";
@@ -8,8 +8,13 @@ import Loading from "@/components/UI/Loading";
 import WarehouseTable from "./WarehouseTable";
 import ConsolidationShipment from "./ConsolidationShipment";
 import { WarehouseItem } from "@/types/warehouse";
+import useSWRMutation from "swr/mutation";
 
 const fetcher = (url) => axios.get(url).then((res) => res.data);
+const post = async (url: string, { arg }) => {
+  const res = await axios.post(url, arg);
+  return res.data;
+};
 
 export default function WarehouseInventory() {
   const router = useRouter();
@@ -23,6 +28,8 @@ export default function WarehouseInventory() {
   const [isProcessingPayPal, setIsProcessingPayPal] = useState(false);
   const [showConsolidation, setShowConsolidation] = useState(false);
   const [selectedItems, setSelectedItems] = useState<WarehouseItem[]>([]);
+
+  const { trigger } = useSWRMutation("/api/order/combine-order", post);
 
   const { totalWeight, totalChargeableWeight, totalVolumetricWeight } =
     useMemo(() => {
@@ -58,7 +65,6 @@ export default function WarehouseInventory() {
     return () => clearTimeout(handler);
   }, [searchText]);
 
-  // Handle PayPal success redirect
   useEffect(() => {
     const handlePayPalSuccess = async () => {
       const paypalSuccess = searchParams.get("paypalSuccess");
@@ -70,7 +76,6 @@ export default function WarehouseInventory() {
         setIsProcessingPayPal(true);
 
         try {
-          // Get consolidation data from sessionStorage
           const pendingDataStr = sessionStorage.getItem("pendingConsolidation");
           if (!pendingDataStr) {
             alert("Consolidation data not found. Please try again.");
@@ -79,8 +84,6 @@ export default function WarehouseInventory() {
           }
 
           const pendingData = JSON.parse(pendingDataStr);
-
-          // Lấy tracking number từ sessionStorage (đã được lưu khi tạo DHL shipment)
           const finalTrackingNumber = pendingData.trackingNumber;
 
           if (!finalTrackingNumber) {
@@ -89,44 +92,30 @@ export default function WarehouseInventory() {
             return;
           }
 
-          // Combine orders with PayPal payment
-          const response = await axios.post(
-            `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/combine-orders`,
-            {
-              UserId: 7,
-              WarehouseItemIds: pendingData.warehouseItemIds,
-              TotalCombineShippingCost: pendingData.totalCombineShippingCost,
-              TrackingNumber: finalTrackingNumber,
-              ShippingAddressId: pendingData.shippingAddressId,
-              PaymentMethod: "Paypal",
-              PayPalOrderId: token, // PayPal order ID
-            },
-            {
-              headers: {
-                "Content-Type": "application/json",
-              },
-            }
-          );
+          const result = await trigger({
+            WarehouseItemIds: pendingData.warehouseItemIds,
+            TotalCombineShippingCost: pendingData.totalCombineShippingCost,
+            TrackingNumber: finalTrackingNumber,
+            ShippingAddressId: pendingData.shippingAddressId,
+            PaymentMethod: "Paypal",
+            PayPalOrderId: token,
+          });
 
-          if (response.data?.Success) {
-            // Clear sessionStorage
+          if (result?.Success) {
             sessionStorage.removeItem("pendingConsolidation");
 
-            // Redirect to thank you page
-            const orderCode = response.data.Data?.OrderCode || referenceId;
+            const orderCode = result?.Data?.OrderCode || referenceId;
             router.push(`/thanks?orderCode=${orderCode}&paypal=true`);
           } else {
             alert(
-              response.data?.Message ||
-                "Failed to combine orders after PayPal payment"
+              result?.Message || "Failed to combine orders after PayPal payment"
             );
             router.push("/account/warehouse");
           }
         } catch (err: any) {
           console.error("PayPal consolidation error:", err);
           alert(
-            err.response?.data?.Message ||
-              "An error occurred while processing your order"
+            err?.message || "An error occurred while processing your order"
           );
           router.push("/account/warehouse");
         } finally {
@@ -136,7 +125,7 @@ export default function WarehouseInventory() {
     };
 
     handlePayPalSuccess();
-  }, [searchParams, router]);
+  }, [searchParams, router, trigger]);
 
   const query = useMemo(() => {
     const q = new URLSearchParams({
@@ -178,8 +167,7 @@ export default function WarehouseInventory() {
 
     const matchesTab =
       activeTab === "All" ||
-      (activeTab === "Awaiting Arrival" &&
-        item.Status === "awaiting_arrival") ||
+      (activeTab === "Awaiting Arrival" && item.Status === "awaiting_order") ||
       (activeTab === "In Warehouse" && item.Status === "in_warehouse") ||
       (activeTab === "Packing" && item.Status === "packing") ||
       (activeTab === "Shipped" && item.Status === "shipped");
@@ -210,7 +198,6 @@ export default function WarehouseInventory() {
   };
 
   const hasSelected = selectedItems && selectedItems.length > 0;
-
 
 
   return (
