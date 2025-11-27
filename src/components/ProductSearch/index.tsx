@@ -9,6 +9,7 @@ import Pagination from "@/components/Common/Pagination";
 import Loading from "@/components/UI/Loading";
 import NotFoundResults from "../Common/NotFoundResults";
 import Image from "next/image";
+import axios from "axios";
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
@@ -16,19 +17,14 @@ const post = async (url: string, { arg }: any) => {
   const formData = new FormData();
   formData.append("SearchType", "photo");
   formData.append("ImageFile", arg.file);
-  formData.append("pageIndex", arg.pageIndex);
-  formData.append("pageSize", arg.pageSize);
 
-  const res = await fetch(url, {
-    method: "POST",
-    body: formData,
+  const res = await axios.post(url, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
   });
 
-  if (!res.ok) {
-    throw new Error("Photo search failed");
-  }
-
-  return res.json();
+  return res.data;
 };
 
 export default function ProductSearch() {
@@ -67,7 +63,7 @@ export default function ProductSearch() {
 
   // 🟦 Trigger for PHOTO SEARCH (POST)
   const { trigger: runPhotoSearch } = useSWRMutation(
-    "/api/product/search/by-image",
+    `/api/product/search/by-image?pageSize=${pageSize}&pageIndex=${pageIndex}`,
     post
   );
 
@@ -109,8 +105,6 @@ export default function ProductSearch() {
       try {
         const res = await runPhotoSearch({
           file: imageFile,
-          pageIndex,
-          pageSize,
         });
 
         setPhotoData(res?.Data);

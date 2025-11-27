@@ -38,7 +38,7 @@ const CartItem = ({ item, onDelete }: CartItemProps) => {
 
       {/* 📦 Product Info */}
       <div className="md:col-span-7">
-        <h3 className="text-lg sm:text-xl font-bold text-white mb-2 pixel-font line-clamp-2">
+        <h3 className="text-lg sm:text-xl font-bold text-white mb-2 line-clamp-2">
           {item.Name_EN || item.Name}
         </h3>
 
