@@ -22,6 +22,8 @@ const StepPayment = ({
   weightSummary,
 }: StepPaymentProps) => {
   const priceInfo = selectedRate?.totalPrice?.[0];
+  console.log("selectedAddressâ",selectedAddress);
+  
 
   return (
     <div className="p-6 space-y-6">
