@@ -131,10 +131,11 @@ export const useConsolidationCheckout = ({
           `${process.env.NEXT_PUBLIC_BASE_URL}/api/OrderWarehouse/create-paypal-order`,
           {
             Amount: parseFloat(shippingCost.toFixed(2)),
-            UserId: 7,
+            UserId: localStorage.getItem("userId"),
             ReferenceId: consolidationReferenceId,
             Description: `Consolidation shipment for ${selectedItems.length} items`,
             Currency: shippingCurrency,
+            ShippingAddressId: selectedAddress.ID,
           },
           {
             headers: {
@@ -180,7 +181,7 @@ export const useConsolidationCheckout = ({
       );
 
       const requestBody = {
-        UserId: 7,
+        UserId: localStorage.getItem(" UserId"),
         WarehouseItemIds: selectedItems.map((item) => item.ID),
         TotalCombineShippingCost: shippingCost,
         TrackingNumber: trackingNumber,

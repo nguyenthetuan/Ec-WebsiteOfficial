@@ -40,6 +40,8 @@ const ConsolidationShipment = ({
 }: ConsolidationShipmentProps) => {
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedAddress, setSelectedAddress] = useState<Location | null>(null);
+  console.log(selectedAddress);
+  
   const [selectedRate, setSelectedRate] = useState<DHLRate | null>(null);
   const [selectedPayment, setSelectedPayment] = useState(paymentOptions[0].key);
 
@@ -103,6 +105,7 @@ const ConsolidationShipment = ({
         );
       case 4:
         return (
+          
           <StepPayment
             selectedRate={selectedRate}
             selectedAddress={selectedAddress}
