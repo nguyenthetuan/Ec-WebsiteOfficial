@@ -35,7 +35,7 @@ export async function getDHLDetails(id: string): Promise<ApiResponse<Product>> {
 export async function searchProductsByImage(
   imageFile: Blob,
   pageIndex: string = "1",
-  pageSize: string = "20"
+  pageSize: string = "40"
 ): Promise<ApiResponse<Product[]>> {
   const formData = new FormData();
   formData.append("SearchType", "photo");

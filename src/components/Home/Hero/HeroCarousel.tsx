@@ -26,7 +26,7 @@ const HeroCarousal = () => {
           clickable: true,
         }}
         modules={[Autoplay, Pagination]}
-        className="hero-carousel aspect-[21/9]"
+        className="hero-carousel aspect-[2/1] md:aspect-[21/9] h-full"
         onSwiper={setSwiperInstance}
       >
         {banners.map((banner, i) => (
@@ -42,8 +42,8 @@ const HeroCarousal = () => {
               />
 
               {/* Content */}
-              <div className="relative z-20 grid grid-cols-12 h-full items-end p-2 md:p-[40px]">
-                <div className="col-span-12 md:col-span-8">
+              <div className="relative z-20 grid grid-cols-12 h-full md:items-end p-2 md:p-[40px]">
+                <div className="col-span-12 lg:col-span-8">
                   <h1
                     className="text-lg md:text-4xl font-bold font-orbitron"
                     style={
@@ -56,7 +56,7 @@ const HeroCarousal = () => {
                   </h1>
 
                   <p
-                    className="text-white/90 text-sm md:text-xl leading-relaxed mt-1 md:mt-4"
+                    className="text-white/90 text-xs md:text-xl md:leading-relaxed mt-1 md:mt-4"
                     style={
                       banner?.description?.color
                         ? { color: banner.description.color }

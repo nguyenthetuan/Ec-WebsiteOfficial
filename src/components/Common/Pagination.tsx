@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 
 interface PaginationProps {
   total: number;
@@ -17,11 +17,8 @@ export default function Pagination({
   searchParams,
 }: PaginationProps) {
   const router = useRouter();
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const clampedCurrent = Math.min(Math.max(1, currentPage), totalPages);
-  if (totalPages <= 1) return null;
-
-  const clean: Record<string, string> = {};
+  const [jump, setJump] = useState("");
+  const clean: Record<string, string> = useMemo(() => ({}), []);
   for (const [k, v] of Object.entries(searchParams || {})) {
     if (typeof v === "string" && v.trim() !== "") clean[k] = v;
   }
@@ -35,6 +32,10 @@ export default function Pagination({
     },
     [clean, router]
   );
+
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const clampedCurrent = Math.min(Math.max(1, currentPage), totalPages);
+  if (totalPages <= 1) return null;
 
   const getItems = (
     totalPages: number,
@@ -85,7 +86,6 @@ export default function Pagination({
   };
 
   const items = getItems(totalPages, clampedCurrent, 1, 1);
-  const [jump, setJump] = useState("");
 
   const submitJump = (e: React.FormEvent) => {
     e.preventDefault();

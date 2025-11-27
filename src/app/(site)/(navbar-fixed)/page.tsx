@@ -15,7 +15,7 @@ export const metadata = {
 export const revalidate = 120; // ISR: rebuild static HTML every 2 minutes
 
 export default async function HomePage() {
-  const markets = ["Rakuten", "Yahoo", "eBay"];
+  const markets = ["Rakuten", "Yahoo"];
 
   const marketSections = markets.map(async (market) => (
     <Suspense

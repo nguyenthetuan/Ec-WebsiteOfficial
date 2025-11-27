@@ -45,7 +45,7 @@ export default function AddToWishlistButton({
           notifyMessage: error
             ? error.response.data.message
             : "Failed to add to wishlist",
-          severity: "error",
+          severity: "success",
         })
       );
     }

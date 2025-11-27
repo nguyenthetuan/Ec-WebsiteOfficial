@@ -28,9 +28,8 @@ const post = async (url: string, { arg }) => {
 };
 
 const OrderSummary = ({ deliType }: OrderSummaryProps) => {
-
   console.log("deliType222", deliType);
-  
+
   const router = useRouter();
   const dispatch = useDispatch();
   const [rates, setRates] = useState<any[]>([]);
@@ -158,7 +157,6 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
         return;
       }
 
-
       const response = await checkout({
         productId: product.ID,
         shippingAddressId: selectedLoc?.ID ? selectedLoc.ID : undefined,
@@ -174,7 +172,7 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
 
       const orderData = response.data;
 
-      if (selectedPayment === "Paypal" ) {
+      if (selectedPayment === "Paypal") {
         const paypalLink = orderData.PayPalApproveLink || orderData.approveLink;
         if (paypalLink) {
           const width = 700;
@@ -277,7 +275,7 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
                       </span>
                     ) : (
                       <span className="text-white/50">
-                        Click "Estimate shipping" to calculate rates
+                        Click &quot;Estimate shipping&quot; to calculate rates
                       </span>
                     )}
                   </span>
@@ -379,8 +377,8 @@ const OrderSummary = ({ deliType }: OrderSummaryProps) => {
           {selectedPayment === "Paypal" ? (
             <div className="space-y-3">
               <div className="rounded-lg border border-yellow-400/40 bg-yellow-500/10 p-3 text-sm text-white/80">
-                Secure payment with PayPal. Click "Checkout" button below to
-                proceed to PayPal payment page.
+                Secure payment with PayPal. Click &quot;Checkout&quot; button
+                below to proceed to PayPal payment page.
               </div>
               <div className="rounded-md bg-gradient-to-r from-[#FFC439] to-[#FFB000] p-[2px] transition-all shadow-md">
                 <div className="rounded-md py-2 px-4 flex items-center justify-center">
