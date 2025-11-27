@@ -286,7 +286,7 @@ const Header = () => {
               {/* SEARCH BAR AREA */}
               <div
                 className={`absolute bg-black/90 lg:bg-transparent py-4 top-16 left-0 right-0 lg:top-0 lg:relative ${
-                  showMobileSearchBar ? "hidden" : "block"
+                  showMobileSearchBar ? "hidden lg:block" : "block"
                 }`}
               >
                 <div className="lg:flex flex-1 max-w-2xl mx-8 items-center gap-4">
