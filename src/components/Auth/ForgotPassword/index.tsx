@@ -142,8 +142,8 @@ export const ModalForgotPassword = ({
         <div>
           {!showInputCode ? (
             <p className="text-white/70 text-sm">
-              Enter the email address linked to your Pakku account. We'll send
-              you a one-time link to reset your password.
+              Enter the email address linked to your Pakku account. We&apos;ll
+              send you a one-time link to reset your password.
             </p>
           ) : (
             <>

@@ -15,10 +15,7 @@ export async function POST(request: NextRequest) {
     const data = await getDHLRates({
       ...body,
       ...shipperAddress,
-      // Tăng lên 10 ngày để đảm bảo DHL có thể xử lý
       PlannedShippingDate: getPlannedShippingDate(10),
-      // Đảm bảo có ProductCode
-      ProductCode: body.ProductCode || "P",
     });
 
     if (!data?.Success) {
@@ -33,8 +30,10 @@ export async function POST(request: NextRequest) {
 
     // Backend trả về { Success: true, Data: { products: [...] } }
     const products = data.Data?.products || data.Data || [];
-    
-    return NextResponse.json(Array.isArray(products) ? products : [products], { status: 200 });
+
+    return NextResponse.json(Array.isArray(products) ? products : [products], {
+      status: 200,
+    });
   } catch (error: any) {
     return NextResponse.json(
       { error: "Failed to fetch DHL rates", message: error.message },

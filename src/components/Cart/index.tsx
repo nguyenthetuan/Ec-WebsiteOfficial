@@ -75,7 +75,7 @@ export default function Cart() {
 
   if (status === "loading") {
     return (
-      <div className="flex items-center justify-center pt-20">
+      <div className="flex items-center justify-center min-h-[80vh]">
         <Loading />
       </div>
     );
@@ -115,7 +115,7 @@ export default function Cart() {
           ) : (
             cart.map((item: any) => (
               <CartItem
-                key={item?.Product?.ID || item.CartProductID}
+                key={item.CartProductID}
                 item={item}
                 onDelete={() => {
                   setSelectedProductId(item.ID);

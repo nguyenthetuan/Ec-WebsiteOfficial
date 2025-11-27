@@ -30,7 +30,7 @@ const SelectAddress: React.FC<SelectAddressProps> = ({ onSelect }) => {
         setSelectedId(defaultLoc.ID);
       }
     }
-  }, [data]);
+  }, [data, onSelect]);
 
   const handleSelect = (address: Location) => {
     setSelectedId(address.ID);

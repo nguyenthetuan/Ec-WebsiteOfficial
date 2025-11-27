@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/lib/store";
 import AccountDropdown from "./AccountDropdown";
 import axios from "axios";
 import useSWR, { mutate } from "swr";
-const fetcher = (url) => axios.get(url).then((res) => res);
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "";
 import {
   ChevronDown,
   Clock,
@@ -22,10 +20,16 @@ import {
 } from "lucide-react";
 import NotificationDropdown from "./NotificationDropdown";
 import FCMNotificationToast from "../Notification/FCMNotificationToast";
-import dynamic from "next/dynamic";
+import useSWRMutation from "swr/mutation";
+
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "";
+const fetcher = (url) => axios.get(url).then((res) => res);
+const post = (url: string, { arg }) =>
+  axios.post(url, arg).then((res) => res.data);
 
 const Header = () => {
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const nameSearch = searchParams.get("nameSearch");
 
   const [isMounted, setIsMounted] = useState(false);
@@ -51,6 +55,33 @@ const Header = () => {
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const refSearchType = useRef(null);
+
+  const queryString = new URLSearchParams({
+    searchKeyword,
+    pageIndex: pageIndex.toString(),
+    pageSize: pageSize.toString(),
+    searchType,
+    startDate,
+    endDate,
+  }).toString();
+
+  const { trigger: deleteHistory } = useSWRMutation(
+    "/api/account/history",
+    post
+  );
+  const { trigger: clearHistory } = useSWRMutation(
+    "/api/account/history/delete",
+    post
+  );
+  const { trigger: createHistory } = useSWRMutation(
+    "/api/account/history/create",
+    post
+  );
+  const { data, mutate: mutateData } = useSWR(
+    `/api/account/history?${queryString}`,
+    fetcher
+  );
+
   useEffect(() => {
     function handleClickOutside(event) {
       if (
@@ -66,21 +97,9 @@ const Header = () => {
     };
   }, []);
 
-  const queryString = new URLSearchParams({
-    searchKeyword,
-    pageIndex: pageIndex.toString(),
-    pageSize: pageSize.toString(),
-    searchType,
-    startDate,
-    endDate,
-  }).toString();
-  // ✅ useSWR gọi API có tham số
-  const {
-    data,
-    isLoading,
-    error,
-    mutate: mutateData,
-  } = useSWR(`/api/account/history?${queryString}`, fetcher);
+  useEffect(() => {
+    setShowMenu(false); // auto close anytime route changes
+  }, [pathname]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -225,7 +244,6 @@ const Header = () => {
   };
 
   const deleteSearchHistory = async (id) => {
-    // 🔹 Xoá ngay trên UI trước
     mutate(
       `/api/account/history?${queryString}`,
       (data) => {
@@ -241,19 +259,12 @@ const Header = () => {
           },
         };
       },
-      false // Không fetch lại ngay
+      false
     );
 
-    // 🔹 Gọi API thật sự ở background
     try {
-      const res = await axios.post("/api/account/history", { ids: [id] });
-      if (res.status !== 200) {
-        // Nếu API fail → rollback UI
-        mutate(`/api/account/history?${queryString}`);
-      }
+      await deleteHistory({ ids: [id] });
     } catch (error) {
-      console.error("Delete error:", error);
-      // rollback nếu lỗi
       mutate(`/api/account/history?${queryString}`);
     }
   };
@@ -265,6 +276,7 @@ const Header = () => {
 
   const handDeleteAll = async () => {
     try {
+      // ⭐ 1. Optimistically update UI before request
       mutate(
         `/api/account/history?${queryString}`,
         (currentData: any) => {
@@ -289,18 +301,19 @@ const Header = () => {
         },
         false
       );
-      const res = await axios.post("/api/account/history/delete");
-      if (res.status === 200) {
-        mutate(
-          `/api/account/history?${queryString}`,
-          { data: { Data: { data: [] } } }, // cập nhật dữ liệu thành rỗng
-          false
-        );
-      }
+
+      await clearHistory();
+
+      mutate(
+        `/api/account/history?${queryString}`,
+        { data: { Data: { data: [] } } },
+        false
+      );
     } catch (err) {
       mutate(`/api/account/history?${queryString}`);
     }
   };
+
   if (!isMounted) return null;
 
   return (
@@ -339,7 +352,7 @@ const Header = () => {
                     </button>
                   </nav>
                 </div>
-                <div className="hidden md:flex flex-1 max-w-2xl mx-8 items-center gap-4">
+                <div className="hidden lg:flex flex-1 max-w-2xl mx-8 items-center gap-4">
                   <div className="w-full relative">
                     <div className="relative flex items-stretch max-w-xl">
                       <div className="relative">
@@ -351,20 +364,7 @@ const Header = () => {
                         >
                           <span>📝</span>
                           <span>{searchType}</span>
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="lucide lucide-chevron-down w-4 h-4 text-white/60 transition-transform"
-                          >
-                            <path d="m6 9 6 6 6-6"></path>
-                          </svg>
+                          <ChevronDown className="w-4 h-4 text-white/60 transition-transform" />
                         </button>
                         {showSearchType && (
                           <div
@@ -474,7 +474,6 @@ const Header = () => {
                                   onMouseDown={(e) => e.preventDefault()} // chỉ ngăn mất focus khi click item
                                   onClick={() => handleSearch(item)} // xử lý search
                                   key={item.ID}
-                                  role="option"
                                   className="w-full px-4 py-3 cursor-pointer transition-colors border-b border-white/5 last:border-b-0 hover:bg-white/10"
                                 >
                                   <div className="flex space-x-3">
@@ -529,35 +528,39 @@ const Header = () => {
                                 </div>
                               ))}
                             </div>
-                            <div className="px-4 py-3 border-t border-white/10 bg-white/5 space-y-2">
-                              <button
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => viewAllHistory()} // xử lý search
-                                role="option"
-                                aria-selected="false"
-                                className="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-white/80 hover:bg-white/10 hover:text-cyan-400"
-                              >
-                                <ExternalLink className="w-4 h-4" />
-                                <span>View all history</span>
-                              </button>
-                              <div
-                                onMouseDown={(e) => e.preventDefault()} // chỉ ngăn mất focus khi click item
-                              >
+                            {data?.data?.Data?.data?.length === 0 ? (
+                              <div className="h-10"></div>
+                            ) : (
+                              <div className="px-4 py-3 border-t border-white/10 bg-white/5 space-y-2">
                                 <button
                                   onMouseDown={(e) => e.preventDefault()}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handDeleteAll();
-                                  }} // xử lý search
+                                  onClick={() => viewAllHistory()} // xử lý search
                                   role="option"
                                   aria-selected="false"
-                                  className="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-white/60 hover:bg-white/10 hover:text-red-400"
+                                  className="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-white/80 hover:bg-white/10 hover:text-cyan-400"
                                 >
-                                  <Trash2 className="w-4 h-4" />
-                                  <span>Clear all</span>
+                                  <ExternalLink className="w-4 h-4" />
+                                  <span>View all history</span>
                                 </button>
+                                <div
+                                  onMouseDown={(e) => e.preventDefault()} // chỉ ngăn mất focus khi click item
+                                >
+                                  <button
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handDeleteAll();
+                                    }} // xử lý search
+                                    role="option"
+                                    aria-selected="false"
+                                    className="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-white/60 hover:bg-white/10 hover:text-red-400"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                    <span>Clear all</span>
+                                  </button>
+                                </div>
                               </div>
-                            </div>
+                            )}
                           </div>
                         )}
                       </form>
@@ -567,14 +570,14 @@ const Header = () => {
                 <NotificationDropdown />
                 <div className="flex items-center space-x-4">
                   {/* Mobile search */}
-                  <button className="md:hidden hover-lift press focus-glow ring-0 p-2 hover:bg-white/10 rounded-lg transition-all duration-200">
+                  <button className="lg:hidden hover-lift press focus-glow ring-0 p-2 hover:bg-white/10 rounded-lg transition-all duration-200">
                     <Search className="w-5 h-5 text-white/80" />
                   </button>
 
                   {/* Cart button */}
                   <button
                     onClick={() => router.push("/cart")}
-                    className="font-orbitron hidden items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm md:flex space-x-2 pixel-button relative overflow-hidden group"
+                    className="font-orbitron hidden items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm lg:flex space-x-2 pixel-button relative overflow-hidden group"
                   >
                     <ShoppingCart className="w-4 h-4 text-white/80" />
                     <span className="font-medium">{cart.TotalItems}</span>
@@ -582,7 +585,7 @@ const Header = () => {
                   </button>
 
                   {/* For Business */}
-                  <div className="hidden md:flex items-center space-x-3">
+                  <div className="hidden lg:flex items-center space-x-3">
                     {email ? (
                       <div className="relative">
                         <button
@@ -600,7 +603,9 @@ const Header = () => {
                             onClick={(e) => e.stopPropagation()}
                             className="absolute right-0 mt-2"
                           >
-                            <AccountDropdown />
+                            <div className="absolute right-0 top-full mt-2 w-56 bg-black/90 border border-cyan-500/30 rounded-lg shadow-lg overflow-hidden">
+                              <AccountDropdown className="text-sm" />
+                            </div>
                           </div>
                         )}
                       </div>
@@ -625,7 +630,7 @@ const Header = () => {
                   {/* Mobile Menu */}
                   <button
                     onClick={toggleMenu}
-                    className="hover-lift press focus-glow ring-0 md:hidden p-2 hover:bg-white/10 rounded-lg transition-all duration-200"
+                    className="hover-lift press focus-glow ring-0 lg:hidden p-2 hover:bg-white/10 rounded-lg transition-all duration-200"
                     aria-label="Toggle mobile menu"
                   >
                     {showMenu ? (
@@ -637,95 +642,86 @@ const Header = () => {
                 </div>
               </div>
             </div>
+
+            {/* SHOW MOBILE MENU */}
             {showMenu && (
-              <div className="md:hidden border-t border-cyan-500/30 bg-black/95">
-                <div className="px-4 py-4 space-y-4">
-                  {/* 🔥 New Arrivals */}
-                  <button className="hover-lift press focus-glow ring-0 block w-full text-left text-white hover:text-cyan-400 font-medium transition-all duration-200 pixel-text py-2">
-                    🔥 New Arrivals
-                  </button>
+              <div className="absolute top-16 left-0 right-0 lg:hidden border-t border-cyan-500/30 bg-black/95">
+                {email ? (
+                  <div>
+                    <div className="px-4 py-4 space-y-4 border-b border-cyan-500/30">
+                      <button className="hover-lift press focus-glow ring-0 block w-full text-left text-white hover:text-cyan-400 font-medium transition-all duration-200 pixel-text py-2">
+                        🔥 New Arrivals
+                      </button>
 
-                  {/* 🛒 Cart */}
-                  <button
-                    onClick={() => router.push("/cart")}
-                    className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button w-full"
-                  >
-                    <ShoppingCart className="w-4 h-4" />
-                    <span className="font-medium ml-2">Cart (3)</span>
-                  </button>
-
-                  {/* Business Section */}
-                  <div className="border-t border-cyan-500/30 pt-4 space-y-3">
-                    <div className="text-white/60 text-xs uppercase tracking-wider px-2">
-                      For Business
+                      <button
+                        onClick={() => router.push("/cart")}
+                        className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button w-full"
+                      >
+                        <ShoppingCart className="w-4 h-4" />
+                        <span className="font-medium ml-2">Cart (3)</span>
+                      </button>
                     </div>
-
-                    <button className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2">
-                      <span>📦</span>
-                      <span>Bulk Purchase</span>
-                    </button>
-
-                    <button className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2">
-                      <span>🔗</span>
-                      <span>eBay Integration</span>
-                    </button>
-
-                    <button className="hover-lift press focus-glow ring-0 flex items-center justify-between text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2">
-                      <div className="flex items-center space-x-2">
-                        <span>🤝</span>
-                        <span>Pakku Connect</span>
-                      </div>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="lucide lucide-external-link w-4 h-4"
-                      >
-                        <path d="M15 3h6v6" />
-                        <path d="M10 14L21 3" />
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                      </svg>
-                    </button>
+                    <AccountDropdown className="md:text-xl" />
                   </div>
-
-                  {/* Auth Section */}
-                  <div className="border-t border-cyan-500/30 pt-4 space-y-3">
-                    <button
-                      onClick={() => router.push("/auth/signin")}
-                      className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="lucide lucide-user w-5 h-5"
-                      >
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                      </svg>
-                      <span>Sign In</span>
+                ) : (
+                  <div className="px-4 py-4 space-y-4">
+                    <button className="hover-lift press focus-glow ring-0 block w-full text-left text-white hover:text-cyan-400 font-medium transition-all duration-200 pixel-text py-2">
+                      🔥 New Arrivals
                     </button>
 
                     <button
-                      onClick={() => router.push("/auth/register")}
+                      onClick={() => router.push("/cart")}
                       className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button w-full"
                     >
-                      Register
+                      <ShoppingCart className="w-4 h-4" />
+                      <span className="font-medium ml-2">Cart (3)</span>
                     </button>
+
+                    {/* Business Section */}
+                    <div className="border-t border-cyan-500/30 pt-4 space-y-3">
+                      <div className="text-white/60 text-xs uppercase tracking-wider px-2">
+                        For Business
+                      </div>
+
+                      <button className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2">
+                        <span>📦</span>
+                        <span>Bulk Purchase</span>
+                      </button>
+
+                      <button className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2">
+                        <span>🔗</span>
+                        <span>eBay Integration</span>
+                      </button>
+
+                      <button className="hover-lift press focus-glow ring-0 flex items-center justify-between text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2">
+                        <div className="flex items-center space-x-2">
+                          <span>🤝</span>
+                          <span>Pakku Connect</span>
+                        </div>
+                        <ExternalLink className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    {/* Auth Section */}
+
+                    <div className="border-t border-cyan-500/30 pt-4 space-y-3">
+                      <button
+                        onClick={() => router.push("/auth/signin")}
+                        className="hover-lift press focus-glow ring-0 flex items-center space-x-2 text-white hover:text-cyan-400 font-medium transition-all duration-200 w-full px-2 py-2"
+                      >
+                        <User className="w-5 h-5" />
+                        <span>Sign In</span>
+                      </button>
+
+                      <button
+                        onClick={() => router.push("/auth/register")}
+                        className="inline-flex items-center justify-center rounded-xl hover-lift press focus-glow ring-0 border transition-all font-bold bg-cyan-500 text-black border-cyan-400/30 hover:bg-cyan-400 px-6 py-3 text-sm pixel-button w-full"
+                      >
+                        Register
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             )}
           </div>
