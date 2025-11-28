@@ -11,7 +11,7 @@ import NotFoundResults from "../Common/NotFoundResults";
 import Image from "next/image";
 import axios from "axios";
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+const fetcher = (url: string) => axios.get(url).then((res) => res.data);
 
 const post = async (url: string, { arg }: any) => {
   const formData = new FormData();
@@ -117,8 +117,7 @@ export default function ProductSearch() {
   }, [searchType, imageFile, pageIndex, pageSize, runPhotoSearch]);
 
   // 🟦 Final data
-  const data =
-    searchType === "photo" ? photoData : wordSearchData?.Data || wordSearchData;
+  const data = searchType === "photo" ? photoData : wordSearchData;
 
   if (isWordLoading || isPhotoLoading)
     return (
@@ -136,6 +135,10 @@ export default function ProductSearch() {
 
   const products = data?.Data?.Data || data?.Data || data || [];
   const total = data?.totalRow || 0;
+  const currentPage = parseInt(pageIndex);
+  const perPage = parseInt(pageSize);
+
+  console.log("DATA FROM PRODUCTS SEARCH: ", wordSearchData);
 
   return (
     <div className="relative z-10 max-w-7xl mx-auto lg:px-8 py-8">
@@ -159,7 +162,7 @@ export default function ProductSearch() {
           </>
         ) : (
           <h2 className="text-lg md:text-2xl font-bold text-white mb-2 pixel-font">
-            Search Results for "{nameSearch}"
+            Search Results for &quot;{nameSearch}&quot;
           </h2>
         )}
 
@@ -178,8 +181,8 @@ export default function ProductSearch() {
 
       <Pagination
         total={total}
-        currentPage={parseInt(pageIndex)}
-        pageSize={parseInt(pageSize)}
+        currentPage={currentPage}
+        pageSize={perPage}
         searchParams={{
           categoryId,
           nameSearch,
