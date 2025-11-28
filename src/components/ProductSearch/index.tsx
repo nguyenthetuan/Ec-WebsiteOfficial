@@ -160,9 +160,13 @@ export default function ProductSearch() {
               <p className="text-white/70 pixel-text">Searching by image…</p>
             </div>
           </>
-        ) : (
-          <h2 className="text-lg md:text-2xl font-bold text-white mb-2 pixel-font">
+        ) : nameSearch ? (
+          <h2 className="text-2xl font-bold text-white mb-2 pixel-font">
             Search Results for &quot;{nameSearch}&quot;
+          </h2>
+        ) : (
+          <h2 className="text-2xl font-bold text-white mb-2 pixel-font">
+            All Products {market && <span>from &quot;{market}&quot;</span>}
           </h2>
         )}
 
