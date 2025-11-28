@@ -183,7 +183,10 @@ export default function Profile() {
                   value={profile.email}
                   onChange={handleProfileChange}
                   type="email"
-                  className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
+                  disabled
+                  className="mt-1 w-full rounded-lg border px-4 py-2 
+             border-white/20 bg-black/30 text-white/40 
+             backdrop-blur-sm cursor-not-allowed"
                 />
               </label>
 
@@ -193,8 +196,11 @@ export default function Profile() {
                   name="phone"
                   value={profile.phone}
                   onChange={handleProfileChange}
+                  disabled
                   type="tel"
-                  className="mt-1 w-full rounded-lg border px-4 py-2 border-white/20 bg-black/40 text-white focus:border-cyan-400"
+                  className="mt-1 w-full rounded-lg border px-4 py-2 
+             border-white/20 bg-black/30 text-white/40 
+             backdrop-blur-sm cursor-not-allowed"
                 />
               </label>
 
