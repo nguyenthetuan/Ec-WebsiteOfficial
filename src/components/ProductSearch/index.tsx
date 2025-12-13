@@ -133,12 +133,12 @@ export default function ProductSearch() {
       </div>
     );
 
-  const products = data?.Data?.Data || data?.Data || data || [];
+  const products = data?.Data || data || [];
   const total = data?.totalRow || 0;
   const currentPage = parseInt(pageIndex);
   const perPage = parseInt(pageSize);
 
-  console.log("DATA FROM PRODUCTS SEARCH: ", wordSearchData);
+  console.log("DATA FROM PRODUCTS SEARCH: ", total);
 
   return (
     <div className="relative z-10 max-w-7xl mx-auto lg:px-8 py-8">
@@ -171,7 +171,7 @@ export default function ProductSearch() {
         )}
 
         <p className="text-white/70 pixel-text">
-          Found {total.toLocaleString()} products
+          Found {total?.toLocaleString()} products
         </p>
       </div>
 

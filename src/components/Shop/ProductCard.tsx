@@ -66,7 +66,7 @@ const ProductCard = ({ item }: { item: Product }) => {
             <div className="flex items-center">
               <span className="text-lg md:text-xl lg:text-2xl font-bold neo-gradient pixel-font !tracking-wider">
                 $
-                {item.Price_USD.toLocaleString(undefined, {
+                {item.Price_USD?.toLocaleString(undefined, {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })}

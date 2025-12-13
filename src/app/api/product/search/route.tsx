@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAllProducts, searchProductsByImage } from "@/lib/api/products";
+import { getAllProducts } from "@/lib/api/products";
 
 // ✅ GET: Word search (mặc định)
 export async function GET(req: Request) {

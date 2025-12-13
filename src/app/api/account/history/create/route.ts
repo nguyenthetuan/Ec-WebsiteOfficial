@@ -4,7 +4,6 @@ import { createSearchHistory } from "@/lib/api/searchHistory";
 export async function POST(request: Request) {
   try {
     const formData = await request.formData();
-    console.log("formData", formData);
 
     // Lấy từng field
     const searchType = String(formData.get("SearchType") || "");

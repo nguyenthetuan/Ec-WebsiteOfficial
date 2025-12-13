@@ -20,8 +20,6 @@ export async function GET(req: Request) {
       pageSize,
     });
 
-    console.log("RESPONSE: ", result);
-
     return NextResponse.json({ success: true, data: result });
   } catch (error: any) {
     console.error("Error fetching warehouse inventory:", error);

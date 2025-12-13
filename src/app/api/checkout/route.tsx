@@ -10,7 +10,6 @@ export async function POST(req: Request) {
     const userId = (await config()).USER_ID;
 
     const result = await createOrder({ ...orderDetail, userId });
-    console.log("RESPONSE: ", result);
 
     if (!result?.Data) {
       return NextResponse.json(

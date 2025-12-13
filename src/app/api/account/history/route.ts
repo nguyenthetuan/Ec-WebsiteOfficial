@@ -42,7 +42,6 @@ export async function GET(req: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    console.log("Request body:", body.ids);
     if (body.ids.length === 0) {
       return NextResponse.json(
         { error: "Failed to delete search history" },
@@ -50,7 +49,6 @@ export async function POST(request: Request) {
       );
     }
     const result = await deleteSearchHistory({ Ids: body.ids });
-    console.log("Delete result:", result);
     return NextResponse.json(result, { status: 200 });
   } catch (error: any) {
     return NextResponse.json(

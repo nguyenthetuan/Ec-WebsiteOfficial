@@ -1,10 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  requestFCMToken,
-  registerForegroundListener,
-} from "@/lib/firebase";
+import { requestFCMToken, registerForegroundListener } from "@/lib/firebase";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "@/lib/store";
 import { addNotification } from "@/lib/store/fcmSlice";
@@ -30,9 +27,7 @@ let foregroundListenerInitialized = false;
 
 const buildNotificationData = (payload: any): FCMNotification => ({
   title:
-    payload?.notification?.title ||
-    payload?.data?.title ||
-    "New Notification",
+    payload?.notification?.title || payload?.data?.title || "New Notification",
   body: payload?.notification?.body || payload?.data?.body || "",
   data: payload?.data,
 });
@@ -76,7 +71,6 @@ const dispatchNotification = (notificationData: FCMNotification) => {
 const ensureForegroundListener = () => {
   if (foregroundListenerInitialized) return;
   foregroundListenerInitialized = true;
-  console.log("[useFCM] Initializing foreground listener");
   registerForegroundListener((payload) => {
     const notificationData = buildNotificationData(payload);
     dispatchNotification(notificationData);
@@ -84,7 +78,9 @@ const ensureForegroundListener = () => {
 };
 
 export const useFCM = () => {
-  const [notification, setNotification] = useState<FCMNotification | null>(null);
+  const [notification, setNotification] = useState<FCMNotification | null>(
+    null
+  );
   const [fcmToken, setFcmToken] = useState<string | null>(null);
   const dispatch = useDispatch<AppDispatch>();
   const userId = useSelector((state: RootState) => state.auth?.userId);

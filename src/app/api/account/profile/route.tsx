@@ -6,7 +6,6 @@ export async function GET() {
   try {
     const userId = Number((await config()).USER_ID);
 
-    console.log("USER ID: ", userId);
     const result = await getProfile(userId);
 
     return NextResponse.json({ success: true, data: result });

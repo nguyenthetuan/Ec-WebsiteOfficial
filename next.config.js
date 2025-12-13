@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const IMAGE_URL = process.env.NEXT_PUBLIC_BASE_IMAGE_URL || "";
 const nextConfig = {
-  output: 'standalone',
+  output: "standalone",
   eslint: {
     ignoreDuringBuilds: true,
   },
