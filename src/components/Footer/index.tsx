@@ -124,7 +124,7 @@ const Footer = () => {
           <div>
             <h4 className="font-bold mb-4 pixel-font">🎌 Categories</h4>
             <ul className="space-y-2 text-gray-400">
-              {categories.map((category) => (
+              {categories?.map((category) => (
                 <Link
                   key={category.ID}
                   href={`search?categoryId=${category.ID}`}
